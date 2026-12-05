@@ -1,0 +1,1044 @@
+
+> trustcal-ai@0.1.0 test
+> tsc -p tsconfig.server.json && node --test dist/server/tests/*.test.js
+
+Γ£ö an unset backend means Ollama (0.6091ms)
+Γ£ö both runtimes are accepted (0.083ms)
+Γ£ö the backend name is case-insensitive (0.0656ms)
+Γ£ö surrounding whitespace is ignored (0.0637ms)
+Γ£ö an unrecognised backend is refused rather than defaulted (0.1809ms)
+Γ£ö the refusal names both supported backends (0.0998ms)
+Γ£ö a common typo is refused (0.2012ms)
+Γ£ö the chat model follows the active backend (0.1345ms)
+Γ£ö the vision model follows the active backend (0.107ms)
+Γ£ö the embedding model follows the active backend (0.1767ms)
+Γ£ö the runtime base URL follows the active backend (0.1345ms)
+Γ£ö the runtime label names the active runtime (0.1109ms)
+Γ£ö the LM Studio base URL ends in /v1 (0.074ms)
+Γ£ö the example environment names the backend switch (0.3264ms)
+Γ£ö the example environment names every LM Studio setting (0.3192ms)
+Γ£ö the example environment still names every Ollama setting (0.2742ms)
+Γ£ö listInbox: only includes announcements in member cohorts (0.9564ms)
+Γ£ö listInbox: unread first, then most-recent (0.0901ms)
+Γ£ö listInbox: limit clamps the result (5.7031ms)
+Γ£ö unreadCount: counts unread in member cohorts (0.1348ms)
+Γ£ö unreadCount: no reads ΓåÆ all are unread (0.1041ms)
+Γ£ö unreadCount: bob asks for cohort B ΓÇö only a3 counts (a3 is unread) (0.0797ms)
+Γ£ö unreadCount: bob reads a3 ΓåÆ cohort B unread is 0 (0.0797ms)
+Γ£ö markRead: idempotent ΓÇö second call adds nothing (0.1026ms)
+Γ£ö ai_generated: passes resource_ids + assignment_id through to generatePracticeQuestion (0.9492ms)
+Γ£ö mapped_exam: returns exam_question_id when the row exists (0.1184ms)
+Γ£ö mapped_exam: returns null when exam_question_id is missing (0.0898ms)
+Γ£ö mapped_exam: returns null when the exam row cannot be found (0.0839ms)
+Γ£ö first call sets started_at, attempt_count = 1, no completion yet (0.5657ms)
+Γ£ö subsequent ungraded calls: attempt_count ++, started_at preserved, no completion (0.089ms)
+Γ£ö first graded attempt sets completed_at; never overwritten on later calls (0.1616ms)
+Γ£ö best_score is monotonic: never decreases (0.086ms)
+Γ£ö last_attempt_id reflects the most recent attempt (0.0853ms)
+Γ£ö ungraded attempt after completion does not regress score/best_score (0.6492ms)
+Γ£ö listForStudent: cohort-targeted, member of cohort ΓåÆ included (0.6318ms)
+Γ£ö listForStudent: cohort-targeted, NOT a member ΓåÆ excluded (0.0833ms)
+Γ£ö listForStudent: individual-targeted, listed in targets ΓåÆ included (0.088ms)
+Γ£ö listForStudent: individual-targeted, NOT listed ΓåÆ excluded (0.0998ms)
+Γ£ö listForStudent: draft status excluded; active+closed included (0.4873ms)
+Γ£ö computeBadge: status=closed wins over everything (0.1154ms)
+Γ£ö computeBadge: hasAttempt=true wins over due-date triage (0.0785ms)
+Γ£ö computeBadge: no due_at ΓåÆ assigned (0.059ms)
+Γ£ö computeBadge: due in 2 days ΓåÆ due-soon (0.1291ms)
+Γ£ö computeBadge: due today ΓåÆ due-today (0.1558ms)
+Γ£ö computeBadge: due in the past ΓåÆ overdue (0.0799ms)
+Γ£ö computeBadge: due in 4+ days ΓåÆ assigned (no longer due-soon) (0.0657ms)
+Γ£ö loadThresholdConfig: empty settings ΓåÆ defaults (1.1677ms)
+Γ£ö loadThresholdConfig: empty at_risk ΓåÆ defaults (0.1224ms)
+Γ£ö loadThresholdConfig: merges partial overrides on top of defaults (0.5817ms)
+Γ£ö loadThresholdConfig: the inactivity setting the API returns is honoured (0.0924ms)
+Γ£ö loadThresholdConfig: the legacy inactive_days spelling is still read (0.0767ms)
+Γ£ö loadThresholdConfig: inactivity_days wins when both spellings are present (0.0771ms)
+Γ£ö loadThresholdConfig: clamps ratios to [0, 1] (0.093ms)
+Γ£ö loadThresholdConfig: minimum of 1 for days / attempts (0.0874ms)
+Γ£ö low_accuracy: fires when attempts ΓëÑ min_attempts AND accuracy < min_accuracy (0.1846ms)
+Γ£ö low_accuracy: skipped when attempts < min_attempts (0.1252ms)
+Γ£ö high_ai_dependency: fires when aiShare > threshold (0.0839ms)
+Γ£ö high_ai_dependency: skipped when aiShare Γëñ threshold (0.0778ms)
+Γ£ö inactive: fires when hasRecentEvent is false (0.0673ms)
+Γ£ö declining_performance: fires only when deltaPct is meaningfully negative (0.0775ms)
+Γ£ö declining_performance: skipped when deltaPct > -threshold (0.0698ms)
+Γ£ö declining_performance: skipped when deltaPct is null (insufficient data) (0.0537ms)
+Γ£ö declining_performance: skipped when accuracy is improving (positive delta) (0.0936ms)
+Γ£ö all four reasons can fire simultaneously for a struggling inactive student (0.1046ms)
+Γ£ö migration 004_tts_audio_cache.sql: creates audio_cache with the expected shape (1.1038ms)
+Γ£ö audiobookStorageKey: prefix + chatId (0.5835ms)
+Γ£ö loadAudiobookState: missing key ΓåÆ null (0.9765ms)
+Γ£ö saveAudiobookState ΓåÆ loadAudiobookState round-trip (0.6157ms)
+Γ£ö loadAudiobookState: clamps negative positionSeconds to 0 (0.2071ms)
+Γ£ö loadAudiobookState: corrupt JSON ΓåÆ null (no throw) (0.2042ms)
+Γ£ö loadAudiobookState: non-object payload ΓåÆ null (0.2128ms)
+Γ£ö loadAudiobookState: NaN / non-finite positionSeconds ΓåÆ null (0.1711ms)
+Γ£ö loadAudiobookState: NaN / non-finite playbackSpeed ΓåÆ null (0.1451ms)
+Γ£ö loadAudiobookState: invalid currentTrackMessageId type ΓåÆ null (0.193ms)
+Γ£ö loadAudiobookState: accepts null currentTrackMessageId (0.2474ms)
+Γ£ö clearAudiobookState: removes the entry (0.248ms)
+Γ£ö saveAudiobookState: best-effort (no throw when shim throws) (0.6338ms)
+Γ£ö hashPassword returns scrypt algo with base64 hash and structured salt (59.9039ms)
+Γ£ö verifyPassword returns true for the matching password (131.0174ms)
+Γ£ö verifyPassword returns false for any other password (200.7478ms)
+Γ£ö verifyPassword returns false for missing hash or salt (0.1102ms)
+Γ£ö verifyPassword returns false for malformed salt (79.0113ms)
+Γ£ö salt randomness: same password produces different salts and hashes (172.0744ms)
+Γ£ö NFKC normalization: visually-equivalent unicode verifies (207.5105ms)
+Γ£ö cross-implementation: mirror hash verifies via real verifyPassword (215.6709ms)
+Γ£ö cross-implementation: real hashPassword verifies via mirror verify (214.1634ms)
+Γ£ö passwordStrength: short or empty scores 0 (0.9162ms)
+Γ£ö passwordStrength: lowercase only scores 0.25 (0.3715ms)
+Γ£ö passwordStrength: letters + digits scores 0.5 (0.3249ms)
+Γ£ö passwordStrength: with mixed case or symbols scores 0.75 (0.179ms)
+Γ£ö passwordStrength: long + 3 classes scores 1.0 (0.0813ms)
+Γ£ö a hash written before the async change still verifies (127.9858ms)
+Γ£ö a hash written before the async change fails a wrong password (136.9907ms)
+Γ£ö a hash written by the async path verifies under the legacy verifier (230.9182ms)
+Γ£ö the stored salt format is unchanged: scrypt$N=,r=,p=$<hex> (89.316ms)
+Γ£ö the whole prefixed salt string is the salt bytes (278.5337ms)
+Γ£ö verification does not block the event loop (140.8078ms)
+Γ£ö hashing does not block the event loop (66.9628ms)
+Γ£ö a burst of verifications leaves the event loop responsive throughout (148.7341ms)
+Γ£ö verifyPassword returns false for a malformed salt (59.7519ms)
+Γ£ö verifyPassword returns false for missing hash or salt (0.3554ms)
+Γ£ö hashPassword rejects an empty password (0.3571ms)
+Γ£ö the same password hashes to a different salt and hash each time (245.593ms)
+Γ£ö createUser: happy path creates a student (64.1722ms)
+Γ£ö createUser: role=teacher in body is silently forced to student (61.0742ms)
+Γ£ö createUser: role=admin in body is silently forced to student (62.6311ms)
+Γ£ö createUser: duplicate email throws DuplicateEmailError (77.7143ms)
+Γ£ö createUser: duplicate email is case-insensitive (79.7385ms)
+Γ£ö createUser: invalid email format rejected (0.3565ms)
+Γ£ö createUser: short password rejected (0.2194ms)
+Γ£ö createUser: empty / oversized name rejected (0.1492ms)
+Γ£ö login: happy path returns the stored user (165.4519ms)
+Γ£ö login: wrong password returns nothing (175.3022ms)
+Γ£ö login: unknown email returns nothing (0.3514ms)
+Γ£ö login: legacy persona (no password) cannot be logged in (0.1454ms)
+Γ£ö round-trip: signup then login is consistent (159.7176ms)
+Γ£ö round-trip: signup-then-login works after a duplicate email attempt fails (138.8583ms)
+Γ£ö signSession/verifySession: round-trip returns the original userId (1.2541ms)
+Γ£ö verifySession: tampered signature returns null (0.1954ms)
+Γ£ö verifySession: every single-character tamper of the signature is refused (1.7518ms)
+Γ£ö verifySession: tampered userId returns null (0.1251ms)
+Γ£ö verifySession: tampered expiresAt (in the past) returns null (0.1182ms)
+Γ£ö verifySession: empty input ΓåÆ null (0.0758ms)
+Γ£ö verifySession: non-string garbage ΓåÆ null (0.0716ms)
+Γ£ö verifySession: rejects userId with illegal characters (0.0799ms)
+Γ£ö verifySession: rejects whitespace in userId (0.159ms)
+Γ£ö buildSetCookie: includes expected flags and the cookie name (0.2888ms)
+Γ£ö buildClearCookie: sets Max-Age=0 (0.1259ms)
+Γ£ö SESSION_COOKIE_NAME: pins the cookie name (matches cookieParser usage) (0.0743ms)
+Γ£ö verifySession: different payloads produce different signatures (different ids) (0.1708ms)
+{"ts":"2026-12-05T20:35:42.201Z","level":"info","event":"request","request_id":"fd7eb27d-61cc-4c8e-a38f-11362c0ec9a7","method":"GET","path":"/api/admin/users","status":403,"duration_ms":6.74,"user_id":"11111111-1111-4111-8111-111111111111","ip":"127.0.0.1","completed":true}
+Γ£ö the user directory refuses a signed-in student with a forbidden status (56.5847ms)
+{"ts":"2026-12-05T20:35:42.221Z","level":"info","event":"request","request_id":"a3558948-1eeb-4c95-8829-e2a1a5f584c3","method":"GET","path":"/api/admin/cohorts","status":403,"duration_ms":1.54,"user_id":"11111111-1111-4111-8111-111111111111","ip":"127.0.0.1","completed":true}
+Γ£ö the cohort directory refuses a signed-in student with a forbidden status (14.2315ms)
+{"ts":"2026-12-05T20:35:42.232Z","level":"info","event":"request","request_id":"71dc36bb-d6ef-4225-a023-04bed965920c","method":"GET","path":"/api/admin/health","status":403,"duration_ms":0.88,"user_id":"11111111-1111-4111-8111-111111111111","ip":"127.0.0.1","completed":true}
+Γ£ö the administrative health snapshot refuses a signed-in student with a forbidden status (11.9105ms)
+{"ts":"2026-12-05T20:35:42.246Z","level":"info","event":"request","request_id":"395ad9d9-0ee5-45b2-8303-bf1cd8cc51bb","method":"GET","path":"/api/admin/users","status":401,"duration_ms":1.75,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the user directory refuses a caller with no session with an unauthorized status (20.7175ms)
+{"ts":"2026-12-05T20:35:42.266Z","level":"info","event":"request","request_id":"da59a646-2760-4da5-a5c6-ddd70dc4ec8f","method":"GET","path":"/api/admin/users","status":200,"duration_ms":1.82,"user_id":"22222222-2222-4222-8222-222222222222","ip":"127.0.0.1","completed":true}
+Γ£ö an administrator receives the user directory with each user role (12.0015ms)
+{"ts":"2026-12-05T20:35:42.327Z","level":"warn","event":"embedding failed, falling back to lexical matcher","err":"No embedding model available. Set OLLAMA_EMBED_MODEL or install a model with embedding capability (e.g. `ollama pull nomic-embed-text`)."}
+{"ts":"2026-12-05T20:35:42.330Z","level":"warn","event":"embedding failed, falling back to lexical matcher","err":"No embedding model available. Set OLLAMA_EMBED_MODEL or install a model with embedding capability (e.g. `ollama pull nomic-embed-text`)."}
+{"ts":"2026-12-05T20:35:42.331Z","level":"warn","event":"embedding failed, falling back to lexical matcher","err":"No embedding model available. Set OLLAMA_EMBED_MODEL or install a model with embedding capability (e.g. `ollama pull nomic-embed-text`)."}
+{"ts":"2026-12-05T20:35:42.202Z","level":"info","event":"request","request_id":"df975771-c28c-401a-b37b-e74998389cc6","method":"GET","path":"/api/chats/bbbbbbb2-2222-4222-8222-222222222222/messages","status":404,"duration_ms":6.25,"user_id":"22222222-2222-4222-8222-222222222222","ip":"127.0.0.1","completed":true}
+Γ£ö a non-owner receives a not-found response for another user conversation messages (56.2836ms)
+{"ts":"2026-12-05T20:35:42.239Z","level":"info","event":"request","request_id":"308675ad-df3b-4165-8e39-d7c4003c4c05","method":"POST","path":"/api/chats/bbbbbbb2-2222-4222-8222-222222222222/messages","status":404,"duration_ms":10.7,"user_id":"22222222-2222-4222-8222-222222222222","ip":"127.0.0.1","completed":true}
+Γ£ö a non-owner message append leaves the conversation messages unchanged (30.1761ms)
+{"ts":"2026-12-05T20:35:42.246Z","level":"info","event":"request","request_id":"815c7d2e-2935-4071-b08c-9db3273bbd54","method":"GET","path":"/api/chats/cccccccc-3333-4333-8333-333333333333/messages","status":404,"duration_ms":0.63,"user_id":"11111111-1111-4111-8111-111111111111","ip":"127.0.0.1","completed":true}
+Γ£ö an unknown conversation identifier receives the same not-found response (6.3677ms)
+{"ts":"2026-12-05T20:35:42.252Z","level":"info","event":"request","request_id":"02ffc99b-2963-4f5a-ac8b-1e41c5fa589a","method":"GET","path":"/api/chats/bbbbbbb2-2222-4222-8222-222222222222/messages","status":404,"duration_ms":0.57,"user_id":"11111111-1111-4111-8111-111111111111","ip":"127.0.0.1","completed":true}
+Γ£ö the owner receives a not-found response for a foreign conversation (5.7838ms)
+{"ts":"2026-12-05T20:35:42.260Z","level":"info","event":"request","request_id":"8a6c1f12-6e38-4017-9338-30b2522758d6","method":"POST","path":"/api/chats/aaaaaaa1-1111-4111-8111-111111111111/messages","status":200,"duration_ms":1.46,"user_id":"11111111-1111-4111-8111-111111111111","ip":"127.0.0.1","completed":true}
+Γ£ö the owner records their own message in their own conversation (8.2366ms)
+{"ts":"2026-12-05T20:35:42.269Z","level":"info","event":"request","request_id":"7c334fd6-d0fa-4aa8-9e7c-4c250a9940fc","method":"GET","path":"/api/chats/bbbbbbb2-2222-4222-8222-222222222222/resources","status":404,"duration_ms":0.81,"user_id":"22222222-2222-4222-8222-222222222222","ip":"127.0.0.1","completed":true}
+Γ£ö a non-owner cannot read the resources attached to another user conversation (8.7908ms)
+{"ts":"2026-12-05T20:35:42.278Z","level":"info","event":"request","request_id":"3c464963-c500-425e-beb2-43977e426bf6","method":"POST","path":"/api/chats/bbbbbbb2-2222-4222-8222-222222222222/resources","status":404,"duration_ms":1.06,"user_id":"22222222-2222-4222-8222-222222222222","ip":"127.0.0.1","completed":true}
+Γ£ö a non-owner cannot attach a resource to another user conversation (8.8692ms)
+{"ts":"2026-12-05T20:35:42.285Z","level":"info","event":"request","request_id":"0062905e-57b1-4a91-a760-64c3400f0d5e","method":"PUT","path":"/api/chats/bbbbbbb2-2222-4222-8222-222222222222/resources","status":404,"duration_ms":0.8,"user_id":"22222222-2222-4222-8222-222222222222","ip":"127.0.0.1","completed":true}
+Γ£ö a non-owner cannot replace the resources attached to another user conversation (5.9435ms)
+{"ts":"2026-12-05T20:35:42.291Z","level":"info","event":"request","request_id":"b5c47955-2f27-41b8-8266-cc00c90e2be1","method":"DELETE","path":"/api/chats/bbbbbbb2-2222-4222-8222-222222222222/resources/res-theirs-1","status":404,"duration_ms":0.8,"user_id":"22222222-2222-4222-8222-222222222222","ip":"127.0.0.1","completed":true}
+Γ£ö a non-owner cannot detach a resource from another user conversation (6.8445ms)
+{"ts":"2026-12-05T20:35:42.299Z","level":"info","event":"request","request_id":"44c20565-4c6e-4b6e-aac7-d7502753cffd","method":"GET","path":"/api/chats/aaaaaaa1-1111-4111-8111-111111111111/resources","status":200,"duration_ms":0.98,"user_id":"11111111-1111-4111-8111-111111111111","ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:42.303Z","level":"info","event":"request","request_id":"de74bbad-96cd-4333-9148-f912de22adef","method":"POST","path":"/api/chats/aaaaaaa1-1111-4111-8111-111111111111/resources","status":200,"duration_ms":0.57,"user_id":"11111111-1111-4111-8111-111111111111","ip":"127.0.0.1","completed":true}
+Γ£ö the owner still reads and writes their own conversation resources (11.4862ms)
+{"ts":"2026-12-05T20:35:42.311Z","level":"info","event":"request","request_id":"ec812afa-3d1c-481f-9a64-cd6a4f53343d","method":"POST","path":"/api/chat/stream","status":404,"duration_ms":2.05,"user_id":"22222222-2222-4222-8222-222222222222","ip":"127.0.0.1","completed":true}
+Γ£ö a non-owner receives a not-found response when streaming into another user conversation (7.6569ms)
+{"ts":"2026-12-05T20:35:42.318Z","level":"info","event":"request","request_id":"42892747-5cd5-4bb1-871c-ad24993f38ec","method":"POST","path":"/api/chat","status":404,"duration_ms":2.13,"user_id":"22222222-2222-4222-8222-222222222222","ip":"127.0.0.1","completed":true}
+Γ£ö a non-owner receives a not-found response from the non-streaming chat route (7.4194ms)
+Γ£ö retrieval over a conversation attached to a foreign resource returns no chunk from that resource (9.4613ms)
+Γ£ö a caller gains no chunk from a foreign resource by naming it in the request (2.4549ms)
+{"ts":"2026-12-05T20:35:42.289Z","level":"info","event":"request","request_id":"479aa6b1-8515-4aed-8ed7-ca9e982c67a5","method":"POST","path":"/api/teacher-notes","status":403,"duration_ms":12.19,"user_id":"alice-uuid-0000-0000-0000-000000000002","ip":"127.0.0.1","completed":true}
+Γ£ö a teacher writing a note about a student in another cohort is refused and no note about that student exists (85.5458ms)
+{"ts":"2026-12-05T20:35:42.309Z","level":"info","event":"request","request_id":"0af44114-a111-436d-8a3f-90b768001ab9","method":"POST","path":"/api/teacher-notes","status":200,"duration_ms":2.33,"user_id":"alice-uuid-0000-0000-0000-000000000002","ip":"127.0.0.1","completed":true}
+Γ£ö a teacher writing a note about a student in their own cohort records the note (14.7846ms)
+{"ts":"2026-12-05T20:35:42.320Z","level":"info","event":"request","request_id":"52919604-f09f-4c8c-a912-2d2f0153c11b","method":"POST","path":"/api/teacher-notes","status":200,"duration_ms":1.05,"user_id":"dave-uuid-0000-0000-0000-000000000003","ip":"127.0.0.1","completed":true}
+Γ£ö a teacher of the other cohort may write a note about that cohortΓÇÖs student (9.6763ms)
+{"ts":"2026-12-05T20:35:42.329Z","level":"info","event":"request","request_id":"30bb12a5-42f8-46ee-b429-a25df326298b","method":"POST","path":"/api/teacher-notes","status":200,"duration_ms":0.78,"user_id":"admin-uuid-0000-0000-0000-000000000001","ip":"127.0.0.1","completed":true}
+Γ£ö an administrator may write a note about any student (9.8206ms)
+{"ts":"2026-12-05T20:35:42.341Z","level":"info","event":"request","request_id":"dc520936-d023-48ad-a15f-3d8d7b81225b","method":"POST","path":"/api/assignments/assignment-1/targets","status":403,"duration_ms":2.87,"user_id":"alice-uuid-0000-0000-0000-000000000002","ip":"127.0.0.1","completed":true}
+Γ£ö a teacher adding a student from another cohort to an assignmentΓÇÖs targets is refused and the target list is unchanged (13.0419ms)
+{"ts":"2026-12-05T20:35:42.354Z","level":"info","event":"request","request_id":"10e40b2f-1648-47f8-a367-4efad71d8b4f","method":"POST","path":"/api/assignments/assignment-1/targets","status":200,"duration_ms":1.25,"user_id":"alice-uuid-0000-0000-0000-000000000002","ip":"127.0.0.1","completed":true}
+Γ£ö a teacher adding a student from their own cohort records the target (9.972ms)
+{"ts":"2026-12-05T20:35:42.359Z","level":"info","event":"request","request_id":"0c902763-65ef-4201-9968-3bfd598f6f31","method":"POST","path":"/api/assignments/assignment-1/targets","status":403,"duration_ms":0.62,"user_id":"alice-uuid-0000-0000-0000-000000000002","ip":"127.0.0.1","completed":true}
+Γ£ö a teacher naming a reachable and an unreachable student together is refused entirely (5.4689ms)
+{"ts":"2026-12-05T20:35:42.365Z","level":"info","event":"request","request_id":"6a9b893c-0fca-4ea6-946e-3ad505f14ac9","method":"GET","path":"/api/cohorts/cohort-uuid-0000-0000-0000-000000000001/alerts","status":403,"duration_ms":1.06,"user_id":"bob-uuid-0000-0000-0000-000000000004","ip":"127.0.0.1","completed":true}
+Γ£ö a student member of the cohort receives a forbidden status for the at-risk alert list (5.5915ms)
+{"ts":"2026-12-05T20:35:42.371Z","level":"info","event":"request","request_id":"6ab8b633-bfd0-4732-888d-5bf05fdd04e6","method":"GET","path":"/api/cohorts/cohort-uuid-0000-0000-0000-000000000001/alerts","status":200,"duration_ms":1.05,"user_id":"alice-uuid-0000-0000-0000-000000000002","ip":"127.0.0.1","completed":true}
+Γ£ö a teacher member of the cohort receives the at-risk alert list (5.3896ms)
+{"ts":"2026-12-05T20:35:42.376Z","level":"info","event":"request","request_id":"d3a5da1d-507d-4a7c-bd25-294d6deb77c9","method":"GET","path":"/api/cohorts/cohort-uuid-0000-0000-0000-000000000001/alerts/config","status":200,"duration_ms":0.7,"user_id":"bob-uuid-0000-0000-0000-000000000004","ip":"127.0.0.1","completed":true}
+Γ£ö the at-risk threshold configuration stays readable by a student member (5.8089ms)
+{"ts":"2026-12-05T20:35:42.382Z","level":"info","event":"request","request_id":"0d3bc2ed-cdbd-4e4a-ba8b-77ff7f1ce03d","method":"GET","path":"/api/system-status","status":401,"duration_ms":0.97,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the runtime status endpoint answers an unauthorized status for a caller with no session (5.7778ms)
+{"ts":"2026-12-05T20:35:42.432Z","level":"info","event":"request","request_id":"ff785fa8-e00e-4be6-ae44-75663557de54","method":"GET","path":"/api/system-status","status":200,"duration_ms":44.49,"user_id":"alice-uuid-0000-0000-0000-000000000002","ip":"127.0.0.1","completed":true}
+Γ£ö the runtime status endpoint answers a signed-in user with the runtimeΓÇÖs reachability (48.981ms)
+{"ts":"2026-12-05T20:35:42.370Z","level":"info","event":"request","request_id":"3bb6c285-84d4-445a-b1bc-aaf7e64477d5","method":"PATCH","path":"/api/profile","status":200,"duration_ms":10.12,"user_id":"11111111-1111-4111-8111-111111111111","ip":"127.0.0.1","completed":true}
+Γ£ö a profile update carrying the account role leaves the role unchanged (73.2343ms)
+{"ts":"2026-12-05T20:35:42.387Z","level":"info","event":"request","request_id":"2d8c6bcd-e288-49ee-ab2e-154cf43d2f41","method":"PATCH","path":"/api/profile","status":200,"duration_ms":1.22,"user_id":"11111111-1111-4111-8111-111111111111","ip":"127.0.0.1","completed":true}
+Γ£ö a profile update setting the display name applies the new display name (11.9439ms)
+{"ts":"2026-12-05T20:35:42.395Z","level":"info","event":"request","request_id":"d43f9fb0-3f05-4144-bc87-948387a2d9af","method":"PATCH","path":"/api/profile","status":200,"duration_ms":1.12,"user_id":"11111111-1111-4111-8111-111111111111","ip":"127.0.0.1","completed":true}
+Γ£ö a profile update carrying another user identifier leaves that account unchanged (8.9102ms)
+{"ts":"2026-12-05T20:35:42.403Z","level":"info","event":"request","request_id":"5cf67122-0e6d-43ed-8184-3be997285314","method":"PATCH","path":"/api/profile","status":200,"duration_ms":0.62,"user_id":"11111111-1111-4111-8111-111111111111","ip":"127.0.0.1","completed":true}
+Γ£ö a profile update carrying the password hash and salt leaves both unchanged (6.5273ms)
+{"ts":"2026-12-05T20:35:42.409Z","level":"info","event":"request","request_id":"3f01e755-2672-40c7-9e6b-4c8a444573af","method":"PATCH","path":"/api/profile","status":200,"duration_ms":0.64,"user_id":"11111111-1111-4111-8111-111111111111","ip":"127.0.0.1","completed":true}
+Γ£ö a profile update carrying a different email leaves the account email unchanged (5.8768ms)
+{"ts":"2026-12-05T20:35:42.418Z","level":"info","event":"request","request_id":"a4b7c19f-3b35-4a88-b7a9-e21e1f39c375","method":"PATCH","path":"/api/profile","status":400,"duration_ms":2.09,"user_id":"11111111-1111-4111-8111-111111111111","ip":"127.0.0.1","completed":true}
+Γ£ö a profile update setting an unsupported practicing area answers a client error naming the field (10.3465ms)
+{"ts":"2026-12-05T20:35:42.429Z","level":"info","event":"request","request_id":"63484450-d02f-4b61-852a-2afc09e5af12","method":"GET","path":"/api/profile","status":200,"duration_ms":0.64,"user_id":"11111111-1111-4111-8111-111111111111","ip":"127.0.0.1","completed":true}
+Γ£ö the profile endpoint returns the caller own identifier and display name (9.3827ms)
+{"ts":"2026-12-05T20:35:42.434Z","level":"info","event":"request","request_id":"02f513dc-3320-4d1c-8bdc-59d10d223416","method":"GET","path":"/api/profile","status":401,"duration_ms":0.69,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the profile endpoint answers an unauthorized status for a caller with no session (4.3189ms)
+Γ£ö buildNarratableQueue: empty input ΓåÆ empty queue (1.2494ms)
+Γ£ö buildNarratableQueue: only user messages ΓåÆ empty queue (0.8231ms)
+Γ£ö buildNarratableQueue: mixed ΓåÆ only assistant ids, in createdAt order (11.3256ms)
+Γ£ö buildNarratableQueue: empty / whitespace assistant content is dropped (0.4059ms)
+Γ£ö buildNarratableQueue: identical timestamps break ties by id ascending (0.3072ms)
+Γ£ö buildNarratableQueue: non-string content is filtered out (0.1724ms)
+Γ£ö indexOfTrack: returns -1 on empty / null / missing (0.1386ms)
+Γ£ö indexOfTrack: returns the position of the message id (0.1179ms)
+Γ£ö nextTrack: returns null on empty queue; first id when current is unknown (0.2557ms)
+Γ£ö nextTrack: walks forward; returns null at the end (no auto-loop) (0.278ms)
+Γ£ö prevTrack: returns the first track when current is first or unknown (0.2249ms)
+Γ£ö prevTrack: walks backward to the previous id (0.084ms)
+Γ£ö audiobookStorageKey: namespaced under the chat id (0.9652ms)
+Γ£ö listCohortsForUser: alice ΓåÆ cohort A only (1.3805ms)
+Γ£ö listCohortsForUser: dave ΓåÆ cohort B only (0.1301ms)
+Γ£ö listCohortsForUser: bob ΓåÆ cohort A (0.8937ms)
+Γ£ö listCohortsForUser: unknown user ΓåÆ [] (0.1183ms)
+Γ£ö listMembersForCohort: returns all rows for cohort A, ordered by insertion (0.138ms)
+Γ£ö listMembersForCohort: empty for cohort with no members (0.0979ms)
+Γ£ö addMember: inserts a new row (0.1565ms)
+Γ£ö addMember: idempotent ΓÇö re-adding the same user does not duplicate (0.1201ms)
+Γ£ö updateCohortSettings: shallow-merge over existing JSONB (0.2391ms)
+Γ£ö updateCohortSettings: missing cohort ΓåÆ null (0.2419ms)
+Γ£ö listSharedStudentIds: alice (teacher in A) sees bob + carol, not herself (0.1954ms)
+Γ£ö listSharedStudentIds: dave (no students in B) ΓåÆ [] (0.1136ms)
+Γ£ö listSharedStudentIds: student ΓåÆ [] (students are never teachers) (0.1871ms)
+Γ£ö confidence: empty answer, no retrieval, no resources ΓåÆ low score with reason (2.1091ms)
+Γ£ö confidence: strong retrieval + citations + no resources still capped (0.2584ms)
+Γ£ö confidence: hedged language lowers score (0.2207ms)
+Γ£ö confidence: empty retrieval with selected resources adds reason (0.1263ms)
+Γ£ö confidence: no citations when retrieval is present adds reason (0.2189ms)
+Γ£ö confidence: score never exceeds 0.99 (0.1845ms)
+Γ£ö confidence: score never below 0 (0.1425ms)
+Γ£ö confidence: level thresholds: ΓëÑ0.7 high, ΓëÑ0.45 moderate, else low (0.199ms)
+Γ£ö extractSupportedClaims: filters out-of-range citations (0.7901ms)
+Γ£ö extractSupportedClaims: zero retrieval ΓåÆ empty (0.205ms)
+Γ£ö extractSupportedClaims: deduplicates repeated citations (0.1476ms)
+Γ£ö extractSupportedClaims: no citations at all ΓåÆ all unsupported (0.1307ms)
+Γ£ö confidence: an answer with no evidence scores zero (0.1206ms)
+Γ£ö confidence: the score is no longer inflated by a constant term (0.8772ms)
+Γ£ö confidence: citations that name no source are penalised (0.1636ms)
+Γ£ö confidence: a fabricated citation is reported (0.2262ms)
+Γ£ö confidence: retrieved sources that were not cited are reported (0.1788ms)
+Γ£ö confidence: an answer citing every retrieved source is fully supported (0.1115ms)
+Γ£ö confidence: the score cannot reach 1.0 (0.0815ms)
+Γ£ö confidence: a well-grounded answer lands in the high band (0.0895ms)
+Γ£ö cosine: identical vectors = 1 (0.9545ms)
+Γ£ö cosine: orthogonal vectors = 0 (0.1713ms)
+Γ£ö cosine: empty vectors = 0 (0.0884ms)
+Γ£ö cosine: a dimension mismatch scores 0, it does not clip (0.9033ms)
+Γ£ö cosine: the mismatch guard holds for the real model widths (0.163ms)
+Γ£ö comparable: same width is comparable, different width is not (0.1167ms)
+Γ£ö spaceFor: names the space by model and width (0.1322ms)
+Γ£ö spaceFor: an absent model falls back to the lexical space (0.0938ms)
+Γ£ö the lexical fallback produces vectors of the lexical space width (0.1281ms)
+Γ£ö crossTeacherIsolation: alice (cohort A) sees bob and carol (1.5633ms)
+Γ£ö crossTeacherIsolation: dave (cohort B, no students) sees zero students (0.15ms)
+Γ£ö crossTeacherIsolation: alice CANNOT see a student outside cohort A (0.7747ms)
+Γ£ö crossTeacherIsolation: dave fetching bob directly ΓåÆ 403 (0.6493ms)
+Γ£ö crossTeacherIsolation: alice fetching bob directly ΓåÆ ok (0.1947ms)
+Γ£ö crossTeacherIsolation: admin override ΓÇö admin sees bob, carol, and any student (0.221ms)
+Γ£ö crossTeacherIsolation: bob (student) cannot list students at all (0.0942ms)
+Γ£ö crossTeacherIsolation: bob (student) cannot fetch dave directly ΓåÆ 403 (0.1577ms)
+Γ£ö lexicalHashVector returns L2-normalized 64-dim vectors (0.949ms)
+Γ£ö lexicalHashVector is deterministic for the same input (1.2524ms)
+Γ£ö lexicalHashVector differs across unrelated inputs (0.5712ms)
+Γ£ö lexicalHashVector is more similar for related inputs (0.1679ms)
+Γ£ö lexicalHashVector ignores punctuation and short tokens (0.1527ms)
+Γ£ö two vectors of different widths are not comparable (0.6397ms)
+Γ£ö a cross-space comparison scores zero rather than truncating (0.1085ms)
+Γ£ö a mismatch is not a near-zero score ΓÇö it is exactly zero (0.5715ms)
+Γ£ö vectors of the same width are comparable and score normally (0.1345ms)
+Γ£ö two vectors in the same space with different directions score 0 (0.083ms)
+Γ£ö the lexical fallback is a self-consistent space (0.2795ms)
+Γ£ö spaceFor distinguishes models that share a width (0.1193ms)
+Γ£ö spaceFor treats an absent model as the lexical space (0.0718ms)
+Γ£ö region: no region requested ΓåÆ behaves like plain top-K by score (1.3669ms)
+Γ£ö region: same-region chunks come first, even if their score is lower (0.2093ms)
+Γ£ö region: input order is preserved within each band (stable) (0.1663ms)
+Γ£ö region: when caller pre-sorts by score, within-band order tracks relevance (0.1238ms)
+Γ£ö region: k caps the final slice, not each band (0.2003ms)
+Γ£ö region: empty input ΓåÆ empty output (0.0955ms)
+Γ£ö region: global_who region works the same way as any other code (0.1138ms)
+Γ£ö region: explicitly null region means "use account default" ΓåÆ plain sort (0.0852ms)
+Γ£ö isGuidelineRegion: accepts every defined region code (0.6211ms)
+Γ£ö isGuidelineRegion: rejects unknown strings, null, undefined, and other types (0.0991ms)
+Γ£ö guidelineRegionLabel: returns label for known codes (0.103ms)
+Γ£ö guidelineRegionLabel: returns empty string for null / undefined (0.078ms)
+Γ£ö GUIDELINE_REGIONS: every entry has a unique, snake_case-compatible code (0.1384ms)
+Γ£ö leaderboard: empty cohort returns [] (0.9363ms)
+Γ£ö leaderboard: below floor (<3 cohort attempts) returns [] (0.1033ms)
+Γ£ö leaderboard: orders by weighted score then tie-breakers (1.1119ms)
+Γ£ö leaderboard: metric=accuracy ignores volume (0.1485ms)
+Γ£ö leaderboard: topN truncates (6.0442ms)
+Γ£ö leaderboard: tie-breaker is attempts then streak then user_id asc (0.2885ms)
+Γ£ö leaderboard: weighted_score formula is 0.55*a + 0.25*v + 0.2*s (0.2613ms)
+Γ£ö leaderboard: streak counts only consecutive days ending today/yesterday (0.2809ms)
+Γ£ö leaderboard: metric=attempts ranks by raw attempt count (0.2366ms)
+Γ£ö listNotes: teacher A sees ONLY teacher A's notes (0.8391ms)
+Γ£ö listNotes: teacher B sees ZERO of teacher A's notes (isolation) (0.675ms)
+Γ£ö listNotes: studentId filter narrows to that student (0.0937ms)
+Γ£ö listNotes: studentId filter on a student the teacher never wrote about ΓåÆ [] (0.4467ms)
+Γ£ö createNote: rejects teacher_id === student_id (DB CHECK) (0.3101ms)
+Γ£ö createNote: succeeds when teacher != student (0.0754ms)
+Γ£ö fetchNotesForStudent: student (bob) ΓåÆ 403 (0.1363ms)
+Γ£ö fetchNotesForStudent: teacher (alice) for her own student ΓåÆ returns only alice's notes (0.0933ms)
+Γ£ö fetchNotesForStudent: teacher (alice) for a student in cohort B ΓåÆ only her own (0.1039ms)
+Γ£ö fetchNotesForStudent: missing user ΓåÆ 401 (0.1832ms)
+Γ£ö notes never leak across teachers even when the studentId matches (0.1391ms)
+Γ£ö bus: publish delivers to subscribers (0.8281ms)
+Γ£ö bus: publish does NOT deliver to non-subscribed users (0.1646ms)
+Γ£ö bus: publish delivers to multiple subscribers for the same user (0.1118ms)
+Γ£ö bus: size() reflects active subscribers (0.1275ms)
+Γ£ö bus: unsubscribe stops further events (0.5262ms)
+Γ£ö bus: cohort-wide publish reaches only members (0.122ms)
+Γ£ö bus: data payload is JSON-parseable and preserves fields (0.6133ms)
+Warning: UnknownErrorException: Unable to load font data at: file:///G:/TrustCal/node_modules/pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf
+Γ£ö a multi-page PDF yields one page per document page (253.1874ms)
+Warning: UnknownErrorException: Unable to load font data at: file:///G:/TrustCal/node_modules/pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf
+Γ£ö each page carries the text that is actually on that page (13.1052ms)
+Warning: UnknownErrorException: Unable to load font data at: file:///G:/TrustCal/node_modules/pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf
+Γ£ö a page number is never claimed for a page the text is not on (11.0764ms)
+Warning: UnknownErrorException: Unable to load font data at: file:///G:/TrustCal/node_modules/pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf
+Γ£ö a page's offset points at that page's text in the document text (9.6729ms)
+Warning: UnknownErrorException: Unable to load font data at: file:///G:/TrustCal/node_modules/pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf
+Γ£ö chunks keep the page number of the page their text is on (8.6919ms)
+Warning: UnknownErrorException: Unable to load font data at: file:///G:/TrustCal/node_modules/pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf
+Γ£ö a chunk of the third page carries the third page number (7.5056ms)
+Γ£ö pool=exam ΓåÆ adds pool_type filter (1.5841ms)
+Γ£ö pool=ai ΓåÆ adds pool_type filter (0.0929ms)
+Γ£ö pool=all ΓåÆ no pool_type filter (0.0745ms)
+Γ£ö no pool filter ΓåÆ no pool_type clause (0.0741ms)
+Γ£ö type + difficulty + topic compose with AND (0.0939ms)
+Γ£ö topic: empty/whitespace topic ΓåÆ no ILIKE clause (0.0967ms)
+Γ£ö topic: trimmed before wrap (0.0988ms)
+Γ£ö answered=true ΓåÆ EXISTS clause (0.0698ms)
+Γ£ö answered=false ΓåÆ NOT EXISTS clause (0.0766ms)
+Γ£ö answered=undefined ΓåÆ no EXISTS clause (0.1279ms)
+Γ£ö resource_ids filter ΓåÆ JOIN clause (0.114ms)
+Γ£ö empty resource_ids ΓåÆ no JOIN (0.0698ms)
+Γ£ö resource_ids is the join that scopes; questions without links are excluded (0.0556ms)
+Γ£ö sort=importance (default) ΓåÆ importance DESC (0.0804ms)
+Γ£ö sort=probability ΓåÆ probability DESC (0.0602ms)
+Γ£ö sort=most_recent_year ΓåÆ most_recent_year DESC NULLS LAST (0.1005ms)
+Γ£ö sort=created_at ΓåÆ created_at DESC (0.078ms)
+Γ£ö full filter set composes deterministically (0.1273ms)
+Γ£ö full filter set composes deterministically ΓÇö answered=true (0.146ms)
+Γ£ö default sort when none provided ΓåÆ importance (0.0607ms)
+Γ£ö AI rows have importance=0, so they sink under sort=importance (0.0584ms)
+∩╣ú the accuracy denominator counts graded attempts only (1.6233ms) # the embedded Postgres binary is not available on this platform
+∩╣ú the weak-topic gate ignores ungraded attempts (0.7612ms) # the embedded Postgres binary is not available on this platform
+∩╣ú the leaderboard counts graded attempts only (0.5424ms) # the embedded Postgres binary is not available on this platform
+∩╣ú a genuinely wrong graded answer still lowers the accuracy (0.5451ms) # the embedded Postgres binary is not available on this platform
+Γ£ö ADVICE_RULE_KEYS lists every rule in stable order (1.1412ms)
+Γ£ö prettyType maps known keys to human labels (0.1134ms)
+Γ£ö weak_topic fires for each weak topic with attempt count + accuracy (0.1948ms)
+Γ£ö weak_topic does NOT fire when topic has fewer than 3 attempts (caller gates) (0.0815ms)
+Γ£ö recent_drop fires when both weeks have >=3 graded and delta >= 10% (0.1276ms)
+Γ£ö recent_drop does NOT fire when last week has <3 attempts (0.0985ms)
+Γ£ö recent_drop does NOT fire when previous week has <3 attempts (0.0777ms)
+Γ£ö recent_drop does NOT fire when delta is below 10% (0.0771ms)
+Γ£ö recent_drop does NOT fire when either week has null accuracy (zero attempts) (0.1179ms)
+Γ£ö type_skew fires when two auto-graded types have >=5 attempts and ratio >= 1.5x (0.7834ms)
+Γ£ö type_skew does NOT include short_answer (not auto-graded) (0.0985ms)
+Γ£ö type_skew does NOT include clinical_reasoning or viva (not auto-graded) (0.0699ms)
+Γ£ö type_skew does NOT fire when one side has <5 attempts (0.0575ms)
+Γ£ö type_skew does NOT fire when ratio is below 1.5x (0.0941ms)
+Γ£ö exam_ai_gap fires when both pools have >=5 attempts and |diff| >= 15% (0.124ms)
+Γ£ö exam_ai_gap does NOT fire when one pool has <5 attempts (0.0687ms)
+Γ£ö exam_ai_gap does NOT fire when |gap| is below 15% (0.0496ms)
+Γ£ö streak_pause fires only when streak is 0 AND total graded attempts >= 5 (0.0603ms)
+Γ£ö volume_low fires only when total graded attempts < 5 (0.0539ms)
+Γ£ö declining_performance fires when recent half accuracy dropped by >=10% vs prior half (0.1399ms)
+Γ£ö declining_performance does NOT fire when both halves have <5 attempts (0.0755ms)
+Γ£ö declining_performance does NOT fire when delta < 10% (0.0597ms)
+Γ£ö declining_performance does NOT fire with <4 weeks of data (0.043ms)
+Γ£ö generateAdvice caps output at 3 items (0.0801ms)
+Γ£ö generateAdvice puts weak_topic first (0.1193ms)
+Γ£ö generateAdvice falls back to volume_low on a cold profile (0.0477ms)
+Γ£ö generateAdvice is deterministic ΓÇö same inputs ΓåÆ identical output (0.1053ms)
+Γ£ö paraphraseAdvice: when AI throws, deterministic text wins for every item (0.173ms)
+Γ£ö paraphraseAdvice: when AI returns wrong length, deterministic text wins (0.1001ms)
+Γ£ö paraphraseAdvice: when AI returns numbers that drift, deterministic wins (0.167ms)
+Γ£ö paraphraseAdvice: when AI returns matching numbers, paraphrase is used (0.1044ms)
+Γ£ö paraphraseAdvice: empty slot triggers all-or-nothing fallback (0.1643ms)
+Γ£ö paraphraseAdvice: when ai is null, returns deterministic text unchanged (0.1096ms)
+Γ£ö paraphraseAdvice: empty input ΓåÆ empty output (0.0864ms)
+Γ£ö extractTokens pulls every numeric and percentage token from source text (0.0558ms)
+Γ£ö containsSameNumbers: false when any token is missing (0.0606ms)
+Γ£ö containsSameNumbers: non-string candidate returns false (0.0473ms)
+Γ£ö containsSameNumbers: empty source ΓåÆ always true (no tokens to verify) (0.0371ms)
+Γ£ö parse: empty query ΓåÆ default pool=all, sort=importance (1.2995ms)
+Γ£ö parse: invalid pool rejected (0.1201ms)
+Γ£ö parse: pool=ai + sort=most_recent_year rejected (0.0749ms)
+Γ£ö parse: pool=ai + sort=probability rejected (0.0718ms)
+Γ£ö parse: pool=ai + sort=importance allowed (0.1018ms)
+Γ£ö parse: pool=ai + sort=created_at allowed (0.0711ms)
+Γ£ö parse: pool=exam + sort=most_recent_year allowed (0.0588ms)
+Γ£ö parse: invalid sort rejected (0.0725ms)
+Γ£ö parse: resource_ids comma list (0.4968ms)
+Γ£ö parse: answered=true and answered=false parse correctly (0.1693ms)
+Γ£ö parse: invalid type ignored (undefined), invalid difficulty ignored (0.0833ms)
+Γ£ö parse: valid type and difficulty retained (0.0637ms)
+Γ£ö no resource filter: unscoped exam + AI rows included (0.2135ms)
+Γ£ö resource_ids filter: only intersecting questions returned (0.1085ms)
+Γ£ö resource_ids filter: questions with empty resource_ids are excluded (0.102ms)
+Γ£ö resource_ids filter: multiple resources match (union) (0.0736ms)
+Γ£ö resource_ids filter combined with pool=exam (0.1016ms)
+Γ£ö answered=false excludes questions with attempts (0.6454ms)
+Γ£ö answered=true only returns questions with attempts (0.0946ms)
+Γ£ö sort=importance surfaces exam rows above AI rows (0.1081ms)
+Γ£ö sort=most_recent_year sorts descending with NULLS LAST (0.1185ms)
+Γ£ö combined: pool=exam + difficulty=medium + resource_ids=r-1 ΓåÆ only exam-r1 + exam-answered (0.0857ms)
+Γ£ö changing resource_ids changes the returned set (no stale cache) (0.157ms)
+Γ£ö different user ΓåÆ no rows leak across users (0.0451ms)
+Γ£ö mcq: exact letter match (1.0825ms)
+Γ£ö mcq: wrong letter ΓåÆ score 0 (0.1144ms)
+Γ£ö mcq: case-insensitive (0.098ms)
+Γ£ö mcq: accepts answer with letter prefix "B. text" (0.107ms)
+Γ£ö mcq: stripped text matches regardless of casing in the body (0.1251ms)
+Γ£ö mcq: numeric correct_answer compared numerically (0.1096ms)
+Γ£ö mcq: mismatched string vs number types ΓåÆ incorrect (0.0756ms)
+Γ£ö free-text: high overlap ΓëÑ 60% ΓåÆ correct (0.1796ms)
+Γ£ö free-text: no overlap ΓåÆ score 0 (0.1233ms)
+Γ£ö free-text: empty correct_answer ΓåÆ score 0, not correct (0.1569ms)
+Γ£ö free-text: empty answer ΓåÆ score 0 (0.0993ms)
+Γ£ö free-text: short tokens (<4 chars) ignored (0.074ms)
+Γ£ö free-text: partial overlap below 60% threshold ΓåÆ not correct (0.0724ms)
+Γ£ö true_false: boolean correct === boolean answer (0.1728ms)
+Γ£ö true_false: boolean correct, false answer ΓåÆ incorrect (0.0679ms)
+Γ£ö true_false: case-insensitive "true" string vs boolean true (0.6001ms)
+Γ£ö true_false: case-insensitive "TRUE" vs boolean true (0.0639ms)
+Γ£ö true_false: string "false" vs boolean false (0.0439ms)
+Γ£ö true_false: wrong value ΓåÆ incorrect, score 0 (0.1048ms)
+Γ£ö true_false: malformed answer (number) ΓåÆ incorrect (0.092ms)
+Γ£ö sba: exact letter match (0.0542ms)
+Γ£ö sba: case-insensitive (0.0474ms)
+Γ£ö sba: wrong letter ΓåÆ score 0 (0.0441ms)
+Γ£ö sba: with letter prefix "C. text" (0.0373ms)
+Γ£ö sba: numeric answer compared numerically (0.0334ms)
+Γ£ö case_based: same shape as MCQ (0.0422ms)
+Γ£ö short_answer: never auto-graded ΓåÆ correct=null, score=0 even on perfect match (0.0374ms)
+Γ£ö short_answer: never auto-graded ΓåÆ correct=null even when wrong (0.0327ms)
+Γ£ö short_answer: never auto-graded even when correct_answer is empty (0.0319ms)
+Γ£ö short_answer: never auto-graded regardless of lexical overlap (0.0464ms)
+Γ£ö clinical_reasoning: high overlap ΓåÆ correct (0.0756ms)
+Γ£ö viva: no overlap ΓåÆ not correct (0.0735ms)
+Γ£ö accuracy_by_type: short_answer has accuracy=null and auto_graded=false (1.2858ms)
+Γ£ö accuracy_by_type: clinical_reasoning and viva are also not auto-graded (0.1085ms)
+Γ£ö accuracy_by_type: emits every canonical type in fixed order (0.4657ms)
+Γ£ö accuracy_by_type: empty user ΓåÆ all zeros, accuracies null (except auto-graded 0-attempt rows which are also null) (0.0848ms)
+Γ£ö accuracy_by_type: a true MCQ row computes correct/attempts (0.1409ms)
+Γ£ö accuracy_by_type: out-of-window attempts excluded (0.1556ms)
+Γ£ö accuracy_by_type: short_answer attempts do NOT contribute to MCQ accuracy (0.1263ms)
+Γ£ö pool_accuracy: always exactly 2 rows even when empty (0.1667ms)
+Γ£ö pool_accuracy: one pool with attempts, the other renders honest empty state (0.121ms)
+Γ£ö pool_accuracy: separate buckets for exam and ai (0.1618ms)
+Γ£ö pool_accuracy: out-of-window attempts excluded from both pools (0.1263ms)
+Γ£ö weak_topics: empty when no attempts (0.1782ms)
+Γ£ö weak_topics: returns at most 5 rows (0.1658ms)
+Γ£ö weak_topics: excludes topics with <3 attempts even when accuracy is 0 (0.1244ms)
+Γ£ö weak_topics: excludes topics with accuracy >= 0.6 regardless of attempts (0.5296ms)
+Γ£ö weak_topics: sorted by accuracy ASC then attempts DESC (0.1287ms)
+Γ£ö weak_topics: never returns a topic with NULL (0.0719ms)
+Γ£ö weak_topics: out-of-window attempts excluded (0.0726ms)
+Γ£ö range filtering: tighter window narrows accuracy_by_type (0.1065ms)
+Γ£ö range filtering: tighter window narrows pool_accuracy (0.0928ms)
+Γ£ö range filtering: tighter window narrows weak_topics (0.0704ms)
+Γ£ö attempts from another user are excluded (0.0628ms)
+Γ£ö streak: empty list ΓåÆ 0 (0.6162ms)
+Γ£ö streak: practiced today only ΓåÆ 1 (0.3232ms)
+Γ£ö streak: practiced today and yesterday ΓåÆ 2 (0.0877ms)
+Γ£ö streak: practiced today, yesterday, and 2 days ago ΓåÆ 3 (0.0765ms)
+Γ£ö streak: gap (missed yesterday) ΓåÆ 0 even if older days present (0.5187ms)
+Γ£ö streak: practiced yesterday only (no today) ΓåÆ 1 (0.1096ms)
+Γ£ö streak: broken run starting yesterday ΓåÆ counts only consecutive from yesterday (0.0941ms)
+Γ£ö streak: duplicates do not inflate count (0.0785ms)
+Γ£ö streak: month boundary crossing handled correctly (0.0921ms)
+Γ£ö returns exactly 6 entries for any range (0.7023ms)
+Γ£ö entries are sorted oldest ΓåÆ newest (0.5977ms)
+Γ£ö each week_start is a Monday (UTC) (0.1152ms)
+Γ£ö empty weeks render as attempts=0, accuracy=null (honest empty state) (0.0842ms)
+Γ£ö filled weeks compute accuracy = correct / attempts (0.1567ms)
+Γ£ö ungraded attempts (correct=null) still count toward attempts; null = 0 correct (0.1022ms)
+Γ£ö attempts outside the 6-week window are ignored (0.094ms)
+Γ£ö the boundary Monday is the Monday on/before `to` (0.0977ms)
+Γ£ö boundary Monday when `to` is itself a Monday (0.0854ms)
+Γ£ö boundary Monday when `to` is a Sunday (0.1204ms)
+Γ£ö attempts on different Mondays land in their own bucket (0.1198ms)
+Γ£ö determinism ΓÇö same input produces identical output (0.5473ms)
+Γ£ö all 6 buckets present even when window straddles year boundary (0.0872ms)
+Γ£ö isoWeekMonday returns the same date when input is already a Monday (0.0518ms)
+Γ£ö isoWeekMonday walks back to the previous Monday for non-Monday inputs (0.0578ms)
+Γ£ö prompt: no region ΓåÆ prompt has no regional guidance at all (0.6391ms)
+Γ£ö prompt: explicit region null ΓåÆ prompt has no regional guidance (0.0874ms)
+Γ£ö prompt: region set with same-region retrieval ΓåÆ prompt names region and prefers its evidence (0.1711ms)
+Γ£ö prompt: region set but NO same-region retrieval ΓåÆ prompt surfaces the gap (0.1973ms)
+Γ£ö prompt: global_who region works the same way (0.1662ms)
+Γ£ö prompt: region block does not leak into evidence list (0.1209ms)
+Γ£ö returns [] for empty inputs (0.8576ms)
+Γ£ö weak topics surface first (0.1542ms)
+Γ£ö recent resources emit one row each, max 5 (5.5506ms)
+Γ£ö spaced_repetition requires > 1 attempt in last 7 days AND no recent completion (0.1308ms)
+Γ£ö limit slices the final list (0.5986ms)
+Γ£ö weak topic with accuracy ΓëÑ 0.5 suggests medium difficulty (0.0967ms)
+{"ts":"2026-12-05T20:35:43.667Z","level":"info","event":"restore complete","path":"C:\\Users\\mushf\\AppData\\Local\\Temp\\trustcal-backup-KsN5P4\\backup.json","database":"trustcal","tables":1,"rows":1}
+{"ts":"2026-12-05T20:35:43.670Z","level":"info","event":"restore complete","path":"C:\\Users\\mushf\\AppData\\Local\\Temp\\trustcal-backup-tLfhkn\\backup.json","database":"trustcal","tables":1,"rows":1}
+Γ£ö the backup document carries the format marker and the version (1.382ms)
+Γ£ö a document that is serialized and parsed again is the same document (0.7387ms)
+Γ£ö a file that is not JSON is refused with a reason (0.3691ms)
+Γ£ö a document with the wrong format marker is refused (0.2422ms)
+Γ£ö a document with an unknown version is refused (0.1697ms)
+Γ£ö a document whose tables are not a list is refused (0.1552ms)
+Γ£ö a document whose table has no name is refused (0.1594ms)
+Γ£ö a document that names no database is refused (0.1274ms)
+Γ£ö an identifier is quoted, and a quote inside it is escaped (0.1209ms)
+Γ£ö the backup writes a file and reports where it went (2.917ms)
+Γ£ö the backup holds the rows the database held (2.155ms)
+Γ£ö the backup creates the directory it writes into (1.9114ms)
+Γ£ö the backup writes the file atomically, so an interrupted backup leaves no file (0.8337ms)
+Γ£ö a backup whose write fails leaves no file that looks like a backup (1.1458ms)
+Γ£ö a table that does not exist is skipped, and the backup still holds the rest (2.1815ms)
+Γ£ö a table missing for a reason other than its absence fails the backup (0.7432ms)
+Γ£ö the missing-table message is recognised in all three of its forms (0.1083ms)
+Γ£ö the backup skips the migration tracking table (0.0852ms)
+Γ£ö the backup reads the tables in the dependency order (0.0714ms)
+Γ£ö the default backup name carries the database and the time (0.1466ms)
+Γ£ö the restore puts the backup's rows back into the database (2.6604ms)
+Γ£ö the restore empties a table before it refills it (2.2527ms)
+Γ£ö the restore states its target before it writes to it (2.1702ms)
+Γ£ö the restore command prints the target before the first write (3.1662ms)
+Γ£ö the restore command names the file it is reading as well as the database (2.1369ms)
+Γ£ö the restore command refuses to run without a path (0.1161ms)
+Γ£ö the restore is atomic ΓÇö a failure leaves nothing behind (2.2141ms)
+Γ£ö the restore builds one truncate and one insert per row (0.16ms)
+Γ£ö the restore names the columns it writes (0.1178ms)
+Γ£ö a row with no columns produces no insert (0.0757ms)
+Γ£ö reading a file that is not a backup is refused (1.2888ms)
+Γ£ö reading a file that does not exist is refused (0.2844ms)
+Γ£ö the truncate statement cascades, so a reference is satisfied while the tables are emptied (0.057ms)
+Γ£ö the backup covers every table the migrations create (0.1066ms)
+Γ£ö the compose file declares the database, the model runtime, and the application (0.885ms)
+Γ£ö the application service is built from the image definition (0.1251ms)
+Γ£ö the database has a health check (0.0877ms)
+Γ£ö the application waits for the database to report healthy (0.0951ms)
+Γ£ö the application does not wait for the model runtime to report healthy (0.1062ms)
+Γ£ö the application addresses the model runtime by service name (0.1132ms)
+Γ£ö the storage root is mounted on a named volume (0.1551ms)
+Γ£ö the storage root the application is configured with is the one that is mounted (0.0726ms)
+Γ£ö the application publishes a host port (0.1455ms)
+Γ£ö the project guidance names the host port the compose file actually maps (0.3255ms)
+Γ£ö the application listens on the port it publishes (0.1029ms)
+Γ£ö the application binds every interface, so the published port is reachable (0.0631ms)
+{"ts":"2026-12-05T20:35:44.003Z","level":"error","event":"unhandled error","err":"SELECT * FROM users WHERE email = $1 -- params: [\"admin@trustcal.local\"] at /srv/trustcal/server/db/pool.ts:42 upstream said: {\"error\":\"invalid_grant\",\"client_secret\":\"sk-live-abc123\"}","stack":"Error: SELECT * FROM users WHERE email = $1 -- params: [\"admin@trustcal.local\"] at /srv/trustcal/server/db/pool.ts:42 upstream said: {\"error\":\"invalid_grant\",\"client_secret\":\"sk-live-abc123\"}\n    at Object.rowsByUser (G:\\TrustCal\\dist\\server\\tests\\reliability.errors.test.js:155:19)\n    at poolModule.query (G:\\TrustCal\\dist\\server\\tests\\helpers\\httpHarness.js:38:35)\n    at listChats (G:\\TrustCal\\dist\\server\\server\\chat\\repository.js:28:29)\n    at G:\\TrustCal\\dist\\server\\server\\routes\\chats.js:12:52\n    at G:\\TrustCal\\dist\\server\\server\\utils\\asyncHandler.js:13:25\n    at Layer.handle [as handle_request] (G:\\TrustCal\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (G:\\TrustCal\\node_modules\\express\\lib\\router\\route.js:149:13)\n    at Route.dispatch (G:\\TrustCal\\node_modules\\express\\lib\\router\\route.js:119:3)\n    at Layer.handle [as handle_request] (G:\\TrustCal\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at G:\\TrustCal\\node_modules\\express\\lib\\router\\index.js:284:15"}
+{"ts":"2026-12-05T20:35:44.023Z","level":"error","event":"unhandled error","err":"SELECT * FROM users WHERE email = $1 -- params: [\"admin@trustcal.local\"] at /srv/trustcal/server/db/pool.ts:42 upstream said: {\"error\":\"invalid_grant\",\"client_secret\":\"sk-live-abc123\"}","stack":"Error: SELECT * FROM users WHERE email = $1 -- params: [\"admin@trustcal.local\"] at /srv/trustcal/server/db/pool.ts:42 upstream said: {\"error\":\"invalid_grant\",\"client_secret\":\"sk-live-abc123\"}\n    at Object.rowsByUser (G:\\TrustCal\\dist\\server\\tests\\reliability.errors.test.js:155:19)\n    at poolModule.query (G:\\TrustCal\\dist\\server\\tests\\helpers\\httpHarness.js:38:35)\n    at listChats (G:\\TrustCal\\dist\\server\\server\\chat\\repository.js:28:29)\n    at G:\\TrustCal\\dist\\server\\server\\routes\\chats.js:12:52\n    at G:\\TrustCal\\dist\\server\\server\\utils\\asyncHandler.js:13:25\n    at Layer.handle [as handle_request] (G:\\TrustCal\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (G:\\TrustCal\\node_modules\\express\\lib\\router\\route.js:149:13)\n    at Route.dispatch (G:\\TrustCal\\node_modules\\express\\lib\\router\\route.js:119:3)\n    at Layer.handle [as handle_request] (G:\\TrustCal\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at G:\\TrustCal\\node_modules\\express\\lib\\router\\index.js:284:15"}
+{"ts":"2026-12-05T20:35:44.029Z","level":"error","event":"unhandled error","err":"SELECT * FROM users WHERE email = $1 -- params: [\"admin@trustcal.local\"] at /srv/trustcal/server/db/pool.ts:42 upstream said: {\"error\":\"invalid_grant\",\"client_secret\":\"sk-live-abc123\"}","stack":"Error: SELECT * FROM users WHERE email = $1 -- params: [\"admin@trustcal.local\"] at /srv/trustcal/server/db/pool.ts:42 upstream said: {\"error\":\"invalid_grant\",\"client_secret\":\"sk-live-abc123\"}\n    at Object.rowsByUser (G:\\TrustCal\\dist\\server\\tests\\reliability.errors.test.js:155:19)\n    at poolModule.query (G:\\TrustCal\\dist\\server\\tests\\helpers\\httpHarness.js:38:35)\n    at listChats (G:\\TrustCal\\dist\\server\\server\\chat\\repository.js:28:29)\n    at G:\\TrustCal\\dist\\server\\server\\routes\\chats.js:12:52\n    at G:\\TrustCal\\dist\\server\\server\\utils\\asyncHandler.js:13:25\n    at Layer.handle [as handle_request] (G:\\TrustCal\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (G:\\TrustCal\\node_modules\\express\\lib\\router\\route.js:149:13)\n    at Route.dispatch (G:\\TrustCal\\node_modules\\express\\lib\\router\\route.js:119:3)\n    at Layer.handle [as handle_request] (G:\\TrustCal\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at G:\\TrustCal\\node_modules\\express\\lib\\router\\index.js:284:15"}
+{"ts":"2026-12-05T20:35:44.044Z","level":"error","event":"unhandled error","err":"SELECT * FROM users WHERE email = $1 -- params: [\"admin@trustcal.local\"] at /srv/trustcal/server/db/pool.ts:42 upstream said: {\"error\":\"invalid_grant\",\"client_secret\":\"sk-live-abc123\"}","stack":"Error: SELECT * FROM users WHERE email = $1 -- params: [\"admin@trustcal.local\"] at /srv/trustcal/server/db/pool.ts:42 upstream said: {\"error\":\"invalid_grant\",\"client_secret\":\"sk-live-abc123\"}\n    at Object.rowsByUser (G:\\TrustCal\\dist\\server\\tests\\reliability.errors.test.js:155:19)\n    at poolModule.query (G:\\TrustCal\\dist\\server\\tests\\helpers\\httpHarness.js:38:35)\n    at createChat (G:\\TrustCal\\dist\\server\\server\\chat\\repository.js:35:41)\n    at G:\\TrustCal\\dist\\server\\server\\routes\\chats.js:19:52\n    at G:\\TrustCal\\dist\\server\\server\\utils\\asyncHandler.js:13:25\n    at Layer.handle [as handle_request] (G:\\TrustCal\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (G:\\TrustCal\\node_modules\\express\\lib\\router\\route.js:149:13)\n    at Route.dispatch (G:\\TrustCal\\node_modules\\express\\lib\\router\\route.js:119:3)\n    at Layer.handle [as handle_request] (G:\\TrustCal\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at G:\\TrustCal\\node_modules\\express\\lib\\router\\index.js:284:15"}
+{"ts":"2026-12-05T20:35:44.079Z","level":"error","event":"unhandled error","route":"chat.stream","err":"SELECT * FROM users WHERE email = $1 -- params: [\"admin@trustcal.local\"] at /srv/trustcal/server/db/pool.ts:42 upstream said: {\"error\":\"invalid_grant\",\"client_secret\":\"sk-live-abc123\"}","stack":"Error: SELECT * FROM users WHERE email = $1 -- params: [\"admin@trustcal.local\"] at /srv/trustcal/server/db/pool.ts:42 upstream said: {\"error\":\"invalid_grant\",\"client_secret\":\"sk-live-abc123\"}\n    at Object.rowsByUser (G:\\TrustCal\\dist\\server\\tests\\reliability.errors.test.js:155:19)\n    at poolModule.query (G:\\TrustCal\\dist\\server\\tests\\helpers\\httpHarness.js:38:35)\n    at addMessage (G:\\TrustCal\\dist\\server\\server\\chat\\repository.js:56:41)\n    at G:\\TrustCal\\dist\\server\\server\\routes\\chat.js:52:43\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+{"ts":"2026-12-05T20:35:44.084Z","level":"error","event":"unhandled error","route":"chat.stream","err":"SELECT * FROM users WHERE email = $1 -- params: [\"admin@trustcal.local\"] at /srv/trustcal/server/db/pool.ts:42 upstream said: {\"error\":\"invalid_grant\",\"client_secret\":\"sk-live-abc123\"}","stack":"Error: SELECT * FROM users WHERE email = $1 -- params: [\"admin@trustcal.local\"] at /srv/trustcal/server/db/pool.ts:42 upstream said: {\"error\":\"invalid_grant\",\"client_secret\":\"sk-live-abc123\"}\n    at Object.rowsByUser (G:\\TrustCal\\dist\\server\\tests\\reliability.errors.test.js:155:19)\n    at poolModule.query (G:\\TrustCal\\dist\\server\\tests\\helpers\\httpHarness.js:38:35)\n    at addMessage (G:\\TrustCal\\dist\\server\\server\\chat\\repository.js:56:41)\n    at G:\\TrustCal\\dist\\server\\server\\routes\\chat.js:52:43\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+{"ts":"2026-12-05T20:35:44.091Z","level":"error","event":"resource processing failed: resource-1","err":"File not found on disk: G:\\TrustCal\\data\\definitely-missing-file.txt"}
+{"ts":"2026-12-05T20:35:44.099Z","level":"warn","event":"No embedding model available ΓÇö falling back to lexical hash vectors (64-dim)."}
+{"ts":"2026-12-05T20:35:44.100Z","level":"error","event":"resource processing failed: resource-1","err":"the upstream service answered 502: {\"error\":\"upstream_exploded\",\"stack\":\"at service.js:1\"}"}
+{"ts":"2026-12-05T20:35:44.007Z","level":"info","event":"request","request_id":"5fcc106e-378a-4e11-b646-39b5bcbc2bea","method":"GET","path":"/api/chats","status":500,"duration_ms":5.39,"user_id":"user-1","ip":"127.0.0.1","completed":true}
+Γ£ö an unexpected fault answers a generic message (49.7268ms)
+{"ts":"2026-12-05T20:35:44.024Z","level":"info","event":"request","request_id":"6be86ba5-3782-4c62-8d80-5b6492d35cd4","method":"GET","path":"/api/chats","status":500,"duration_ms":0.75,"user_id":"user-1","ip":"127.0.0.1","completed":true}
+Γ£ö the generic message names no statement, no path, and no upstream error body (10.9089ms)
+{"ts":"2026-12-05T20:35:44.030Z","level":"info","event":"request","request_id":"411aed5f-931c-489a-9952-c800a8aa9336","method":"GET","path":"/api/chats","status":500,"duration_ms":1.6,"user_id":"user-1","ip":"127.0.0.1","completed":true}
+Γ£ö the whole response body carries no internal detail (6.4805ms)
+{"ts":"2026-12-05T20:35:44.044Z","level":"info","event":"request","request_id":"9790975d-fbf6-454e-b961-2f3260fc0b69","method":"POST","path":"/api/chats","status":500,"duration_ms":6.77,"user_id":"user-1","ip":"127.0.0.1","completed":true}
+Γ£ö a fault on a write answers a generic message too (13.9281ms)
+Γ£ö the internal detail of the fault is written to the log (6.8801ms)
+Γ£ö the detail is logged with the stack when the fault carries one (5.2236ms)
+{"ts":"2026-12-05T20:35:44.062Z","level":"info","event":"request","request_id":"3108dd5b-bec2-4955-a79e-65c345d8019a","method":"GET","path":"/api/profile","status":401,"duration_ms":0.82,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö a deliberate client error keeps its own status and its own message (6.0104ms)
+{"ts":"2026-12-05T20:35:44.068Z","level":"info","event":"request","request_id":"e0c150dd-619b-4ea7-ac53-9ff6e3c45d32","method":"GET","path":"/api/profile","status":401,"duration_ms":0.45,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö a deliberate client error is not rewritten to the generic message (5.2468ms)
+{"ts":"2026-12-05T20:35:44.073Z","level":"info","event":"request","request_id":"8b928e05-d44d-4a65-819f-700310e8314c","method":"GET","path":"/api/profile","status":401,"duration_ms":0.4,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö a deliberate client error keeps the extra fields it carries (5.0494ms)
+{"ts":"2026-12-05T20:35:44.079Z","level":"info","event":"request","request_id":"312caf72-3024-45d4-bbc2-4de0ce515acc","method":"POST","path":"/api/chat/stream","status":200,"duration_ms":1.51,"user_id":"user-1","ip":"127.0.0.1","completed":true}
+Γ£ö a streamed failure names the failure but not the upstream error body (6.0249ms)
+{"ts":"2026-12-05T20:35:44.084Z","level":"info","event":"request","request_id":"68828941-adc5-43b0-95a0-5b36e3b84aca","method":"POST","path":"/api/chat/stream","status":200,"duration_ms":0.77,"user_id":"user-1","ip":"127.0.0.1","completed":true}
+Γ£ö the streamed failure still names the failure (4.4461ms)
+Γ£ö the streamed failure does not carry the detail into the log either (4.1366ms)
+Γ£ö a recorded ingestion failure names the failure but not the upstream error body (2.7903ms)
+Γ£ö the recorded ingestion failure carries no upstream error body (8.476ms)
+Γ£ö an unexpected fault is described as a server fault (0.139ms)
+Γ£ö a deliberate client error is described as deliberate (0.0734ms)
+Γ£ö a deliberate client error keeps a status of its own (0.085ms)
+Γ£ö a non-error fault is still a server fault (0.0462ms)
+Γ£ö a sanitized message keeps the part that is not internal (0.0557ms)
+Γ£ö a sanitized message that is entirely internal still says something (0.0476ms)
+Γ£ö an empty message still produces a message (0.0332ms)
+Γ£ö a sanitized message is bounded (0.0554ms)
+Γ£ö a stack trace is removed from the front of the message (0.0478ms)
+Γ£ö a connection string is removed (0.0405ms)
+Γ£ö an environment value is removed (0.0366ms)
+Γ£ö the image definition compiles the server and builds the client (1.0701ms)
+Γ£ö the image definition has a builder stage and a separate final stage (0.0921ms)
+Γ£ö the final stage installs only the runtime dependencies (0.1328ms)
+Γ£ö the final stage carries the compiled server and the built client (0.1242ms)
+Γ£ö the image starts the server from the compiled path (0.783ms)
+Γ£ö no environment file is copied into any stage (0.2596ms)
+Γ£ö the ignore file excludes the environment file (0.1262ms)
+Γ£ö the ignore file excludes the local data directory (0.1149ms)
+Γ£ö the ignore file excludes the version-control directory (0.1292ms)
+Γ£ö the ignore file excludes the build output (0.1856ms)
+Γ£ö the ignore file excludes the installed dependencies (0.102ms)
+Γ£ö the image does not run the application as root (0.1175ms)
+Γ£ö the final stage sets the production environment (0.06ms)
+Γ£ö a chat call posts to /chat/completions and returns the content (43.1966ms)
+Γ£ö the model identifier is sent in the model field (6.8799ms)
+Γ£ö the messages travel in the OpenAI shape (6.8466ms)
+Γ£ö a JSON request asks for a JSON response (5.1787ms)
+Γ£ö a non-JSON request does not carry a response_format (4.335ms)
+Γ£ö a stream yields the deltas in order (4.3893ms)
+Γ£ö the [DONE] sentinel ends the stream and is not parsed as JSON (4.0299ms)
+Γ£ö a stream request asks for stream: true (4.3358ms)
+Γ£ö a malformed data line is skipped rather than failing the stream (4.4371ms)
+Γ£ö an event: line carries no payload and is ignored (4.87ms)
+Γ£ö a stream that ends without the sentinel still yields its content (3.6094ms)
+Γ£ö the models list is read from data[].id (3.7258ms)
+Γ£ö an unreachable models list is empty rather than an exception (0.6366ms)
+Γ£ö ping reports the runtime unreachable when it cannot be reached (0.193ms)
+Γ£ö a batch of texts is embedded in one request (3.3343ms)
+Γ£ö the embedding rows are ordered by their index, not by arrival (2.6375ms)
+Γ£ö the vector travels with the model that produced it (3.1289ms)
+Γ£ö an empty batch is not sent to the runtime (1.0172ms)
+Γ£ö a non-2xx chat answer is a typed error (4.5199ms)
+Γ£ö an unreachable runtime is a typed error, not a raw fetch failure (0.3701ms)
+Γ£ö no Authorization header is sent when no key is configured (2.701ms)
+Γ£ö the key is sent as a bearer token when one is configured (3.0386ms)
+{"ts":"2026-12-05T20:35:43.988Z","level":"warn","event":"lmstudio listModels failed","err":"fetch failed"}
+Γ£ö a log line parses into the event name, the level, the time, and the supplied fields (1.2545ms)
+Γ£ö the record carries a parseable time (0.184ms)
+Γ£ö a line is one JSON object and nothing else (0.1812ms)
+Γ£ö the level is recorded on the line, and the line goes to that level (0.5752ms)
+Γ£ö the fields sit at the top level, not inside a nested object (0.1595ms)
+Γ£ö an event with no fields is still a parseable object (0.1122ms)
+Γ£ö a caller's field cannot shadow the logger's own keys (0.1468ms)
+Γ£ö a field that cannot be serialized does not break the line (0.209ms)
+Γ£ö an error passed as a field is recorded, not stringified to nothing (0.1812ms)
+Γ£ö an event below the configured level is not written (0.5533ms)
+Γ£ö the error level writes only errors (0.1687ms)
+Γ£ö the debug level writes everything (0.1562ms)
+Γ£ö the level is read on every call, not captured once (0.1194ms)
+Γ£ö an unrecognised level writes nothing rather than everything (0.0938ms)
+Γ£ö the record builder names the time it was given (0.0672ms)
+Γ£ö the record builder is the shape the logger writes (0.1398ms)
+Γ£ö a request is assigned an identifier and it is returned in a response header (46.0827ms)
+Γ£ö the identifier is the one the access log carries (11.4293ms)
+Γ£ö the identifier is different for each request (9.1499ms)
+Γ£ö a refused request also carries an identifier (5.723ms)
+Γ£ö the access log for a request carries that request's identifier (4.9122ms)
+Γ£ö the access log names the method, the path, the status, and the duration (5.159ms)
+Γ£ö the access log records the full path of a route mounted under a prefix (6.8424ms)
+Γ£ö the access log records the status the response actually carried (4.3634ms)
+Γ£ö the access log records the duration the request actually took (67.4875ms)
+Γ£ö the access log names the caller the request resolved to (5.2903ms)
+Γ£ö the access log records no caller for an anonymous request (4.0024ms)
+Γ£ö the access log does not carry the query string (5.2827ms)
+Γ£ö one request produces exactly one access line (3.7779ms)
+Γ£ö a client-supplied identifier appears in the access log unchanged (4.0163ms)
+Γ£ö a supplied identifier reaches the access log of a different route (10.2678ms)
+Γ£ö an identifier that would forge a log record is replaced (11.7092ms)
+Γ£ö an identifier that is too long is replaced (2.8731ms)
+Γ£ö an identifier of exactly the maximum length is kept (3.8056ms)
+Γ£ö an empty identifier is replaced (2.921ms)
+Γ£ö the identifier rule accepts the shapes the tracing tools use (0.0984ms)
+Γ£ö the identifier rule rejects the shapes that would forge a log line (0.0594ms)
+Γ£ö the identifier is generated when the client supplies none (0.0508ms)
+Γ£ö the identifier is generated when the client supplies an unusable one (0.0486ms)
+Γ£ö the middleware attaches the identifier to the request (0.0769ms)
+{"ts":"2026-12-05T20:35:44.057Z","level":"info","event":"applying migration: 001_example.sql"}
+{"ts":"2026-12-05T20:35:44.058Z","level":"info","event":"migration applied: 001_example.sql"}
+{"ts":"2026-12-05T20:35:44.058Z","level":"debug","event":"migration already applied: 001_example.sql"}
+{"ts":"2026-12-05T20:35:44.061Z","level":"info","event":"applying migration: 001_example.sql"}
+{"ts":"2026-12-05T20:35:44.061Z","level":"info","event":"migration applied: 001_example.sql"}
+{"ts":"2026-12-05T20:35:44.064Z","level":"info","event":"applying migration: 001_example.sql"}
+{"ts":"2026-12-05T20:35:44.067Z","level":"info","event":"applying migration: 001_example.sql"}
+{"ts":"2026-12-05T20:35:44.071Z","level":"info","event":"applying migration: 007_broken.sql"}
+{"ts":"2026-12-05T20:35:44.073Z","level":"info","event":"applying migration: 001_example.sql"}
+{"ts":"2026-12-05T20:35:44.078Z","level":"info","event":"applying migration: 001_first.sql"}
+{"ts":"2026-12-05T20:35:44.078Z","level":"info","event":"migration applied: 001_first.sql"}
+{"ts":"2026-12-05T20:35:44.079Z","level":"info","event":"applying migration: 002_second.sql"}
+{"ts":"2026-12-05T20:35:44.079Z","level":"info","event":"migration applied: 002_second.sql"}
+{"ts":"2026-12-05T20:35:44.080Z","level":"info","event":"applying migration: 010_tenth.sql"}
+{"ts":"2026-12-05T20:35:44.080Z","level":"info","event":"migration applied: 010_tenth.sql"}
+{"ts":"2026-12-05T20:35:44.083Z","level":"info","event":"applying migration: 001_example.sql"}
+{"ts":"2026-12-05T20:35:44.083Z","level":"info","event":"migration applied: 001_example.sql"}
+Γ£ö no migration file carries its own transaction control (2.7744ms)
+Γ£ö the transaction guard names the file and the line (0.2179ms)
+Γ£ö the transaction guard accepts a PL/pgSQL block (0.0898ms)
+Γ£ö the transaction guard accepts a dollar-quoted tag (0.074ms)
+Γ£ö the transaction guard reports a ROLLBACK as well as a COMMIT (0.1089ms)
+Γ£ö the transaction guard reports a START TRANSACTION (0.093ms)
+Γ£ö a migration is applied and recorded once, and not re-applied (4.2801ms)
+Γ£ö the tracking insert happens inside the migration transaction (2.9072ms)
+Γ£ö a migration that fails part-way leaves none of its changes behind (3.3077ms)
+Γ£ö a failing migration does not record itself as applied (2.9704ms)
+Γ£ö a failing migration names the file that failed (2.4588ms)
+Γ£ö a rollback that itself fails does not replace the original fault (2.753ms)
+Γ£ö a file that carries its own COMMIT is caught by the guard (0.091ms)
+Γ£ö the runner applies the files in order (6.9186ms)
+Γ£ö the runner releases its connection (2.2136ms)
+{"ts":"2026-12-05T20:35:44.073Z","level":"warn","event":"the migration rollback failed","file":"001_example.sql","err":"the rollback failed because the transaction was already ended"}
+Γ£ö the deadline aborts the signal when the time passes (65.989ms)
+Γ£ö the deadline does not report a timeout when the caller cancelled (30.3933ms)
+Γ£ö the deadline is already aborted when the caller arrives aborted (0.2402ms)
+Γ£ö a stalled model call is abandoned after the configured time (267.7696ms)
+Γ£ö the configured timeout is the one applied (1353.7094ms)
+Γ£ö the provider reports the configured timeout on the provider (0.2661ms)
+Γ£ö the default provider uses the configured model timeout (0.1013ms)
+Γ£ö a caller's cancellation abandons the upstream call (62.5518ms)
+Γ£ö an exceeded call is identified as a timeout rather than an unknown fault (155.9488ms)
+Γ£ö a refused runtime is reported as unreachable, not as a timeout (1.138ms)
+Γ£ö the streaming call is bounded when the runtime never answers (216.0359ms)
+Γ£ö the streaming call is bounded when the runtime stops sending deltas (264.595ms)
+Γ£ö a caller's cancellation ends the streaming call (62.8007ms)
+Γ£ö the embedding call is bounded when the runtime never answers (263.6075ms)
+Γ£ö the embedding model resolution is cached across a batch (4.2243ms)
+Γ£ö the embedding model cache can be invalidated explicitly (3.989ms)
+{"ts":"2026-12-05T20:35:44.465Z","level":"warn","event":"readiness probe failed","database":false,"model":true}
+{"ts":"2026-12-05T20:35:44.431Z","level":"info","event":"request","request_id":"1d9e923b-4290-42e0-a18f-e91cc10d880f","method":"GET","path":"/api/health/live","status":200,"duration_ms":3.81,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the liveness probe answers alive while the database is unreachable (46.703ms)
+{"ts":"2026-12-05T20:35:44.448Z","level":"info","event":"request","request_id":"0f3ddbab-7e76-4d5b-9d36-6ac76ef5eba3","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.54,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the liveness probe consults no dependency at all (9.2322ms)
+{"ts":"2026-12-05T20:35:44.454Z","level":"info","event":"request","request_id":"b96ccaf2-35a7-4374-b274-64ecc0fa0260","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.34,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the liveness probe answers the same while the model runtime is unreachable (5.9609ms)
+{"ts":"2026-12-05T20:35:44.460Z","level":"info","event":"request","request_id":"3bf20d2c-f7c8-4759-9db7-28ba7471903a","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.48,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the liveness probe consults no model runtime either (5.3835ms)
+{"ts":"2026-12-05T20:35:44.465Z","level":"info","event":"request","request_id":"af882729-1e9f-4968-930f-78b605af44eb","method":"GET","path":"/api/health/ready","status":503,"duration_ms":0.65,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the readiness probe answers not ready while the database is unreachable (5.2071ms)
+{"ts":"2026-12-05T20:35:44.471Z","level":"info","event":"request","request_id":"187f9384-04d2-43fd-bf61-6f2c74cf64d8","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.36,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the readiness probe answers ready while the database is reachable (5.1807ms)
+{"ts":"2026-12-05T20:35:44.476Z","level":"info","event":"request","request_id":"f329cf23-5f00-42dd-b62d-24f5a532eaf4","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.61,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the readiness probe answers ready while the model runtime is unreachable (5.0926ms)
+{"ts":"2026-12-05T20:35:44.481Z","level":"info","event":"request","request_id":"a73aab5b-3833-4eea-b890-f5679c298f4b","method":"GET","path":"/api/health","status":200,"duration_ms":0.73,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the public health response names no absolute path on the host (8.3251ms)
+{"ts":"2026-12-05T20:35:44.490Z","level":"info","event":"request","request_id":"b051ee07-02df-4146-8a8a-9fde42e613d7","method":"GET","path":"/api/health","status":200,"duration_ms":0.45,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the public health response does not carry the storage root (5.7377ms)
+{"ts":"2026-12-05T20:35:44.495Z","level":"info","event":"request","request_id":"e3b5d8f9-6c7e-4e6f-9ef9-882e8be6892b","method":"GET","path":"/api/health","status":200,"duration_ms":0.36,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the public health response still reports the state of every dependency (5.1972ms)
+{"ts":"2026-12-05T20:35:44.501Z","level":"info","event":"request","request_id":"240770cb-f720-4ac9-845a-7e5b210ff871","method":"GET","path":"/api/health","status":200,"duration_ms":0.43,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the public health response keeps its original field names (5.268ms)
+{"ts":"2026-12-05T20:35:44.506Z","level":"info","event":"request","request_id":"4d89c7d0-01e6-46a9-bfd8-454c58a5ae27","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.39,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.508Z","level":"info","event":"request","request_id":"ad8c2b99-b997-4754-a542-1bb492c6e4c9","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.36,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.509Z","level":"info","event":"request","request_id":"c31aac5a-2feb-4de8-b3d9-bda8d3a30f6a","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.26,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.510Z","level":"info","event":"request","request_id":"0d4abd19-61cb-4d5a-88ad-485fa9cb1d2a","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.19,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.511Z","level":"info","event":"request","request_id":"a182b483-8af8-45bc-b0ce-0b0486c60c43","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.511Z","level":"info","event":"request","request_id":"0f8a938e-535f-4ade-adb0-75bb7b5334be","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.17,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.512Z","level":"info","event":"request","request_id":"d3ec9b1d-698f-4e6b-beb4-ee6f05fa1af0","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.29,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.513Z","level":"info","event":"request","request_id":"562a7b53-708f-40be-955c-e8051866f2dc","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.18,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.514Z","level":"info","event":"request","request_id":"da116a6c-b6ca-404b-9bb7-425507a0a91f","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.21,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.514Z","level":"info","event":"request","request_id":"4f194051-cf5b-4ec1-8703-34afd261899c","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.2,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.515Z","level":"info","event":"request","request_id":"99593604-0e57-481c-aae3-d29e7fbc97f7","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.18,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.516Z","level":"info","event":"request","request_id":"5bee63eb-782b-4a3b-8db0-5014c1a54e30","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.19,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.517Z","level":"info","event":"request","request_id":"98d68972-ffcd-42fe-8bc7-88cb30dfacd5","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.18,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.517Z","level":"info","event":"request","request_id":"f0654094-bc1e-4240-9bb3-5df4881c7bae","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.518Z","level":"info","event":"request","request_id":"7b60da14-1043-4a04-a0f4-66b967e11925","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.14,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.519Z","level":"info","event":"request","request_id":"a7bc8c10-cb4c-49ac-a09d-6207cee67659","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.19,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.520Z","level":"info","event":"request","request_id":"dc97ab4e-366f-4c38-92f1-037bb7feb261","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.520Z","level":"info","event":"request","request_id":"55fd6ed1-00d2-46d0-a019-aff0c5d848fd","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.521Z","level":"info","event":"request","request_id":"cad17c31-d0d4-4f64-9c53-191a25c42315","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.14,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.521Z","level":"info","event":"request","request_id":"149ba28d-3ab4-4a1b-9f36-4e5b37fc8026","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.18,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.522Z","level":"info","event":"request","request_id":"d1241282-2a43-46c2-8a09-4960e23f2f0f","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.523Z","level":"info","event":"request","request_id":"2b299fdc-ce54-42ef-874c-7ecd65f7615a","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.523Z","level":"info","event":"request","request_id":"021dcb6d-0579-464d-a0a6-c70658c57d50","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.14,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.524Z","level":"info","event":"request","request_id":"48470229-f39f-412b-9171-7439a471f643","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.13,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.527Z","level":"info","event":"request","request_id":"5aac8e46-cd89-4a28-9609-f6a233e0b85f","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.39,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.528Z","level":"info","event":"request","request_id":"7565a6a5-d849-4f36-a83b-6c71a4e7ae2c","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.22,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.529Z","level":"info","event":"request","request_id":"d0e0d1d8-57b4-4619-bf06-23a77e2f5e07","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.18,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.530Z","level":"info","event":"request","request_id":"3791fcdf-2c34-4119-ab39-f0c163582d9c","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.2,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.531Z","level":"info","event":"request","request_id":"4ec318c0-8d42-4162-8ee0-317b7e29cdf2","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.532Z","level":"info","event":"request","request_id":"db5b19b1-23dd-4cd0-b938-a4d2b5ed1bec","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.17,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.532Z","level":"info","event":"request","request_id":"c15432b7-2950-45a3-8144-91396b9defab","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.533Z","level":"info","event":"request","request_id":"c5ba2c05-5e85-4fc2-99b4-795ce72dfb7d","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.19,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.534Z","level":"info","event":"request","request_id":"fb3f7f3b-2212-45cc-a3ba-30de74adb38f","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.534Z","level":"info","event":"request","request_id":"c263794b-093d-47d7-90f5-bca9cec60018","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.535Z","level":"info","event":"request","request_id":"7b672629-9330-4418-b5a2-3c0cd53a7b3b","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.536Z","level":"info","event":"request","request_id":"aca4eb5e-4cfc-4b45-b77a-64bfa509a53a","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.537Z","level":"info","event":"request","request_id":"62c8a1ef-5d0c-402c-91cd-b0a8d7b539b7","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.17,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.537Z","level":"info","event":"request","request_id":"0f37527e-d505-4eb3-bec5-0c322a0c093b","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.17,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.538Z","level":"info","event":"request","request_id":"b9582ebb-652f-4be9-8520-535f1ff910de","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.14,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.539Z","level":"info","event":"request","request_id":"12ba950a-39ca-4745-be94-10e282c9fb65","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.14,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.539Z","level":"info","event":"request","request_id":"95212afd-d1ec-4414-bf5c-790c73e41a72","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.540Z","level":"info","event":"request","request_id":"0fde1531-fc7d-4f7e-a048-910d6f8a4363","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.541Z","level":"info","event":"request","request_id":"9c8a70aa-f2e9-479a-9457-f0925d3a7fa4","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.542Z","level":"info","event":"request","request_id":"43d118c9-4062-4e67-a423-fa6a814ebd84","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.542Z","level":"info","event":"request","request_id":"45317d50-14fc-43b3-a0d9-89cfd9139d9f","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.543Z","level":"info","event":"request","request_id":"4f6fcc68-f757-4eba-92c2-2a17e2df61fb","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.544Z","level":"info","event":"request","request_id":"eb76b7ef-c4c8-4e9a-94c8-23cb9869a2f7","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.17,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.544Z","level":"info","event":"request","request_id":"46c478e4-d1c9-41f4-b64d-1dece8c8c836","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.545Z","level":"info","event":"request","request_id":"024400d3-1ed4-4edd-8715-d242d2e82467","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.546Z","level":"info","event":"request","request_id":"fbd2e302-1f24-4a4b-b04e-5f0a8acb4a57","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.547Z","level":"info","event":"request","request_id":"89ec8df2-19a1-4fbe-9340-080eb95667a1","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.547Z","level":"info","event":"request","request_id":"21ac5de3-1eff-4cfb-a87e-b7e3b8dbc496","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.548Z","level":"info","event":"request","request_id":"dbed88e0-cfbe-4408-a8ec-ca11722114ff","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.549Z","level":"info","event":"request","request_id":"94b5974f-8cb7-4eb4-9d6f-c1aaca19ac7f","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.549Z","level":"info","event":"request","request_id":"4000ae40-b187-457a-b358-3248b927225a","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.550Z","level":"info","event":"request","request_id":"7ad0a616-17de-4f76-877f-0bacfe2acef3","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.551Z","level":"info","event":"request","request_id":"f77d5b35-66d2-49fa-8f89-24e1d235f512","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.18,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.551Z","level":"info","event":"request","request_id":"3793b563-341a-4a31-9e81-f38dd5e3346a","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.552Z","level":"info","event":"request","request_id":"0bd858c7-30e8-438b-a664-519dfd4406db","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.553Z","level":"info","event":"request","request_id":"be24af2f-06a9-4a1c-a45a-9170baa29295","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.553Z","level":"info","event":"request","request_id":"01a14975-4d1d-4c56-94bd-0e3131479c90","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.554Z","level":"info","event":"request","request_id":"770dee49-4ef1-491d-a126-c26b0cc0ab9d","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.555Z","level":"info","event":"request","request_id":"2270981f-c1b4-4cfa-ae30-a319f95f7827","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.19,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.555Z","level":"info","event":"request","request_id":"f16952d1-3346-4784-98f0-3f06d885b86a","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.13,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.556Z","level":"info","event":"request","request_id":"5d3fde54-d79e-4a3e-8a3f-6874cb6cd24c","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.556Z","level":"info","event":"request","request_id":"8115a5e5-a605-4214-a2d4-b88f2943e214","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.12,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.557Z","level":"info","event":"request","request_id":"32aad329-2335-4df5-a5b1-4718bb97ba31","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.558Z","level":"info","event":"request","request_id":"96f902a3-1a76-4556-95d9-f00b0853ab8d","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.558Z","level":"info","event":"request","request_id":"e9e633e1-96b3-407d-adea-df58e17135ff","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.559Z","level":"info","event":"request","request_id":"106db44b-8f70-47f2-9eb8-2425b01d4be3","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.12,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.560Z","level":"info","event":"request","request_id":"218cff91-51f7-42e3-85ee-6950d6914dfd","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.19,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.560Z","level":"info","event":"request","request_id":"f3fabd81-7f31-4153-8f7f-55251692e4d7","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.12,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.561Z","level":"info","event":"request","request_id":"06035afa-8f0f-422e-a487-5170fc3c01d9","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.11,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.561Z","level":"info","event":"request","request_id":"430c1ec8-59bd-4b61-9982-54ffd3a18121","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.11,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.562Z","level":"info","event":"request","request_id":"f4c2c994-2258-440c-84b4-c9db9e326725","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.12,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.562Z","level":"info","event":"request","request_id":"84b33df0-208b-4fa0-9869-8850e9326a0f","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.11,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.563Z","level":"info","event":"request","request_id":"9735bad1-7107-4d41-bcdf-63bfa10804da","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.15,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.563Z","level":"info","event":"request","request_id":"676e6579-d7ec-4af4-b6c7-1e3ca55a231e","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.564Z","level":"info","event":"request","request_id":"aebbbeb4-f92d-4354-99c1-2345031642f4","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.16,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.565Z","level":"info","event":"request","request_id":"20f58b82-59b5-4836-9421-4416192a9b12","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.13,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the probes are not refused by the rate limiter (63.2216ms)
+{"ts":"2026-12-05T20:35:44.573Z","level":"info","event":"request","request_id":"probe-abc-123","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.52,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö a probe response carries the request identifier (8.7724ms)
+Γ£ö Puku: the key travels in x-api-key with anthropic-version beside it (51.4698ms)
+Γ£ö Puku: the system prompt is lifted out of the messages into the top-level system field (7.1764ms)
+Γ£ö Puku: a request with no system prompt omits the system field entirely (5.5738ms)
+Γ£ö Puku: a JSON request asks for one JSON object and no fences (5.3256ms)
+Γ£ö Puku: max_tokens is capped at the endpoint ceiling (4.552ms)
+Γ£ö Puku: the model identifier goes in the model field (3.8255ms)
+Γ£ö Puku: a non-streaming call returns the concatenated text blocks (3.9636ms)
+Γ£ö Puku: a streaming call reads the deltas in order and ends on message_stop (4.9476ms)
+Γ£ö Puku: a stream that ends without message_stop is a failure, not a truncated success (4.8014ms)
+Γ£ö Puku: an error event inside a stream is raised (5.3814ms)
+Γ£ö Puku: a malformed event is skipped rather than breaking the stream (4.526ms)
+Γ£ö Puku: a non-2xx answer is a typed AiError with the status attached (4.2677ms)
+Γ£ö Puku: a call past the deadline is a timeout, not an anonymous abort (164.0556ms)
+Γ£ö Puku: an unreachable endpoint is a typed AiError (0.7509ms)
+Γ£ö Puku: a fenced JSON reply is stripped to bare JSON (4.9475ms)
+Γ£ö Puku: an unfenced JSON reply is left alone (3.0806ms)
+Γ£ö stripFences: removes a json fence, a bare fence, and neither (0.147ms)
+Γ£ö Puku: the models list does not validate the key, so ping probes the messages endpoint (5.8952ms)
+Γ£ö Puku: a working key and a reachable endpoint report reachable (3.3009ms)
+Γ£ö Puku: the models list is read from data[].id (4.1401ms)
+Γ£ö Puku: any HTTP failure of an image is one the local runtime can answer instead (0.2577ms)
+Γ£ö AI_BACKEND: accepts puku alongside ollama and lmstudio (0.3541ms)
+Γ£ö EMBED_BACKEND: inherits the chat backend only when it is lmstudio (0.1544ms)
+Γ£ö VISION_BACKEND: follows the chat backend when unset (0.1361ms)
+{"ts":"2026-12-05T20:35:44.553Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.554Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.554Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.554Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.554Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.554Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.554Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.554Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.554Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.554Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.554Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.554Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.554Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.554Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.555Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.556Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.557Z","level":"warn","event":"database ping failed","err":"the database is unreachable"}
+{"ts":"2026-12-05T20:35:44.632Z","level":"warn","event":"readiness probe failed","database":false,"model":true}
+Γ£ö a hundred failing database probes leave the pool able to open a connection (5.4068ms)
+Γ£ö the failed probe reports the database as unreachable (0.2502ms)
+Γ£ö a probe whose query succeeds reports the database as reachable (0.1765ms)
+Γ£ö the identifier form of the session guard raises the unauthorized error (0.1653ms)
+Γ£ö the identifier form of the session guard returns the id of the caller (0.1173ms)
+{"ts":"2026-12-05T20:35:44.609Z","level":"info","event":"request","request_id":"b8114f94-ce46-4a8f-9195-a7f9df24bb3d","method":"GET","path":"/api/analytics/usage","status":401,"duration_ms":4.92,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö a route guarded by the identifier form of the session guard answers unauthorized (56.3456ms)
+{"ts":"2026-12-05T20:35:44.698Z","level":"error","event":"unhandled rejection","err":"the rejection under test","stack":"Error: the rejection under test\n    at TestContext.<anonymous> (G:\\TrustCal\\dist\\server\\tests\\reliability.resourceExhaustion.test.js:548:50)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)"}
+{"ts":"2026-12-05T20:35:44.715Z","level":"error","event":"unhandled rejection","err":"the rejection under test","stack":"Error: the rejection under test\n    at TestContext.<anonymous> (G:\\TrustCal\\dist\\server\\tests\\reliability.resourceExhaustion.test.js:580:50)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)"}
+{"ts":"2026-12-05T20:35:44.731Z","level":"error","event":"unhandled rejection","err":"the rejection under test","stack":"Error: the rejection under test\n    at TestContext.<anonymous> (G:\\TrustCal\\dist\\server\\tests\\reliability.resourceExhaustion.test.js:628:50)\n    at async Test.run (node:internal/test_runner/test:1409:7)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)"}
+{"ts":"2026-12-05T20:35:44.625Z","level":"info","event":"request","request_id":"7bdf2275-ab16-47a6-b555-e77c1468e369","method":"GET","path":"/api/analytics/usage","status":401,"duration_ms":0.72,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö a route guarded by the identifier form of the session guard does not answer a server fault (11.4018ms)
+{"ts":"2026-12-05T20:35:44.632Z","level":"info","event":"request","request_id":"3571259e-40bd-4d67-b0b9-82d9e2988206","method":"GET","path":"/api/health/ready","status":503,"duration_ms":1,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the readiness probe reports not ready in its status code while the database is unreachable (6.8333ms)
+{"ts":"2026-12-05T20:35:44.638Z","level":"info","event":"request","request_id":"40595165-8b49-4d03-84a9-c3367872137a","method":"GET","path":"/api/health/ready","status":200,"duration_ms":0.83,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the readiness probe reports ready in its status code while the database is reachable (6.5605ms)
+Γ£ö the proxy trust comes from the configuration (0.2673ms)
+Γ£ö the recorded request address is the originating address behind a proxy (6.9505ms)
+Γ£ö the recorded request address is the socket address when no proxy forwards it (5.5715ms)
+Γ£ö only the trusted hop count is believed, so a forged address is not recorded (4.8208ms)
+Γ£ö the proxy-trust setting is read from the environment (0.2182ms)
+Γ£ö trusting every hop is refused (0.0643ms)
+{"ts":"2026-12-05T20:35:44.664Z","level":"info","event":"request","request_id":"4c78435b-df49-49dc-a903-d2a91ae86f89","method":"GET","path":"/api/does-not-exist","status":404,"duration_ms":0.76,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö an unmatched application path answers a not-found status (7.2443ms)
+{"ts":"2026-12-05T20:35:44.669Z","level":"info","event":"request","request_id":"135d7ce5-0030-4f34-856d-f1fb5c619552","method":"GET","path":"/api/does-not-exist","status":404,"duration_ms":0.6,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö an unmatched application path answers in the API shape (5.4785ms)
+{"ts":"2026-12-05T20:35:44.674Z","level":"info","event":"request","request_id":"cc7347fa-8b84-4bcb-88ad-1a761d2ef238","method":"GET","path":"/api/does-not-exist","status":404,"duration_ms":0.37,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the not-found answer names the path (4.0274ms)
+{"ts":"2026-12-05T20:35:44.678Z","level":"info","event":"request","request_id":"fd188bcb-55b0-42bb-b00c-3ce9beb0db53","method":"GET","path":"/api/does-not-exist","status":404,"duration_ms":0.62,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö the not-found answer is JSON, not an HTML page (4.4281ms)
+{"ts":"2026-12-05T20:35:44.683Z","level":"info","event":"request","request_id":"071fa692-ddce-4449-aa2c-c90f5391f6e8","method":"GET","path":"/api/health/live","status":200,"duration_ms":0.41,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö a route that does exist is not answered as not found (4.3725ms)
+{"ts":"2026-12-05T20:35:44.697Z","level":"info","event":"request","request_id":"067b160a-8917-4cdc-934e-66a5ba811ec4","method":"POST","path":"/api/health/live","status":404,"duration_ms":7.12,"user_id":null,"ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.699Z","level":"info","event":"shutdown started","signal":"unhandledRejection","grace_period_ms":2000}
+{"ts":"2026-12-05T20:35:44.699Z","level":"info","event":"shutdown complete","signal":"unhandledRejection"}
+Γ£ö an unmatched method on a known path answers not found (14.4805ms)
+{"ts":"2026-12-05T20:35:44.715Z","level":"info","event":"shutdown started","signal":"unhandledRejection","grace_period_ms":2000}
+{"ts":"2026-12-05T20:35:44.715Z","level":"info","event":"shutdown complete","signal":"unhandledRejection"}
+Γ£ö an unhandled rejection drains the server and exits (16.299ms)
+{"ts":"2026-12-05T20:35:44.730Z","level":"info","event":"shutdown started","signal":"SIGTERM","grace_period_ms":2000}
+{"ts":"2026-12-05T20:35:44.731Z","level":"info","event":"shutdown complete","signal":"SIGTERM"}
+{"ts":"2026-12-05T20:35:44.731Z","level":"info","event":"shutdown started","signal":"unhandledRejection","grace_period_ms":2000}
+{"ts":"2026-12-05T20:35:44.731Z","level":"info","event":"shutdown complete","signal":"unhandledRejection"}
+Γ£ö an unhandled rejection ends the process with a failure status (15.6984ms)
+Γ£ö the rejection handler runs the same drain as a termination signal (15.7034ms)
+Γ£ö the rejection is recorded before the process ends (14.9274ms)
+Γ£ö the rejection handler can be removed (0.1885ms)
+Γ£ö the compiled server installs the rejection handler (0.2381ms)
+{"ts":"2026-12-05T20:35:44.657Z","level":"info","event":"request","request_id":"041cb69c-df76-4278-a22d-da4fe978b326","method":"GET","path":"/api/auth/whoami","status":200,"duration_ms":4.89,"user_id":"solo-uuid-0000-0000-0000-00000000000a","ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.681Z","level":"info","event":"request","request_id":"4af41ab5-ac76-40d3-b6e2-b0f4be49879b","method":"GET","path":"/api/auth/whoami","status":200,"duration_ms":8.87,"user_id":"multi-uuid-0000-0000-0000-00000000000b","ip":"127.0.0.1","completed":true}
+Γ£ö F4-T11: a user in three cohorts costs the same as a user in one (68.0843ms)
+{"ts":"2026-12-05T20:35:44.688Z","level":"info","event":"request","request_id":"51e66b03-c120-48d2-8f0d-92c2d8488418","method":"GET","path":"/api/auth/whoami","status":200,"duration_ms":0.67,"user_id":"multi-uuid-0000-0000-0000-00000000000b","ip":"127.0.0.1","completed":true}
+Γ£ö F4-T11: the session lookup issues exactly one query (6.47ms)
+{"ts":"2026-12-05T20:35:44.694Z","level":"info","event":"request","request_id":"025b13b5-7af3-4083-bf2d-77b7644ecb7a","method":"GET","path":"/api/auth/whoami","status":200,"duration_ms":0.64,"user_id":"multi-uuid-0000-0000-0000-00000000000b","ip":"127.0.0.1","completed":true}
+Γ£ö F4-T11: the per-cohort membership lookup is not issued at all (5.7563ms)
+{"ts":"2026-12-05T20:35:44.700Z","level":"info","event":"request","request_id":"519094d1-fc0c-4583-9745-f625f9e88c19","method":"GET","path":"/api/auth/whoami","status":200,"duration_ms":0.65,"user_id":"multi-uuid-0000-0000-0000-00000000000b","ip":"127.0.0.1","completed":true}
+Γ£ö F4-T11: the statement reads the role from the join it already makes (6.331ms)
+{"ts":"2026-12-05T20:35:44.705Z","level":"info","event":"request","request_id":"9e73b10f-2e9f-4480-9636-5465b5ab7cbc","method":"GET","path":"/api/auth/whoami","status":200,"duration_ms":0.46,"user_id":"multi-uuid-0000-0000-0000-00000000000b","ip":"127.0.0.1","completed":true}
+Γ£ö F4-T11: the response carries each cohort and its membership role (4.3393ms)
+{"ts":"2026-12-05T20:35:44.709Z","level":"info","event":"request","request_id":"61f9123a-c2a1-48fd-98c0-d94d59591f41","method":"GET","path":"/api/auth/whoami","status":200,"duration_ms":0.43,"user_id":"multi-uuid-0000-0000-0000-00000000000b","ip":"127.0.0.1","completed":true}
+Γ£ö F4-T11: the cohorts stay ordered by name (4.6288ms)
+{"ts":"2026-12-05T20:35:44.715Z","level":"info","event":"request","request_id":"9ed9467d-9601-4cea-9f17-73cf843290b5","method":"GET","path":"/api/auth/whoami","status":200,"duration_ms":0.35,"user_id":"solo-uuid-0000-0000-0000-00000000000a","ip":"127.0.0.1","completed":true}
+Γ£ö F4-T11: a user in one cohort gets that cohort with its role (5.0599ms)
+{"ts":"2026-12-05T20:35:44.720Z","level":"info","event":"request","request_id":"d93b8d7c-3250-400b-9128-a117060d0ba1","method":"GET","path":"/api/auth/whoami","status":200,"duration_ms":0.46,"user_id":"solo-uuid-0000-0000-0000-00000000000a","ip":"127.0.0.1","completed":true}
+{"ts":"2026-12-05T20:35:44.725Z","level":"info","event":"request","request_id":"e364a99b-2a82-44b2-8b0a-14d820e22342","method":"GET","path":"/api/auth/whoami","status":200,"duration_ms":0.47,"user_id":"multi-uuid-0000-0000-0000-00000000000b","ip":"127.0.0.1","completed":true}
+Γ£ö F4-T11: the role is not a constant (9.6596ms)
+{"ts":"2026-12-05T20:35:44.911Z","level":"info","event":"login","user_id":"multi-uuid-0000-0000-0000-00000000000b","role":"teacher"}
+{"ts":"2026-12-05T20:35:44.916Z","level":"info","event":"request","request_id":"5b22bd9d-9543-431b-97fe-8f4a865537dd","method":"POST","path":"/api/auth/login","status":200,"duration_ms":122.05,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö F4-T11: the login route issues one cohort query (193.1523ms)
+{"ts":"2026-12-05T20:35:45.077Z","level":"info","event":"login","user_id":"multi-uuid-0000-0000-0000-00000000000b","role":"teacher"}
+{"ts":"2026-12-05T20:35:45.078Z","level":"info","event":"request","request_id":"36b9bfd1-83a3-4ae4-aedd-4184ef745f14","method":"POST","path":"/api/auth/login","status":200,"duration_ms":72.71,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö F4-T11: the login route returns the same shape as the session route (160.5142ms)
+{"ts":"2026-12-05T20:35:45.154Z","level":"info","event":"sign-up","user_id":"new-uuid-0000-0000-0000-00000000000c","role":"student"}
+{"ts":"2026-12-05T20:35:45.155Z","level":"info","event":"request","request_id":"7e7f7980-bd59-47d3-9ce8-c3a1891f8933","method":"POST","path":"/api/auth/sign-up","status":200,"duration_ms":71.3,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö F4-T11: the sign-up route issues one cohort query (76.2366ms)
+{"ts":"2026-12-05T20:35:45.161Z","level":"info","event":"request","request_id":"88e8f5d7-dcc3-42cf-9b90-445a5f79c80c","method":"POST","path":"/api/auth/sign-in","status":200,"duration_ms":0.78,"user_id":null,"ip":"127.0.0.1","completed":true}
+Γ£ö F4-T11: the dev sign-in route issues one cohort query (5.3312ms)

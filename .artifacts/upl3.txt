@@ -1,0 +1,48 @@
+Γ£ö the extension is taken from the base name (0.6862ms)
+Γ£ö a PDF is stored as a PDF (3.521ms)
+Γ£ö a PNG is stored as an image (1.9542ms)
+Γ£ö a JPEG is stored as an image (0.7258ms)
+Γ£ö a text file is stored as notes (1.1508ms)
+Γ£ö a markdown file is stored as notes (0.9074ms)
+Γ£ö a file whose content contradicts its name is refused (2.1731ms)
+Γ£ö a markup file is refused whatever it is named (6.3541ms)
+Γ£ö a file outside the permitted kinds is refused (2.52ms)
+Γ£ö a docx is accepted as notes (0.8886ms)
+Γ£ö a zip that is not a docx is refused (0.9307ms)
+Γ£ö a text type is served as plain text (0.1379ms)
+Γ£ö a binary type is served unchanged (0.0551ms)
+{"ts":"2026-12-05T20:35:00.744Z","level":"error","event":"resource processing failed: resource-1","err":"File not found on disk: C:\\Users\\mushf\\AppData\\Local\\Temp\\trustcal-storage-9Pkhtz\\uploads\\upload"}
+{"ts":"2026-12-05T20:35:00.745Z","level":"info","event":"request","request_id":"76199b1e-870b-45a3-a243-eb3b8447c3f5","method":"POST","path":"/api/resources/upload","status":200,"duration_ms":8.28,"user_id":"user-1","ip":"127.0.0.1","completed":true}
+Γ£ö a declared content type does not become the stored type (39.9159ms)
+{"ts":"2026-12-05T20:35:00.759Z","level":"error","event":"resource ingestion failed","resource_id":"resource-1","err":"No query rule matched: DELETE FROM resource_chunks WHERE resource_id = $1\nRules: /INSERT INTO resources/i, /INSERT INTO analytics_events/i, /FROM resources WHERE id = \\$1 AND user_id = \\$2/i, /UPDATE resources/i, /FROM users WHERE id = \\$1/i, /FROM\\s+cohorts\\s+c\\s+JOIN\\s+cohort_members\\s+m\\s+ON\\s+m\\.cohort_id\\s*=\\s*c\\.id/i, /FROM cohort_members/i"}
+{"ts":"2026-12-05T20:35:00.759Z","level":"info","event":"request","request_id":"bd1abaa7-a694-444a-8553-2cf41a330bf5","method":"POST","path":"/api/resources/upload","status":200,"duration_ms":4.09,"user_id":"user-1","ip":"127.0.0.1","completed":true}
+Γ£ö the stored type is the sniffed type for an image as well (11.4368ms)
+{"ts":"2026-12-05T20:35:00.766Z","level":"warn","event":"upload refused","name":"page.html","extension":".html","reason":"the content is html, which the browser may execute"}
+{"ts":"2026-12-05T20:35:00.767Z","level":"info","event":"request","request_id":"43878c7f-2774-49da-9493-ffc9386172fb","method":"POST","path":"/api/resources/upload","status":415,"duration_ms":2.96,"user_id":"user-1","ip":"127.0.0.1","completed":true}
+Γ£ö an unsupported upload is refused with a client error (7.9581ms)
+{"ts":"2026-12-05T20:35:00.776Z","level":"warn","event":"upload refused","name":"notes.txt","extension":".txt","reason":"the content is html, which the browser may execute"}
+{"ts":"2026-12-05T20:35:00.777Z","level":"info","event":"request","request_id":"fcaacb49-89e7-45f7-a4fe-5732be41cc6f","method":"POST","path":"/api/resources/upload","status":415,"duration_ms":3.01,"user_id":"user-1","ip":"127.0.0.1","completed":true}
+Γ£ö a markup upload is refused even when it is named as a note (8.6875ms)
+{"ts":"2026-12-05T20:35:00.781Z","level":"error","event":"resource processing failed: resource-1","err":"File not found on disk: C:\\Users\\mushf\\AppData\\Local\\Temp\\trustcal-storage-9Pkhtz\\uploads\\upload"}
+{"ts":"2026-12-05T20:35:00.782Z","level":"info","event":"request","request_id":"00048f4e-9db4-4a00-a267-51c5d18d5d1b","method":"POST","path":"/api/resources/upload","status":200,"duration_ms":1.42,"user_id":"user-1","ip":"127.0.0.1","completed":true}
+Γ£ö a permitted upload is accepted (4.8767ms)
+{"ts":"2026-12-05T20:35:00.788Z","level":"info","event":"request","request_id":"1b671611-2bf3-458a-9c96-cf6c99a321b6","method":"GET","path":"/api/resources/resource-1/file","status":200,"duration_ms":3.19,"user_id":"user-1","ip":"127.0.0.1","completed":true}
+Γ£ö a stored file is served under the stored type (3020.6005ms)
+{"ts":"2026-12-05T20:35:03.809Z","level":"info","event":"request","request_id":"d17c9892-148b-45b5-8c1c-e46c3ea68368","method":"GET","path":"/api/resources/resource-1/file","status":200,"duration_ms":2.9,"user_id":"user-1","ip":"127.0.0.1","completed":true}
+Γ£ö a stored file is not served as an inline document (3008.1622ms)
+{"ts":"2026-12-05T20:35:06.817Z","level":"info","event":"request","request_id":"21af7439-8ba9-4d76-aa92-39af9961fd8b","method":"GET","path":"/api/resources/resource-1/file","status":200,"duration_ms":2.87,"user_id":"user-1","ip":"127.0.0.1","completed":true}
+Γ£ö a stored file is served under a name that matches its type (3009.9368ms)
+{"ts":"2026-12-05T20:35:09.829Z","level":"warn","event":"upload refused","name":"page.html","extension":".html","reason":"the content is html, which the browser may execute"}
+{"ts":"2026-12-05T20:35:09.829Z","level":"info","event":"request","request_id":"7c90f010-2cc4-4680-bf3c-90277a14ff39","method":"POST","path":"/api/resources/upload","status":415,"duration_ms":3.76,"user_id":"user-1","ip":"127.0.0.1","completed":true}
+Γ£ö a refused upload does not leave its file on disk (9.281ms)
+{"ts":"2026-12-05T20:35:09.836Z","level":"info","event":"request","request_id":"cdac3387-d84b-45da-9c75-9b4902b8a7cd","method":"GET","path":"/api/resources/resource-1/file","status":200,"duration_ms":1.9,"user_id":"user-1","ip":"127.0.0.1","completed":true}
+Γ£ö a served text file keeps its charset (3017.9916ms)
+Γ£ö the file route sets nosniff itself, not only the global middleware (3009.996ms)
+Γä╣ tests 24
+Γä╣ suites 0
+Γä╣ pass 24
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 15599.3394
