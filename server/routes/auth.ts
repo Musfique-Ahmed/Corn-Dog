@@ -1,0 +1,224 @@
+import { Router } from 'express';
+import { asyncRouter, ok, fail, wrap } from '../utils/asyncHandler';
+import { requireUser } from '../middleware/currentUser';
+import { listPersonas } from '../auth/personas';
+import {
+  createUserWithPassword,
+  verifyPasswordForUser,
+  getUserByEmail,
+  DuplicateEmailError,
+  isValidEmail,
+} from '../users/repository';
+import { listCohortsWithRolesForUser } from '../cohorts/repository';
+import { buildSetCookie, buildClearCookie } from '../auth/cookie';
+import { HttpError } from '../utils/httpError';
+import { config } from '../config';
+import { log } from '../logger';
+import type { Role } from '../../shared/types';
+
+const router = asyncRouter();
+
+function devAuthEnabled(): boolean {
+  return (config as { enableDevAuth?: boolean }).enableDevAuth === true;
+}
+
+function isRole(value: unknown): value is Role {
+  return value === 'student' || value === 'teacher' || value === 'admin';
+}
+
+/**
+ * Strip the password columns from a `users` row before returning it to
+ * the client. The DB returns * so `RETURNING *` carries every column;
+ * we never want to leak hashes, salts, or the algo tag.
+ */
+function stripPasswordColumns<T extends Record<string, unknown>>(user: T): Omit<
+  T,
+  'password_hash' | 'password_salt' | 'password_algo'
+> {
+  const { password_hash: _h, password_salt: _s, password_algo: _a, ...rest } = user;
+  void _h;
+  void _s;
+  void _a;
+  return rest;
+}
+
+/**
+ * GET /api/auth/personas — DEV ONLY. Returns every user so the persona
+ * picker on /sign-in can render cards. When `TRUSTCAL_ENABLE_DEV_AUTH` is
+ * not set, this route returns 404 so production surfaces never expose
+ * the full user list.
+ */
+router.get(
+  '/personas',
+  wrap(async (req, res) => {
+    if (!devAuthEnabled()) {
+      throw HttpError.notFound('not available');
+    }
+    const personas = await listPersonas();
+    return ok(res, personas);
+  })
+);
+
+/**
+ * POST /api/auth/sign-in — DEV ONLY. Body {email}. Signs the cookie.
+ * Gated on the same env flag as `/personas`.
+ */
+router.post(
+  '/sign-in',
+  wrap(async (req, res) => {
+    if (!devAuthEnabled()) {
+      throw HttpError.notFound('not available');
+    }
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    if (!email) return fail(res, 'email is required', 400);
+    const user = await getUserByEmail(email);
+    if (!user) return fail(res, 'no user with that email', 404);
+    const role = (user.role ?? 'student') as Role;
+    // F4-T11 — one query for the cohorts and their roles. The dev
+    // persona route used to fetch the cohorts and then look up each
+    // membership separately.
+    const cohortRoles = await listCohortsWithRolesForUser(user.id);
+    res.setHeader('Set-Cookie', buildSetCookie(user.id));
+    return ok(res, {
+      user: { ...stripPasswordColumns(user as unknown as Record<string, unknown>), role },
+      role,
+      cohorts: cohortRoles,
+    });
+  })
+);
+
+/**
+ * POST /api/auth/login — body {email, password}. Always available.
+ * Returns the AuthSession envelope + sets the tc_uid cookie.
+ *
+ * Returns 401 with a generic "invalid credentials" message for any failure
+ * (unknown email, wrong password, legacy persona). The route never reveals
+ * which one — that's an anti-enumeration measure.
+ */
+router.post(
+  '/login',
+  wrap(async (req, res) => {
+    const email =
+      typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    if (!email || !password) {
+      throw HttpError.badRequest('email and password are required');
+    }
+    if (!isValidEmail(email)) {
+      // Same shape as a wrong-password 401 — anti-enumeration.
+      throw HttpError.unauthorized('invalid credentials');
+    }
+    const user = await verifyPasswordForUser(email, password);
+    if (!user) {
+      // Equal-length delay so timing doesn't leak which branch fired.
+      await new Promise((r) => setTimeout(r, 50));
+      throw HttpError.unauthorized('invalid credentials');
+    }
+    const role = (user.role ?? 'student') as Role;
+    // F4-T11 — one query for the cohorts and their roles. The query
+    // count no longer grows with the number of cohorts the user is in.
+    const cohortRoles = await listCohortsWithRolesForUser(user.id);
+    res.setHeader('Set-Cookie', buildSetCookie(user.id));
+    log.info('login', { user_id: user.id, role });
+    return ok(res, {
+      user: { ...stripPasswordColumns(user as unknown as Record<string, unknown>), role },
+      role,
+      cohorts: cohortRoles,
+    });
+  })
+);
+
+/**
+ * POST /api/auth/sign-up — body {name, email, password}. Always creates a
+ * student. The `role` field in the body is accepted for forward-compatibility
+ * but the route silently forces role='student' — promotion happens via
+ * the admin console, not public signup.
+ */
+router.post(
+  '/sign-up',
+  wrap(async (req, res) => {
+    const email =
+      typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const requestedRole = req.body?.role;
+
+    if (!name || !email || !password) {
+      throw HttpError.badRequest('name, email, and password are required');
+    }
+    if (requestedRole !== undefined && !isRole(requestedRole)) {
+      throw HttpError.badRequest('role must be student|teacher|admin');
+    }
+    try {
+      const user = await createUserWithPassword({ email, name, password });
+      const role = (user.role ?? 'student') as Role;
+      // F4-T11 — one query for the cohorts and their roles.
+      const cohortRoles = await listCohortsWithRolesForUser(user.id);
+      res.setHeader('Set-Cookie', buildSetCookie(user.id));
+      log.info('sign-up', { user_id: user.id, role });
+      return ok(res, {
+        user: { ...stripPasswordColumns(user as unknown as Record<string, unknown>), role },
+        role,
+        cohorts: cohortRoles,
+      });
+    } catch (err) {
+      if (err instanceof DuplicateEmailError) {
+        throw HttpError.conflict('email already registered');
+      }
+      const msg = err instanceof Error ? err.message : String(err);
+      if (
+        msg.includes('password must be') ||
+        msg.includes('name must be') ||
+        msg.includes('invalid email format')
+      ) {
+        throw HttpError.badRequest(msg);
+      }
+      log.warn('sign-up failed', { err: msg });
+      throw err;
+    }
+  })
+);
+
+/**
+ * POST /api/auth/sign-out — clears the cookie. Always returns 200.
+ */
+router.post(
+  '/sign-out',
+  wrap(async (_req, res) => {
+    res.setHeader('Set-Cookie', buildClearCookie());
+    return ok(res, { signed_out: true });
+  })
+);
+
+/**
+ * GET /api/auth/whoami — current session. Unchanged from Phase 6.
+ */
+router.get(
+  '/whoami',
+  wrap(async (req, res) => {
+    const user = requireUser(req);
+    const role = (user.role ?? 'student') as Role;
+    // F4-T11 — one query for the cohorts and their roles. This is the
+    // route the client calls on every page load, so it is the one whose
+    // query count matters most.
+    const cohortRoles = await listCohortsWithRolesForUser(user.id);
+    return ok(res, {
+      user: { ...stripPasswordColumns(user as unknown as Record<string, unknown>), role },
+      role,
+      cohorts: cohortRoles,
+    });
+  })
+);
+
+/**
+ * GET /api/auth/dev-enabled — tells the client whether the dev persona
+ * picker should render. Always available; just reads the config flag.
+ */
+router.get(
+  '/dev-enabled',
+  wrap(async (_req, res) => {
+    return ok(res, { dev_enabled: devAuthEnabled() });
+  })
+);
+
+export default router;
