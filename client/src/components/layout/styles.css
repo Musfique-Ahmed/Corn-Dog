@@ -1,0 +1,56 @@
+/* Layout-level styles for the top bar, bottom nav, and any
+   single-purpose layout chrome that doesn't fit the global system. */
+
+.mobile-top-bar {
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.mobile-top-bar__hamburger {
+  background: transparent;
+  border: none;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mobile-top-bar__hamburger:hover {
+  background: var(--surface-secondary);
+}
+
+.mobile-top-bar__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.mobile-top-bar__brand-mark {
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--primary-text);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
