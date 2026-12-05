@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "browser-qa": {
+      "source": "c0x12c/ai-toolkit",
+      "sourceType": "github",
+      "skillPath": ".codex/skills/browser-qa/SKILL.md",
+      "computedHash": "ad7b798f7d4110ced6965840f2e2dd0e82b5d4654da53a0fdd6d1421ca243f50"
+    },
+    "senior-qa": {
+      "source": "alirezarezvani/claude-skills",
+      "sourceType": "github",
+      "skillPath": "engineering-team/skills/senior-qa/SKILL.md",
+      "computedHash": "ab958ab16516a61ba610ac1da8553d1ed4326e83817f9830d2496aed464e3618"
+    }
+  }
+}

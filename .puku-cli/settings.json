@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .puku-cli/hooks/post-edit-typecheck.js",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}
