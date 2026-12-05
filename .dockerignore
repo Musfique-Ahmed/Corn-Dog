@@ -1,0 +1,69 @@
+# The build context.
+#
+# Everything listed here is kept out of the context that `docker build`
+# sends to the daemon. Two of these matter for correctness and the rest
+# for speed and size.
+#
+# **The environment file.** `.env` holds the session cookie secret, the
+# database password, and the origin allowlist. A file in the build
+# context is a file in a build layer, where deleting it later does not
+# remove it — the layer still holds it, and anyone who can pull the
+# image can read it. The environment file is therefore never in the
+# context, and the image reads its configuration from the environment
+# the container is given.
+#
+# **The local data directory.** The uploaded files, the extracted text,
+# and the generated exports are the *output* of a running deployment,
+# not its source. Copying them into the image would bake one
+# deployment's data into every future image.
+#
+# The rest are the build's own artefacts, which the image rebuilds from
+# source.
+
+# --- Secrets and configuration ---
+.env
+.env.*
+!.env.example
+
+# --- Version control and tooling ---
+.git
+.gitignore
+.github
+.vscode
+.idea
+.puku
+.puku-cli
+.claude
+
+# --- Dependencies (reinstalled inside the image) ---
+node_modules
+
+# --- Build output (rebuilt inside the image) ---
+dist
+client/dist
+build
+*.tsbuildinfo
+
+# --- Local data (a deployment's output, not its source) ---
+data
+logs
+
+# --- Tests and their artefacts ---
+tests
+coverage
+.nyc_output
+playwright-report
+test-results
+
+# --- Documentation and project records ---
+*.md
+!README.md
+.artifacts
+.qa
+
+# --- Editor and OS noise ---
+.DS_Store
+Thumbs.txt
+Thumbs.db
+*.swp
+*~

@@ -1,0 +1,78 @@
+# Dependencies
+node_modules/
+
+# Build artifacts
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+
+# Local data
+data/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.puku-cli/settings.local.json
+*.bak
+
+# Tests
+coverage/
+.nyc_output/
+
+# TrustCal specific
+.argent/
+.puku/
+.puku-cli/scratch/
+.puku-cli/hooks/
+
+# QA artifacts (regenerable; reports and scripts are tracked individually)
+.qa/screenshots/
+.qa/screenshots-after/
+.qa/screenshots-final/
+.qa/artifacts/
+.qa/console.log
+.qa/audit-shots/
+.qa/probe-output/
+.qa/screenshots-verify/
+.qa/smoke-shots/
+.qa/design-shots-final/
+.qa/overflow-output.txt
+.qa/probe-findings.json
+.qa/probe-overflow.json
+.qa/verify-output.txt
+
+# Local scratch output from ad-hoc analysis runs.
+# The timestamped variants are the same generated video output — the
+# timestamp only exists so a run cannot overwrite the previous one.
+brag-output/
+brag-output-*/
+tree.json
+
+# Playwright CLI scratch output — page snapshots and console logs from
+# the browser-driven runs. Regenerable, and never part of the tree.
+.playwright-cli/
+
+# Python bytecode from the mutation harness
+__pycache__/
+*.pyc
+
+# Mutation-harness backups — these hold the pristine source while a
+# mutation run is in flight, so they must never be committed.
+scripts/.f2t6-ssrf.original
+scripts/.f3t2-ollama-originals/
+.qa/design-shots/
