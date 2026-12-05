@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# A new push to the same branch supersedes the run in flight.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck (client + server)
+        run: npm run typecheck
+
+      - name: Test (server)
+        run: npm test
+
+      # F4-T13 — the client suite covers every frontend fix: the cohort
+      # context, the sign-in flow, the raised failure, the source chip,
+      # the contrast, the upload control, the settings page, the tab
+      # set, the announcement count, the lazy boundary, and the session
+      # failure distinction. Without this step a revert of any of them
+      # lands green.
+      - name: Test (client)
+        run: npm run test:client
+
+  build:
+    name: Build client and server
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build server
+        run: npm run build
+
+      - name: Build client
+        run: npm run build:client
+
+      - name: Check the build output is not empty
+        run: |
+          test -f dist/server/server/index.js
+          test -f client/dist/index.html

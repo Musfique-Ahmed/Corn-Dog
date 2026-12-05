@@ -1,0 +1,168 @@
+# TrustCal — the whole stack, from one command.
+#
+#   docker compose up -d
+#
+# Three services: the database, the model runtime, and the
+# application. The database is a startup dependency of the
+# application; the model runtime is not — the application starts and
+# serves with the model runtime down, and reports it as unavailable
+# (see `GET /api/health`, and `GET /api/health/ready`, which consults
+# the database alone). A degraded model runtime is a degraded
+# application, not a stopped one.
+#
+# The database's health check is what orders the startup. `pg_isready`
+# answers "can I take a query?", which is the question that matters:
+# the server's own bootstrap opens the database, and a container that
+# starts before the database accepts a connection fails its start
+# rather than waiting for it.
+#
+# The uploaded files live on a named volume, so they survive an image
+# rebuild. A file that lives in the image layer is a file that is lost
+# the next time the image is rebuilt.
+#
+# The application's configuration comes from the environment below,
+# never from an environment file — the image carries none, and the
+# compose file does not mount one. `TRUSTCAL_COOKIE_SECRET` is read
+# from the host's environment, with a development fallback, so a
+# production deployment supplies it and a local run does not have to.
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: trustcal-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: trustcal
+    ports:
+      - "5433:5432"
+    volumes:
+      - trustcal_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      # `pg_isready` returns 0 when the server accepts connections.
+      # The retries cover the cold start: Postgres initialises its
+      # data directory on first run, which takes longer than the
+      # default 30-second allowance would like to assume.
+      test: ["CMD-SHELL", "pg_isready -U postgres -d trustcal"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: trustcal-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      # The pulled models live here. Without a volume, every
+      # `docker compose down` discards several gigabytes of models
+      # that would have to be pulled again.
+      - trustcal_ollama_models:/root/.ollama
+    healthcheck:
+      # The tags endpoint answers when the runtime is serving. It is
+      # not a startup dependency of the application — see the note
+      # at the top of this file.
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: trustcal-app:latest
+    container_name: trustcal-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        # The application waits for the database's *health*, not just
+        # for its start: the container running is not the container
+        # ready, and the server's bootstrap opens the database
+        # immediately.
+        condition: service_healthy
+      ollama:
+        # Started, but not waited for. The model runtime is
+        # optional — the application starts without it and reports it
+        # as unavailable.
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      TZ: UTC
+      # The application's own port inside the container. The host
+      # mapping below publishes it as 3060, which is the port the
+      # project's documentation, its client configuration, and its QA
+      # harness all use.
+      SERVER_PORT: "3060"
+      SERVER_HOST: "0.0.0.0"
+      # The storage root, on the named volume.
+      STORAGE_PATH: /app/data
+      # The database, by service name — the compose network resolves
+      # it, and the port is the container's port, not the published
+      # one.
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/trustcal
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: postgres
+      DATABASE_NAME: trustcal
+      # The model runtime, by service name.
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_CHAT_MODEL: qwen3:8b
+      OLLAMA_VISION_MODEL: moondream:latest
+
+      # The chat backend. Read from the host's environment so the same
+      # compose file serves a local deployment and a Puku deployment.
+      # The Puku key is a server-side secret and is read from the host's
+      # environment too — it is never baked into an image layer.
+      AI_BACKEND: "${AI_BACKEND:-ollama}"
+      PUKU_AI_API_KEY: "${PUKU_AI_API_KEY:-}"
+      PUKU_BASE_URL: "${PUKU_BASE_URL:-https://api-cli.puku.sh/v1}"
+      PUKU_CHAT_MODEL: "${PUKU_CHAT_MODEL:-puku-ai-2.8}"
+      PUKU_VISION_MODEL: "${PUKU_VISION_MODEL:-puku-ai-2.8}"
+      # Which runtime produces the embeddings. Blank inherits: "ollama"
+      # unless the chat backend is LM Studio. A Puku deployment still
+      # embeds locally, because a vector is only comparable with vectors
+      # from the same model.
+      EMBED_BACKEND: "${EMBED_BACKEND:-}"
+      # The local embedding model, when one is named. Blank uses the
+      # chat model's embeddings.
+      OLLAMA_EMBED_MODEL: "${OLLAMA_EMBED_MODEL:-}"
+      # Which runtime reads images. Blank follows AI_BACKEND.
+      VISION_BACKEND: "${VISION_BACKEND:-}"
+      # The session cookie secret. Supplied by the host's
+      # environment; the fallback below is a development convenience
+      # and a production defect — the server refuses to start in
+      # production without one, which is the correct behaviour.
+      TRUSTCAL_COOKIE_SECRET: "${TRUSTCAL_COOKIE_SECRET:-development-only-not-a-secret}"
+      TRUSTCAL_COOKIE_SECURE: "true"
+      LOG_LEVEL: info
+    ports:
+      - "3060:3060"
+    volumes:
+      # The uploaded files, the extracted text, the generated exports,
+      # and the logs. A named volume, so a rebuild of the image does
+      # not take them with it.
+      - trustcal_data:/app/data
+    healthcheck:
+      # The liveness probe: it consults no dependency, so it stays
+      # green while the database is down. It is the probe that answers
+      # "is this process running?".
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:'+(process.env.SERVER_PORT||3060)+'/api/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  trustcal_pg_data:
+  trustcal_ollama_models:
+  trustcal_data:
