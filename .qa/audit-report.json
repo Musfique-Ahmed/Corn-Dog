@@ -1,0 +1,18 @@
+{
+  "base": "http://127.0.0.1:3060",
+  "ranAt": "2026-10-12T11:29:34.447Z",
+  "findings": [],
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "networkFailures": [],
+  "httpErrors": [],
+  "counts": {
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "totalConsoleErrors": 0,
+    "consoleWarnings": 0,
+    "networkFailures": 0,
+    "httpErrors": 0
+  }
+}

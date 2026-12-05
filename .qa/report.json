@@ -1,0 +1,120 @@
+{
+  "base": "http://127.0.0.1:3060",
+  "ranAt": "2026-10-12T11:28:55.593Z",
+  "findings": [],
+  "consoleEntries": [
+    {
+      "label": "desktop",
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "label": "desktop",
+      "type": "info",
+      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
+    },
+    {
+      "label": "desktop",
+      "type": "debug",
+      "text": "[vite] connected."
+    },
+    {
+      "label": "mobile",
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "label": "mobile",
+      "type": "info",
+      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
+    },
+    {
+      "label": "mobile",
+      "type": "debug",
+      "text": "[vite] connected."
+    },
+    {
+      "label": "chat-flow",
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "label": "chat-flow",
+      "type": "info",
+      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
+    },
+    {
+      "label": "chat-flow",
+      "type": "debug",
+      "text": "[vite] connected."
+    },
+    {
+      "label": "resources-flow",
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "label": "resources-flow",
+      "type": "info",
+      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
+    },
+    {
+      "label": "resources-flow",
+      "type": "debug",
+      "text": "[vite] connected."
+    },
+    {
+      "label": "profile-flow",
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "label": "profile-flow",
+      "type": "info",
+      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
+    },
+    {
+      "label": "profile-flow",
+      "type": "debug",
+      "text": "[vite] connected."
+    },
+    {
+      "label": "settings-flow",
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "label": "settings-flow",
+      "type": "info",
+      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
+    },
+    {
+      "label": "settings-flow",
+      "type": "debug",
+      "text": "[vite] connected."
+    },
+    {
+      "label": "practice-flow",
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "label": "practice-flow",
+      "type": "info",
+      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
+    },
+    {
+      "label": "practice-flow",
+      "type": "debug",
+      "text": "[vite] connected."
+    }
+  ],
+  "networkFailures": [],
+  "counts": {
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "totalConsoleErrors": 0,
+    "networkFailures": 0
+  }
+}
