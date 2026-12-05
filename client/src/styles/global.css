@@ -1,0 +1,5885 @@
+:root {
+  /* Light theme — fully neutral grayscale. No warm cream, no teal.
+     Surfaces use cool grays; brand primary is near-black; accent is a
+     single neutral-leaning indigo-slate. Same hue family across light
+     and dark so the only thing that changes is luminance. */
+  --bg: #F7F7F8;
+  --surface: #FFFFFF;
+  --surface-secondary: #F1F2F4;
+  --surface-elevated: #FFFFFF;
+  --primary: #0F1115;
+  --primary-hover: #262931;
+  --primary-text: #FFFFFF;
+  --accent: #3D4E6B;
+  --accent-hover: #2E3D58;
+  --accent-soft: rgba(61, 78, 107, .12);
+  --text-primary: #0F1115;
+  --text-secondary: #525866;
+  /* F4-T6 — `#6B7280` measured 4.32:1 against `--surface-secondary`,
+     which is the surface the sidebar labels, the placeholder text and
+     the low-emphasis captions all sit on. Darkened to `#6A6C80`, which
+     measures 4.61:1 there and 4.82:1 on `--bg`. */
+  --text-tertiary: #6A6C80;
+  --border: rgba(15, 17, 21, .10);
+  --border-strong: rgba(15, 17, 21, .20);
+  --success: #1F754D;
+  --warning: #9D541B;
+  --danger: #B0344A;
+  /* Phase M.G.8 — subtle backgrounds for tonal toast surfaces. Picked
+     to be readable on the neutral `--bg` while still tinting clearly. */
+  --accent-subtle: rgba(61, 78, 107, 0.10);
+  --success-subtle: #E6F4ED;
+  --danger-subtle: #FAEAE3;
+  --warning-subtle: #F6EEDC;
+  --info-subtle: #E7EEFB;
+  --chip-bg: #F1F2F4;
+  --input-bg: #FFFFFF;
+
+  /* Inner highlight + shadow color extracted from inline literals so
+     card top-edges, brand-mark inner glow, and shadow tints all share
+     one source. */
+  --inner-highlight: rgba(255, 255, 255, 0.4);
+  --shadow-color: rgba(15, 17, 21, 0.08);
+
+  --shadow-sm: 0 1px 2px var(--shadow-color);
+  --shadow-md: 0 6px 20px rgba(15, 17, 21, 0.14);
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  /* Phase B — radius scale (additive, does not break existing consumers) */
+  --radius-xs: 4px;
+  --radius-pill: 999px;
+
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* --- Word spacing ---------------------------------------------------
+     Plus Jakarta Sans has an unusually narrow space: 0.143em, against
+     0.26em for system-ui and 0.278em for Arial. The design system's
+     negative tracking (-0.015em on the body, -0.025em on an h1) is
+     applied to *every* glyph advance, the space included, so the
+     effective word space fell to 2.19px at 13px — narrower than the
+     3px gap between two letters. Multi-word labels therefore read as
+     one word: "My Resources" rendered as "MyResources", "Add Resources"
+     as "AddResources".
+
+     This correction restores the word boundary without loosening the
+     letter tracking, which is what the negative tracking is there for.
+     The value is measured, not guessed: at 13px it lifts the word space
+     from 2.19px to 4.53px, which is 1.5x the letter gap — the point at
+     which a reader sees two words rather than one. At 24px it gives
+     6.93px, against the 6.24px system-ui would give. */
+  --word-space: 0.18em;
+
+  /* The tracking scale. Kept as tokens because the values are load-
+     bearing: the negative values are what make a large heading feel
+     set rather than typed, and they are the reason the word-space
+     correction above is needed. */
+  --tracking-tight: -0.025em;   /* h1 */
+  --tracking-snug: -0.02em;     /* h2 */
+  --tracking-normal: -0.015em;  /* headings, body */
+  --tracking-wide: 0.06em;      /* uppercase labels */
+  --tracking-wider: 0.08em;     /* eyebrows, brand tagline */
+
+  /* Phase V.A — display serif (assistant headings, stat values, page h1). Variable Fraunces
+     with the opsz axis — large uses opsz 144, small uses opsz 9. */
+  --font-display: 'Fraunces', 'Iowan Old Style', 'Apple Garamond', Georgia, 'Times New Roman', serif;
+
+  --sidebar-width: 264px;
+  /* Phase 3.5 — intelligence panel width now scales gently with the
+     viewport: 280px on smaller desktops, 22vw on wide ones, capped at
+     360px so the right rail never crowds the main column. */
+  --intelligence-width: clamp(280px, 22vw, 360px);
+
+  /* Phase B — semantic aliases bridge warm + cool and let primitives swap
+     without rewriting every rule. */
+  --surface-1: var(--bg);
+  --surface-2: var(--surface);
+  --surface-3: var(--surface-secondary);
+  --surface-inverse: #14161c;
+  --border-1: var(--border);
+  --border-2: var(--border-strong);
+  --text-1: var(--text-primary);
+  --text-2: var(--text-secondary);
+  --text-3: var(--text-tertiary);
+  --text-inverse: #F6FBF7;
+  --info: #2563eb;
+  --shadow-lg: 0 18px 48px rgba(15, 17, 21, 0.22);
+
+  /* Phase B — control hit-targets (mobile-first ≥ 36px; ≥ 44px for primary actions). */
+  --control-sm: 28px;
+  --control-md: 36px;
+  --control-lg: 44px;
+  --control-touch: 44px; /* mobile minimum */
+
+  /* Phase B — typography scale (used by primitives; not yet enforced globally). */
+  --font-xs: 12px;
+  --font-sm: 13px;
+  --font-md: 14px;
+  --font-lg: 16px;
+  --font-xl: 20px;
+  --font-2xl: 24px;
+  --font-3xl: 32px;
+  --lh-tight: 1.25;
+  --lh-normal: 1.5;
+  --lh-loose: 1.7;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Phase B — spacing rhythm (4px base). */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* Phase B — motion. */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Phase V.A — AI in-flight accent. Reserved for streaming, correct-celebration,
+     and weak-topic signals. A separate axis from --accent so the surprise stays.
+
+     F4-T6 — `#B8863B` measured 2.74:1 as the paraphrase chip's text against
+     the chip's own background, and only 3.01:1 against `--bg`. The amber is
+     darkened to `#9A5538`, which measures 4.60:1 against its own tint and
+     5.26:1 against `--bg`. `--accent` itself already met the threshold and
+     was left alone. */
+  --accent-ai:        #9A5538;
+  --accent-ai-hover:  #80442D;
+  --accent-ai-soft:   rgba(154, 85, 56, 0.14);
+  --accent-ai-subtle: rgba(154, 85, 56, 0.10);
+
+  /* Phase V.A — Scite-style evidence classification chips.
+     direct=teal (verbatim); paraphrase=amber (model rewrote);
+     synthesis=violet (composed from multiple sources); secondary=warm (background).
+
+     F4-T6 — each chip's text was measured against the chip's own background,
+     which is a 10%-alpha tint of the chip's own colour composited over `--bg`.
+     All four failed the 4.5:1 threshold for body text in this theme. The
+     four colours were darkened and their tints re-based on the new values;
+     each chip now measures at least 4.60:1 against its own background. */
+  --evidence-direct:            var(--success);
+  --evidence-direct-subtle:     rgba(31, 117, 77, 0.10);
+  --evidence-paraphrase:        var(--accent-ai);
+  --evidence-paraphrase-subtle: rgba(154, 85, 56, 0.10);
+  --evidence-synthesis:         #6B50D4;
+  --evidence-synthesis-subtle:  rgba(107, 80, 212, 0.10);
+  --evidence-secondary:         var(--warning);
+  --evidence-secondary-subtle:  rgba(157, 84, 27, 0.10);
+
+  /* Phase V.A — dot-grid background for empty states. Pure CSS, no asset. */
+  --dot-grid-color: rgba(15, 17, 21, 0.16);
+  --dot-grid-size:  24px;
+
+  /* Phase V.A — three-step warm-cream ladder (V.F). The cream ladder has been
+     collapsed onto the neutral surface tokens. The variable names are kept
+     (aliased) so every existing `var(--surface-cream*)` consumer continues to
+     work without rewrite. --surface-cream-deep now serves as a deeper neutral
+     (border tone) for cream-on-cream compositions. */
+  --surface-cream-deep: var(--border-strong);
+  --surface-cream:      var(--surface-secondary);
+  --surface-cream-soft: var(--bg);
+  --surface-pure:       var(--surface-elevated);
+}
+
+[data-theme="dark"] {
+  /* Phase V.B — dark mode mirrors the light palette but at lower luminance.
+     Same neutral hue family; --surface-elevated is intentionally distinct
+     from --bg so cards lift off the page. --primary inverts to a near-white
+     so "user message" bubbles stay visually distinct from the page bg. */
+  --bg: #0E1014;
+  --surface: #181B21;
+  --surface-secondary: #20242C;
+  --surface-elevated: #1C1F26;
+  --primary: #F4F5F7;
+  --primary-hover: #D8DBE2;
+  --primary-text: #0E1014;
+  --accent: #8AA0C0;
+  --accent-hover: #A4B6D2;
+  --accent-soft: rgba(138, 160, 192, .16);
+  --text-primary: #E7E9EE;
+  --text-secondary: #A4A9B5;
+  /* F4-T6 — `#7A8190` measured 3.98:1 against `--surface-secondary`,
+     the surface the sidebar labels and the low-emphasis captions sit on.
+     Here the correction is to LIGHTEN, not darken: the theme is dark,
+     so the muted token has to move away from the background. `#7D8F92`
+     measures 4.60:1 against `--surface-secondary` and 5.64:1 against
+     `--bg`. */
+  --text-tertiary: #7D8F92;
+  --border: rgba(231, 233, 238, .12);
+  --border-strong: rgba(231, 233, 238, .22);
+  --success: #5BB585;
+  --warning: #E0B36B;
+  --danger: #E3927E;
+  --chip-bg: #20242C;
+  --input-bg: #20242C;
+
+  --inner-highlight: rgba(255, 255, 255, 0.04);
+  --shadow-color: rgba(0, 0, 0, 0.45);
+
+  --shadow-sm: 0 1px 2px var(--shadow-color);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.45);
+
+  /* Phase B — dark theme tokens for the primitive library. */
+  --surface-inverse: #14161c;
+  --text-inverse: #F6FBF7;
+  --info: #5b8def;
+
+  /* Phase V.A — dark theme parity for amber/evidence/cream-ladder tokens. */
+  --accent-ai:        #F0C76A;
+  --accent-ai-hover:  #FFDB8C;
+  --accent-ai-soft:   rgba(240, 199, 106, 0.18);
+  --accent-ai-subtle: rgba(240, 199, 106, 0.12);
+
+  --evidence-direct:            #5BB585;
+  --evidence-direct-subtle:     rgba(91, 181, 133, 0.14);
+  --evidence-paraphrase:        #F0C76A;
+  --evidence-paraphrase-subtle: rgba(240, 199, 106, 0.14);
+  --evidence-synthesis:         #B8A8FF;
+  --evidence-synthesis-subtle:  rgba(184, 168, 255, 0.14);
+  --evidence-secondary:         #E0B36B;
+  --evidence-secondary-subtle:  rgba(224, 179, 107, 0.14);
+
+  --dot-grid-color: rgba(231, 233, 238, 0.10);
+
+  /* Cream ladder aliases — point at the dark-mode neutral surfaces so
+     existing consumers see the dark palette without further rewrites.
+     --surface-cream-deep → --border-strong gives a sharper neutral edge. */
+  --surface-cream-deep: var(--border-strong);
+  --surface-cream:      var(--surface-secondary);
+  --surface-cream-soft: var(--bg);
+  --surface-pure:       var(--surface-elevated);
+
+  /* Subtle tonal surfaces (Phase M.G.8) — darker tinted backgrounds that
+     still read on the neutral `--bg` #0E1014. */
+  --accent-subtle: rgba(138, 160, 192, 0.14);
+  --success-subtle: rgba(91, 181, 133, 0.14);
+  --danger-subtle: rgba(227, 146, 126, 0.14);
+  --warning-subtle: rgba(224, 179, 107, 0.14);
+  --info-subtle: rgba(91, 141, 239, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01", "cv11";
+  /* The word-space correction. Applied on the root so every element
+     inherits it, including the ones that set their own tracking. */
+  word-spacing: var(--word-space);
+}
+
+/* The form controls need the correction restored by hand.
+
+   The user-agent stylesheet resets `word-spacing` (and
+   `letter-spacing`) to `normal` on `<button>`, `<select>`, `<input>`
+   and `<textarea>`. Those are *author-level* defaults in the UA sheet,
+   so they beat the inherited value — the root's correction never
+   reaches a button.
+
+   The consequence was that every button and every dropdown in the
+   application rendered its label with the font's bare space advance:
+   Plus Jakarta Sans's space is 0.143em, less than half what a
+   standard UI font provides, so "Add Resources" read as
+   "AddResources" and "All types" read as "Alltypes". The prose
+   around them was fine, which is why the defect was easy to miss —
+   the label looked correct until the two were put side by side.
+
+   `inherit` restores the root's value. It is applied to the elements
+   rather than to a class, because a class would miss the controls
+   that are not built from a primitive — a bare `<button>` in a
+   feature, a native `<select>` in a form nobody touched. */
+button,
+select,
+input,
+textarea,
+option,
+optgroup {
+  word-spacing: inherit;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  color: var(--text-1);
+  letter-spacing: var(--tracking-normal);
+  line-height: 1.25;
+  margin: 0 0 12px;
+}
+
+h1 { font-size: var(--font-3xl, 32px); letter-spacing: var(--tracking-tight); }
+h2 { font-size: var(--font-2xl, 24px); letter-spacing: var(--tracking-snug); }
+h3 { font-size: var(--font-lg, 16px); }
+h4 { font-size: var(--font-md, 14px); }
+
+p { margin: 0 0 12px; }
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+
+a:hover { color: color-mix(in srgb, var(--accent) 75%, var(--bg)); }
+
+::selection {
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+
+#root {
+  height: 100vh;
+  height: 100dvh;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard);
+}
+
+button:hover {
+  border-color: var(--border-strong);
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: var(--primary);
+  color: var(--primary-text);
+  border-color: var(--primary);
+}
+
+button.primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+button.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+button.ghost:hover {
+  background: var(--surface-secondary);
+  border-color: transparent;
+}
+
+button.accent {
+  background: var(--accent);
+  color: var(--primary-text);
+  border-color: var(--accent);
+}
+
+input, textarea, select {
+  font-family: inherit;
+  font-size: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  color: var(--text-primary);
+  transition: border-color var(--dur-fast) var(--ease-standard);
+  outline: none;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover { text-decoration: underline; }
+
+/* Phase 3 — Global focus-visible ring.
+   Every interactive surface (button, link, input, textarea, select, summary,
+   role=button/tab/switch, custom row variants) gets the same 2px accent
+   outline + 2px offset when keyboard-focused. Mouse focus is suppressed
+   because :focus-visible only matches keyboard focus by spec. */
+
+:focus { outline: none; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+  /* Phase V.C — boost the ring's contrast for non-text UI components
+     (WCAG SC 1.4.11). 4px soft halo around the 2px outline gives ≥3:1
+     against any surface, even on a high-luminance accent. */
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+/* The form fields already flip border-color on focus; keep that affordance
+   but let the ring carry the keyboard signal instead of double-drawing. */
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible,
+[role="tab"]:focus-visible,
+[role="switch"]:focus-visible,
+[role="option"]:focus-visible,
+.row--default:focus-visible,
+.row--footer:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+/* The .row elements paint a 3px left rail when active — let the focus
+   outline wrap around the whole row so it stays visible regardless of
+   where the rail sits. */
+
+/* Phase 4 — RouteTransition wrapper. Crossfades the routed page in
+   whenever the route key changes. `animation-fill-mode: both` keeps
+   the final frame painted so the new view doesn't briefly flash at
+   the "from" state. The wrapper uses `display: contents` so it doesn't
+   introduce a new box into the grid layout. */
+.route-transition {
+  display: contents;
+}
+.route-transition > * {
+  animation: route-enter var(--dur-base) var(--ease-emphasized) both;
+}
+@keyframes route-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.scrollarea {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.scrollarea::-webkit-scrollbar { width: 8px; height: 8px; }
+.scrollarea::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: var(--radius-xs); }
+
+.card {
+  background: var(--surface-cream, var(--surface));
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 var(--inner-highlight);
+  opacity: 0.45;
+}
+
+.card h1, .card h2, .card h3 { margin-top: 0; }
+
+/* Section title pattern — used inside cards. Renders as a small
+   uppercase eyebrow with a hairline rule beneath, similar to the
+   intel-section title but slightly heavier. */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-1);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+}
+
+.muted { color: var(--text-secondary); }
+.subtle { color: var(--text-secondary); font-size: 13px; }
+.tiny  { color: var(--text-secondary); font-size: 12px; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 16px 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  border-radius: 999px;
+  font-size: 13px;
+  border: 1px solid var(--border);
+}
+
+.chip.removable {
+  padding-right: 6px;
+}
+
+.chip .x {
+  background: transparent;
+  border: none;
+  padding: 2px 6px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  border-radius: 999px;
+}
+
+.chip .x:hover {
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+/* App shell layout */
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr var(--intelligence-width);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.app-shell.no-intel {
+  grid-template-columns: var(--sidebar-width) 1fr;
+}
+
+.app-shell.no-sidebar {
+  grid-template-columns: 1fr var(--intelligence-width);
+}
+
+.app-shell.solo {
+  grid-template-columns: 1fr;
+}
+
+/* Mobile-first: hide sidebar & intelligence on small screens by default. */
+.sidebar { display: none; }
+.intelligence-panel { display: none; }
+
+/* Phase C.4 — the off-canvas drawer renders inside a Modal portal, so it
+   must always be displayed regardless of viewport. The inner `.sidebar` is
+   still styled, just lifted out of the app-shell grid. */
+.sidebar--drawer { display: flex !important; }
+
+@media (min-width: 760px) {
+  /* Tablet: show sidebar OR intelligence, depending on shell variant. */
+  .app-shell, .app-shell.no-intel {
+    grid-template-columns: var(--sidebar-width) 1fr var(--intelligence-width);
+  }
+  .app-shell.no-sidebar { grid-template-columns: 1fr var(--intelligence-width); }
+  .app-shell.solo { grid-template-columns: 1fr; }
+  .sidebar { display: flex; }
+  .intelligence-panel { display: flex; }
+}
+
+@media (min-width: 1120px) {
+  /* Desktop: same layout as tablet, but intelligence is fully visible too. */
+  .app-shell, .app-shell.no-intel {
+    grid-template-columns: var(--sidebar-width) 1fr var(--intelligence-width);
+  }
+  .app-shell.no-sidebar { grid-template-columns: 1fr var(--intelligence-width); }
+  .app-shell.solo { grid-template-columns: 1fr; }
+  .sidebar { display: flex; }
+  .intelligence-panel { display: flex; }
+}
+
+/* At medium widths (760–1119), the intelligence panel would crowd the chat.
+   Hide the right column, keep the sidebar + main. */
+@media (min-width: 760px) and (max-width: 1119px) {
+  .app-shell, .app-shell.no-intel {
+    grid-template-columns: var(--sidebar-width) 1fr;
+  }
+  .app-shell.no-sidebar { grid-template-columns: 1fr; }
+  .intelligence-panel { display: none; }
+}
+
+.sidebar {
+  display: flex;
+  border-right: 1px solid var(--border);
+  background: var(--surface-cream, var(--surface));
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  padding: 18px 16px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-1);
+  background: linear-gradient(180deg, var(--surface-cream, var(--surface)) 0%, var(--surface-cream-deep, var(--border-strong)) 100%);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-1);
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 70%, var(--bg)) 100%);
+  color: var(--primary-text);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  box-shadow: var(--shadow-sm), inset 0 1px 0 var(--inner-highlight);
+  flex-shrink: 0;
+}
+
+.brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.brand-name { font-weight: 800; font-size: 16px; color: var(--text-1); letter-spacing: -0.01em; }
+.brand-tagline { font-size: 12px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+
+.theme-toggle {
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.sidebar-new-chat {
+  margin: 14px 14px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--primary-text);
+  border: 1px solid color-mix(in srgb, var(--accent) 75%, var(--bg));
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-standard);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 var(--inner-highlight);
+}
+
+.sidebar-new-chat:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--bg));
+}
+
+.sidebar-new-chat:active { transform: translateY(1px); }
+
+.sidebar-section {
+  padding: 12px 12px 4px;
+}
+
+.sidebar-section__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+}
+
+.sidebar-section__count {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--surface-3);
+  color: var(--text-2);
+  padding: 1px 7px;
+  border-radius: 999px;
+  min-width: 20px;
+  text-align: center;
+}
+
+.sidebar-section .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  margin-bottom: 2px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 14px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  color: inherit;
+  position: relative;
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.sidebar-section .row:last-child {
+  margin-bottom: 0;
+}
+
+.sidebar-section .row:hover { background: var(--surface-2); color: var(--text-1); }
+.sidebar-section .row.active {
+  background: var(--accent-subtle);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.sidebar-section .row.active::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 0 2px 2px 0;
+}
+
+.sidebar-search {
+  margin: 4px 14px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  color: var(--text-3);
+  transition:
+    border-color var(--dur-fast) var(--ease-standard),
+    background var(--dur-fast) var(--ease-standard);
+}
+
+.sidebar-search:focus-within {
+  border-color: var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.sidebar-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: var(--text-1);
+}
+
+.sidebar-search input::placeholder { color: var(--text-3); }
+
+/* Phase 7 — density-aware search input. Mirrors the proportion of the
+   other `.row--compact` and `.chat-list-item--compact` rules so the
+   whole sidebar reads as a single density. The wrapper padding shrinks,
+   the input font shrinks, and the margin around the search shrinks to
+   keep the vertical rhythm tight. */
+.sidebar-search--compact {
+  padding: 4px 8px;
+  gap: 6px;
+  margin: 2px 10px 4px;
+}
+.sidebar-search--compact input { font-size: 12px; }
+
+.sidebar-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 8px 12px;
+}
+
+/* Phase V.C — recent-chats recency grouping. Each group is a labeled
+   block within the scrollable list. The first group's label gets a
+   little extra top space, and consecutive group labels reset the rhythm
+   so the divider is felt without a heavy hairline. */
+.sidebar-list__group { display: block; }
+.sidebar-list__group + .sidebar-list__group { margin-top: 6px; }
+.sidebar-list__group-label {
+  padding: 10px 12px 6px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sidebar-list__group-label .sidebar-section__count { font-size: 12px; }
+
+.chat-list-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid transparent;
+  margin-bottom: 2px;
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard);
+}
+
+.chat-list-item:hover { background: var(--surface-2); }
+.chat-list-item.active {
+  background: var(--accent-subtle);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.chat-list-item .title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chat-list-item .title > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chat-list-item .title .x {
+  margin-left: auto;
+}
+
+.chat-list-item .meta { font-size: 12px; color: var(--text-secondary); }
+
+/* Phase 6 — density-aware chat list. Same `compact` vocabulary as
+   <NavRow>, so the same `prefs.sidebar_density` preference drives both
+   lists. Mirrors the proportion (~30% smaller) used by the NavRow
+   compact variants. The dismiss button (`x`) and title text get the
+   same shrink so the row stays visually balanced. */
+.chat-list-item--compact {
+  padding: 6px 10px;
+  gap: 1px;
+  font-size: 13px;
+  margin-bottom: 1px;
+}
+.chat-list-item--compact .title { gap: 4px; }
+.chat-list-item--compact .meta { font-size: 12px; }
+
+.sidebar-empty {
+  padding: 24px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-3);
+}
+
+.sidebar-empty svg { color: var(--text-3); opacity: 0.7; }
+
+.sidebar-empty__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.sidebar-empty__hint {
+  font-size: 12px;
+  color: var(--text-3);
+  line-height: 1.5;
+}
+
+.chat-list-item .title .x {
+  flex-shrink: 0;
+  padding: 0 var(--sp-2);
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--border-1);
+  padding: 12px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--surface-2);
+}
+
+.sidebar-footer__account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--border-1);
+  margin-bottom: 4px;
+}
+
+.sidebar-footer__avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.sidebar-footer__meta { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.sidebar-footer__name { font-size: 13px; font-weight: 600; color: var(--text-1); }
+.sidebar-footer__role { font-size: 12px; color: var(--text-3); text-transform: capitalize; }
+
+.sidebar-footer__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-footer .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-2);
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  position: relative;
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.sidebar-footer .row:hover { background: var(--surface); color: var(--text-1); }
+
+.sidebar-footer .row.sign-out-button {
+  margin-top: 4px;
+  color: var(--danger);
+}
+
+.sidebar-footer .row.sign-out-button:hover {
+  background: var(--danger-subtle);
+  color: var(--danger);
+}
+
+/* ----- NavRow primitive -----
+   Composable row used by SidebarContents and any future nav list.
+   .row--default  — sidebar section rows; inherits the active rail from
+                    the existing `.sidebar-section .row.active::before` rule.
+   .row--footer   — sidebar footer rows (account, sign out). No rail.
+   .row__label    — flex: 1 cell that the label sits in, so a right-slot
+                    badge can be pinned to the row's right edge.       */
+.row--default {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  color: inherit;
+  position: relative;
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+.row--default:hover { background: var(--surface-2); color: var(--text-1); }
+.row--default.active {
+  background: var(--accent-subtle);
+  color: var(--accent);
+  font-weight: 600;
+}
+.row--default.active::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 0 2px 2px 0;
+}
+.row--footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  color: var(--text-2);
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+.row--footer:hover { background: var(--surface); color: var(--text-1); }
+.row--footer.sign-out-button { color: var(--danger); margin-top: 4px; }
+.row--footer.sign-out-button:hover {
+  background: var(--danger-subtle);
+  color: var(--danger);
+}
+.row__label {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.row__right {
+  flex-shrink: 0;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Phase 4.2 — compact density. Tighter padding + smaller font so the
+   sidebar can fit more navigation without scrolling. Active rail stays
+   the same width so it doesn't visually pop in compact mode. */
+.row--default.row--compact {
+  padding: 6px 10px;
+  font-size: 13px;
+  gap: 8px;
+}
+.row--default.row--compact.active::before {
+  top: 5px;
+  bottom: 5px;
+}
+.row--footer.row--compact {
+  padding: 5px 10px;
+  font-size: 12px;
+  gap: 8px;
+}
+
+/* Reduced motion: collapse every transition. Phase 5 of the redesign plan. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Main content */
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  background: var(--bg);
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  min-height: 64px;
+}
+
+.chat-header .title {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+/* Phase V.C — inline title row + visible rename affordance. Replaces
+   the dated double-click-to-rename with a pencil button that toggles
+   the title into an <input>. Hover/focus reveals the button so it
+   stays quiet by default. */
+.chat-header__title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.chat-header__title-row .title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-header__rename-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-3);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity var(--dur-fast) var(--ease-standard),
+              background var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard);
+  flex-shrink: 0;
+}
+.chat-header__title-row:hover .chat-header__rename-btn,
+.chat-header__rename-btn:focus-visible,
+.chat-header__rename-btn:hover {
+  opacity: 1;
+  background: var(--surface-secondary);
+  color: var(--text-1);
+}
+.chat-header__title-input {
+  flex: 1;
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-1);
+}
+.chat-header__title-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: none;
+}
+
+.mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+  flex-wrap: nowrap;
+}
+
+.mode-toggle button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  padding: 6px 14px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-secondary);
+  border-radius: 999px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.mode-toggle button svg { display: block; flex-shrink: 0; }
+
+.mode-toggle button.active {
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.mode-toggle .seg-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+.resource-chip-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.resource-chip-strip > .ghost {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.resource-chip-strip .chip { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+
+.chat-thread {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  /* Subtle scrollbar gutter so the right edge isn't visually noisy. */
+  scrollbar-gutter: stable;
+}
+
+.message {
+  max-width: 760px;
+  margin: 0 auto;
+  width: 100%;
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  border: 1px solid var(--border-1);
+  background: var(--surface);
+  animation: message-in var(--dur-base) var(--ease-standard) both;
+}
+
+@keyframes message-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.message.user {
+  background: var(--primary);
+  color: var(--primary-text);
+  border-color: var(--primary);
+  align-self: flex-end;
+}
+
+.message.assistant {
+  /* Phase V.F — assistant message sits on cream-on-cream (page bg already
+     cream-soft; assistant bubble is the next step up). */
+  background: var(--surface-cream, var(--surface));
+  border-left: 3px solid var(--accent);
+}
+
+.message .role {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+  color: var(--text-3);
+}
+
+.message .role::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.message.user .role {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.message.user .role::before {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.message .content {
+  font-size: var(--font-md);
+  line-height: 1.6;
+}
+
+.message .content p { margin: 0 0 12px; }
+.message .content p:last-child { margin-bottom: 0; }
+.message .content h1, .message .content h2, .message .content h3 {
+  margin: 14px 0 8px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.message .content h2 { font-size: 18px; }
+.message .content h3 { font-size: 16px; }
+.message .content strong { font-weight: 600; color: var(--text-1); }
+.message .content ul, .message .content ol { padding-left: 22px; margin: 8px 0 12px; }
+.message .content li { margin-bottom: 6px; }
+.message .content table {
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 14px;
+  width: 100%;
+}
+.message .content th, .message .content td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+}
+.message .content th { background: var(--surface-secondary); }
+.message .content code {
+  background: var(--surface-secondary);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+/* Phase V.D — assistant headings render in Fraunces to read like a textbook.
+   User messages and chrome stay Plus Jakarta Sans. Scoped tightly to
+   `.assistant-message` so the user's own chat input never inherits serif. */
+.assistant-message__content h1,
+.assistant-message__content h2,
+.assistant-message__content h3,
+.assistant-message__content h4 {
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 144;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text-1);
+}
+.assistant-message__content h1 {
+  font-size: var(--font-2xl, 22px);
+  margin: var(--sp-5, 24px) 0 var(--sp-3, 12px);
+}
+.assistant-message__content h2 {
+  font-size: var(--font-xl, 18px);
+  margin: var(--sp-4, 16px) 0 var(--sp-2, 8px);
+}
+.assistant-message__content h3 {
+  font-size: var(--font-lg, 16px);
+  margin: var(--sp-3, 12px) 0 var(--sp-2, 8px);
+}
+
+/* Phase V.D — assistant paragraph rhythm.
+   The answers are rendered by `MarkdownLite`, which emits plain block
+   elements (`p`, `ul`, `ol`, `table`, `code`) rather than a classed
+   paragraph, so the rhythm is expressed against the elements
+   themselves. The previous `.assistant-message__paragraph` rule
+   described a class nothing renders any more. */
+.assistant-message__content > p {
+  margin: 0 0 var(--sp-2, 8px);
+}
+.assistant-message__content > p:last-child { margin-bottom: 0; }
+.assistant-message__content > ul,
+.assistant-message__content > ol {
+  padding-left: 22px;
+  margin: var(--sp-2, 8px) 0 var(--sp-3, 12px);
+}
+.assistant-message__content > ul:last-child,
+.assistant-message__content > ol:last-child { margin-bottom: 0; }
+.assistant-message__content li { margin-bottom: 4px; }
+.assistant-message__content li:last-child { margin-bottom: 0; }
+
+/* A fenced code block — a formula or a worked calculation. The model
+   sets these in a fence because a calculation written across several
+   lines cannot be set as a paragraph without the layout breaking. */
+.md-code {
+  margin: var(--sp-2, 8px) 0 var(--sp-3, 12px);
+  padding: 12px 14px;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-1);
+}
+.md-code code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+  white-space: pre;
+}
+
+/* Phase V.D — source-list title + source-row body/name CSS (replaces inline
+   style={{ flex: 1, fontWeight: 600, fontSize: 14 }} etc.). */
+.source-list__title {
+  font-size: var(--font-sm, 13px);
+  font-weight: 700;
+  color: var(--text-2);
+  margin: 6px 0 0;
+}
+.source-row__body {
+  flex: 1;
+  text-align: left;
+  min-width: 0;
+}
+.source-row__name {
+  display: flex;
+  align-items: center;
+  /* The row carries the resource name, the evidence-kind chip and the
+     locator chip. On a narrow row those three together overflowed a
+     single line, and the name — the one thing that must not be
+     truncated — got squeezed to nothing. Wrapping lets the name keep
+     its full width and the chips drop onto a second line when the
+     row is tight. */
+  flex-wrap: wrap;
+  gap: var(--sp-2, 8px);
+  row-gap: 6px;
+  font-weight: 600;
+  font-size: var(--font-md, 14px);
+  color: var(--text-1);
+}
+.source-row__name > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.source-row__name .chip { flex-shrink: 0; }
+/* The locator chip is the quietest thing on the row — the evidence
+   chip beside it carries the colour signal, and the locator's job is
+   to be findable without competing. */
+.source-row__locator { opacity: 0.9; }
+
+.message.streaming::after {
+  content: '▍';
+  display: inline-block;
+  margin-left: 2px;
+  animation: pulse 1.1s ease-in-out infinite;
+  color: var(--accent-ai);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* Phase V.E — assistant streaming frame. While the assistant is mid-stream
+   (`!done`), the inner content gets a 2px amber rail on the left as the
+   "this is the moment" beat. After the stream ends, the rail fades to
+   transparent. The accent is reserved for in-flight AI only. */
+.assistant-stream {
+  position: relative;
+  border-left: 2px solid transparent;
+  padding-left: var(--sp-3, 12px);
+  margin-left: calc(-1 * var(--sp-3, 12px));
+  transition: border-color var(--dur-base, 200ms) var(--ease-standard);
+}
+.assistant-stream--active {
+  border-left-color: var(--accent-ai);
+}
+.assistant-stream__cursor {
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--accent-ai);
+  animation: pulse 1.1s ease-in-out infinite;
+  font-weight: 600;
+}
+
+/* Phase V.E — practice "correct" celebration. After the user picks the
+   correct answer, a small amber label fades in (≤ 600ms) and remains
+   visible until the next question. role="status" announces the moment. */
+.answer-celebration {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2, 8px);
+  color: var(--accent-ai);
+  font-weight: var(--fw-semibold, 600);
+  font-size: var(--font-md, 14px);
+  margin: var(--sp-2, 8px) 0;
+  animation: answer-celebration-pulse 600ms var(--ease-emphasized, cubic-bezier(.2,.8,.2,1)) both;
+}
+@keyframes answer-celebration-pulse {
+  0%   { transform: scale(0.92); opacity: 0; }
+  60%  { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1);    opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .answer-celebration { animation: none; }
+}
+
+/* Phase V.E — weak-topic chip list (intelligence rail). Sits below the
+   learning balance legend with a small label. The chips themselves are
+   the <Chip variant="accent-ai-subtle"> primitive. */
+.learning-balance__weak {
+  margin-top: var(--sp-3, 12px);
+  padding-top: var(--sp-3, 12px);
+  border-top: 1px solid var(--border);
+}
+.learning-balance__weak-label {
+  font-size: var(--font-xs, 11px);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: var(--text-3);
+  margin-bottom: var(--sp-2, 8px);
+}
+.learning-balance__weak-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2, 8px);
+}
+
+.composer {
+  border-top: 1px solid var(--border-1);
+  padding: 16px 22px;
+  background: linear-gradient(to top, var(--surface) 60%, transparent);
+}
+
+.composer-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* Phase V.F — keep the composer input pure white. This is the place where
+     the user types and needs maximum keyboard-input contrast. */
+  background: var(--surface-pure, #FFFFFF);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px 10px;
+  box-shadow: var(--shadow-md);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+
+.composer-inner:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-subtle), var(--shadow-md);
+}
+
+.composer textarea {
+  resize: none;
+  min-height: 44px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: var(--text-1);
+  font-size: var(--font-md);
+  line-height: 1.5;
+  outline: none;
+  padding: 4px 0;
+}
+
+.composer textarea::placeholder {
+  color: var(--text-3);
+}
+
+.composer-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The composer's action row uses BEM class names
+   (`composer-actions__left`), but this rule was written against a
+   `.left` descendant — a selector that matched nothing, so the attach
+   button's flex container was never laid out. */
+.composer-actions__left { display: flex; gap: 6px; }
+
+/* Assistant message extras */
+.disclaimer {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 12px;
+  padding: 8px 10px;
+  background: var(--surface-secondary);
+  border-radius: var(--radius-md);
+}
+
+.confidence-card {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--surface-secondary);
+  border-radius: var(--radius-lg);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  /* The reasons sit on their own line below the bar, so the card's
+     row of label/bar/percentage wraps rather than squeezing them. */
+  flex-wrap: wrap;
+}
+
+/* The reasons the score is based on. They are the measurement behind
+   the number, so they are legible rather than muted into the
+   background — but they are supporting detail, so they stay smaller
+   than the score itself. `--text-secondary` on `--surface-secondary`
+   is 6.36:1, above the 4.5:1 floor. */
+.confidence-reasons {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.confidence-reasons li {
+  margin: 0;
+}
+
+.confidence-card .bar {
+  flex: 1;
+  height: 8px;
+  background: var(--surface);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.confidence-card .bar .fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 70%, var(--bg)) 100%);
+  transition: width var(--dur-base) var(--ease-standard);
+  transform: translateZ(0);
+  will-change: width;
+}
+
+.confidence-card.level-low .bar .fill { background: var(--danger); }
+.confidence-card.level-moderate .bar .fill { background: var(--warning); }
+
+.confidence-card .label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.confidence-card .pct {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.source-list {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.source-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  background: var(--surface);
+}
+
+.source-row:hover { background: var(--surface-secondary); }
+
+.source-row .meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.source-row .excerpt {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.generation-stepper {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.generation-stepper .step {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 13px;
+}
+
+.generation-stepper .step.active { color: var(--accent); font-weight: 600; }
+.generation-stepper .step.done { color: var(--text-primary); }
+.generation-stepper .dot {
+  width: 8px; height: 8px; border-radius: 999px; background: var(--border-strong);
+}
+.generation-stepper .step.active .dot { background: var(--accent); }
+.generation-stepper .step.done .dot { background: var(--success); }
+
+.suggested-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.suggested-actions button { font-size: 13px; padding: 6px 12px; }
+
+/* Intelligence panel */
+.intelligence-panel {
+  background: var(--surface-cream, var(--surface));
+  border-left: 1px solid var(--border);
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.intel-section {
+  padding: 18px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.intel-section h3 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--text-secondary);
+}
+
+.intel-section--header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border-1);
+  padding: 14px 18px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.intel-section--header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-1);
+  text-transform: none;
+}
+
+.intel-section__title {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  font-weight: 700;
+  margin: 0 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.intel-section__title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-1);
+}
+
+.intel-card {
+  margin: 8px 12px;
+  border-bottom: none !important;
+  border: 1px solid var(--border-1) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+.intel-card + .intel-card {
+  margin-top: 0;
+}
+
+.intel-card .intel-section__title {
+  margin-bottom: 12px;
+}
+
+.intel-chip-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 24px;
+}
+
+.intel-caption {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-3);
+  line-height: 1.5;
+}
+
+.intel-empty {
+  font-size: 13px;
+  color: var(--text-3);
+  padding: 14px 14px;
+  background: var(--surface-3);
+  border: 1px dashed var(--border-2);
+  border-radius: var(--radius-md);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.intel-card-cta {
+  margin-top: 14px !important;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}
+
+.icon-btn:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: var(--surface-secondary);
+}
+
+.icon-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.icon-btn .spin {
+  animation: spin 1s linear infinite;
+}
+
+.resource-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.resource-toggle input { margin: 0; }
+
+.circular-metric {
+  display: grid;
+  place-items: center;
+  width: 130px;
+  height: 130px;
+  margin: 8px auto;
+}
+
+.balance-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.balance-row .label { flex: 1; }
+.balance-row .track {
+  flex: 1.4;
+  height: 6px;
+  background: var(--surface-secondary);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.balance-row .fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+/* ----- Usage & Performance (Intelligence rail) --------------------
+   Two-up layout: left = ring chart with AI-session count for the
+   7-day window; right = 3-series line chart of AI / practice / sources
+   per day. Drawn entirely with CSS + inline SVG; no chart lib. */
+.usage-performance {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.usage-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.usage-ring__center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  pointer-events: none;
+  padding: 0 4px;
+}
+
+.usage-ring__number {
+  display: block;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-ring__caption {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  font-weight: 600;
+}
+
+.usage-trend {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.usage-trend__chart {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  padding: 12px 12px 8px;
+  position: relative;
+}
+
+.usage-trend__chart svg {
+  display: block;
+  width: 100%;
+  height: 80px;
+}
+
+.usage-trend__x-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.usage-trend__x-axis--hidden {
+  visibility: hidden;
+}
+
+.usage-trend__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.usage-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.usage-legend-item__swatch {
+  width: 18px;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.usage-legend-item--practice .usage-legend-item__swatch {
+  background: var(--primary);
+}
+
+.usage-legend-item--practice .usage-legend-item__swatch--dashed {
+  background: repeating-linear-gradient(
+    to right,
+    var(--primary) 0 4px,
+    transparent 4px 7px
+  );
+}
+
+.usage-legend-item--sources .usage-legend-item__swatch {
+  background: var(--warning);
+}
+
+.usage-legend-item--sources .usage-legend-item__swatch--dotted {
+  background: repeating-linear-gradient(
+    to right,
+    var(--warning) 0 2px,
+    transparent 2px 5px
+  );
+}
+
+/* ----- Learning Balance (Intelligence rail) -----------------------
+   One stacked bar + legend + 2-stat readout + interpretation. The
+   bar segments use `flex` ratios on inline `style` from the component
+   so the visual proportion matches the data. */
+.learning-balance {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.learning-balance__stack {
+  display: flex;
+  width: 100%;
+  height: 10px;
+  background: var(--surface-3);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border-1);
+}
+
+.learning-balance__seg {
+  height: 100%;
+  transition: flex var(--dur-slow) var(--ease-standard);
+  transform: translateZ(0);
+  will-change: flex;
+}
+
+.learning-balance__seg--ai {
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, var(--bg)));
+}
+
+.learning-balance__seg--practice {
+  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 70%, var(--bg)));
+}
+
+.learning-balance__seg--sources {
+  background: linear-gradient(90deg, var(--warning), color-mix(in srgb, var(--warning) 70%, var(--bg)));
+}
+
+.learning-balance__legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.learning-balance__legend li {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.learning-balance__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.learning-balance__dot--ai { background: var(--accent); }
+.learning-balance__dot--practice { background: var(--primary); }
+.learning-balance__dot--sources { background: var(--warning); }
+
+.learning-balance__legend-label {
+  color: var(--text-2);
+}
+
+.learning-balance__legend-value {
+  color: var(--text-1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.learning-balance__stat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+}
+
+.learning-balance__stat-num {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.learning-balance__stat-num--accent {
+  color: var(--accent);
+}
+
+.learning-balance__stat-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  font-weight: 600;
+}
+
+.learning-balance__stat-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border-1);
+  margin: 0 2px;
+}
+
+.learning-balance__interpretation {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--text-2);
+  background: var(--accent-subtle);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  line-height: 1.5;
+}
+
+.insights-list { padding: 0; margin: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.insights-list__item {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px 10px 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.insights-list__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--accent-subtle);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.insights-list__text { color: var(--text-2); }
+
+/* Practice */
+.practice-card {
+  max-width: 720px;
+  margin: 16px auto;
+  padding: 20px;
+}
+
+.practice-card .qtype {
+  display: inline-block;
+  padding: 4px 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.practice-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.practice-options .opt {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard);
+  background: var(--surface);
+}
+
+.practice-options .opt:hover { background: var(--surface-secondary); }
+.practice-options .opt.selected { border-color: var(--accent); background: var(--accent-soft); }
+.practice-options .opt.correct { border-color: var(--success); background: var(--accent-soft); }
+.practice-options .opt.incorrect { border-color: var(--danger); background: rgba(180,80,59,.1); }
+
+/* Resource table */
+.resource-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.resource-table th, .resource-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.resource-table th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--text-secondary);
+  background: var(--surface-secondary);
+}
+
+.resource-table tr:hover { background: var(--surface-secondary); }
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--surface-secondary);
+}
+
+.status-pill.ready { background: var(--accent-soft); color: var(--accent); }
+/* F4-T6 — the tint is a literal of the old amber; re-based on the
+   corrected `--warning` so the pill's text and its background stay the
+   same pair the rest of the interface uses. */
+.status-pill.processing { background: rgba(157,84,27,.15); color: var(--warning); }
+.status-pill.failed { background: rgba(180,80,59,.12); color: var(--danger); }
+.status-pill.uploading { background: var(--surface-secondary); color: var(--text-secondary); }
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.4);
+  display: grid;
+  place-items: center;
+  z-index: 50;
+}
+
+.modal {
+  /* Phase V.F — modal panel stays pure white. The two legitimate pure-white
+     surfaces are the composer input (keyboard contrast) and the modal panel
+     (form/long-form readability). */
+  background: var(--surface-pure, #FFFFFF);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  max-width: 720px;
+  width: 90%;
+  max-height: 86vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-body { padding: 16px 20px; overflow-y: auto; }
+.modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Settings */
+.settings-shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+  padding: 28px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.settings-nav { display: flex; flex-direction: column; gap: 4px; }
+.settings-nav .row {
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 14px;
+}
+.settings-nav .row:hover { background: var(--surface-secondary); }
+.settings-nav .row.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.settings-section .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.toggle {
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface-secondary);
+  position: relative;
+  cursor: pointer;
+  border: 1px solid var(--border);
+}
+
+.toggle::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  top: 2px;
+  left: 2px;
+  transition: transform var(--dur-fast) var(--ease-standard);
+  box-shadow: var(--shadow-sm);
+}
+
+.toggle.on { background: var(--accent); }
+.toggle.on::after { transform: translateX(18px); }
+
+/* Bottom nav mobile */
+.bottom-nav {
+  display: none;
+}
+
+@media (max-width: 759px) {
+  .bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+  }
+  .bottom-nav button {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 10px 4px;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-secondary);
+  }
+  .bottom-nav button.active { color: var(--accent); }
+  .main { padding-bottom: 64px; }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-secondary);
+}
+
+.empty-state h3 {
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.empty-state .icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--surface-secondary);
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+
+/* ---- Chat hero — first impression, above the fold. ----
+   Replaces the centered EmptyState for the "first message" state.
+   The hero is a typographic statement, not a generic empty-state.
+   Layout: eyebrow chip → h1 with accent emphasis on a verb →
+   one-sentence lede → suggested-questions → trust meta row. */
+.chat-hero {
+  max-width: 720px;
+  margin: clamp(40px, 8vh, 96px) auto 0;
+  padding: 0 8px 32px;
+  text-align: left;
+  animation: chat-hero-in 320ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@keyframes chat-hero-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.chat-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.chat-hero__title {
+  font-size: clamp(28px, 4.2vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  color: var(--text-1);
+  margin: 0 0 12px;
+  /* Tabular-nums stops the title from shifting if a numeric ever
+     sneaks in (e.g. "Understand 1 thing today"). */
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-hero__title em {
+  font-style: normal;
+  color: var(--accent);
+  position: relative;
+  /* Underline accent: a single 4px line under the emphasized word,
+     not a generic full-underline decoration. */
+  background-image: linear-gradient(transparent calc(100% - 6px), var(--accent) calc(100% - 6px));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.chat-hero__lede {
+  font-size: var(--font-lg);
+  line-height: 1.55;
+  color: var(--text-2);
+  margin: 0 0 28px;
+  max-width: 56ch;
+}
+
+.chat-hero__examples {
+  margin-bottom: 28px;
+}
+
+.chat-hero__examples-label {
+  display: block;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  margin-bottom: 10px;
+}
+
+.chat-hero__chips {
+  margin-top: 0;
+}
+
+.chat-hero__chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  font-size: var(--font-sm);
+  font-weight: 500;
+  color: var(--text-1);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-standard),
+    background var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-standard);
+}
+
+.chat-hero__chips button:hover {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+  transform: translateY(-1px);
+}
+
+.chat-hero__chips button:active {
+  transform: translateY(0);
+}
+
+.chat-hero__chips button svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.chat-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-1);
+}
+
+.chat-hero__meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-xs);
+  color: var(--text-3);
+  font-weight: 500;
+}
+
+.chat-hero__meta-item svg {
+  color: var(--accent);
+  opacity: 0.7;
+}
+
+.chat-hero__meta-divider {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--border-2);
+  flex-shrink: 0;
+}
+
+/* ---- Phase V.C — chat hero: dot-grid backdrop + rotating-word emphasis ----
+   The hero now sits inside a backdrop with cream-on-cream dots. The verb in
+   the h1 cycles through "Understand / Memorize / Reason / Diagnose" on a
+   6-second loop. The rotating word uses Fraunces italic at optical-size 144
+   for the textbook weight. Green (--accent) for the brand verb — amber is
+   reserved for in-flight AI moments elsewhere. */
+.chat-hero__backdrop {
+  position: relative;
+  isolation: isolate;
+}
+.chat-hero__backdrop::before {
+  content: '';
+  position: absolute;
+  inset: -32px -32px 0 -32px;
+  z-index: -1;
+  background-image: radial-gradient(
+    circle,
+    var(--dot-grid-color, rgba(90, 56, 40, 0.16)) 1px,
+    transparent 1px
+  );
+  background-size: var(--dot-grid-size, 24px) var(--dot-grid-size, 24px);
+  mask-image: radial-gradient(ellipse at center, black 0%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 0%, transparent 85%);
+  pointer-events: none;
+}
+
+.chat-hero__rotating {
+  position: relative;
+  display: inline-block;
+  min-width: 9ch;
+  vertical-align: baseline;
+}
+.chat-hero__rotating-word {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-variation-settings: 'opsz' 144;
+  letter-spacing: -0.01em;
+  opacity: 0;
+  transform: translateY(4px);
+  animation: chat-hero-rotating 6s cubic-bezier(.2, .8, .2, 1) infinite;
+  white-space: nowrap;
+}
+.chat-hero__rotating-word:nth-child(1) { animation-delay: 0s;   }
+.chat-hero__rotating-word:nth-child(2) { animation-delay: 1.5s; }
+.chat-hero__rotating-word:nth-child(3) { animation-delay: 3s;   }
+.chat-hero__rotating-word:nth-child(4) { animation-delay: 4.5s; }
+@keyframes chat-hero-rotating {
+  0%   { opacity: 0; transform: translateY(4px); }
+  8%   { opacity: 1; transform: translateY(0); }
+  25%  { opacity: 1; transform: translateY(0); }
+  33%  { opacity: 0; transform: translateY(-4px); }
+  100% { opacity: 0; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-hero__rotating-word {
+    animation: none !important;
+    opacity: 0;
+  }
+  .chat-hero__rotating-word:first-child {
+    position: relative;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Phase V.C — chat-hero prompt cards. 3-column grid on desktop, 1-column on
+   narrow phones. Each card carries icon + title + body. */
+.chat-hero__prompts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3, 12px);
+  margin-top: var(--sp-4, 16px);
+}
+@media (max-width: 759px) {
+  .chat-hero__prompts { grid-template-columns: 1fr; }
+}
+.chat-hero__prompt-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2, 8px);
+  padding: var(--sp-4, 16px);
+  background: var(--surface-cream, var(--surface));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 14px);
+  text-align: left;
+  font: inherit;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-base, 200ms) var(--ease-standard),
+    background-color var(--dur-base, 200ms) var(--ease-standard),
+    transform var(--dur-fast, 120ms) var(--ease-standard),
+    box-shadow var(--dur-base, 200ms) var(--ease-standard);
+}
+.chat-hero__prompt-card:hover {
+  border-color: var(--accent);
+  background: var(--surface-pure, #FFFFFF);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.chat-hero__prompt-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.chat-hero__prompt-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.chat-hero__prompt-title {
+  font-weight: var(--fw-semibold, 600);
+  font-size: var(--font-md, 14px);
+  color: var(--text-primary);
+}
+.chat-hero__prompt-body {
+  font-size: var(--font-sm, 13px);
+  color: var(--text-secondary);
+  line-height: var(--lh-normal, 1.5);
+}
+
+/* Phase V.C — chat-hero dot-grid backdrop (rendered as an inner div rather
+   than the ::before pseudo, so we can layer it cleanly above the parent
+   page's content while staying behind the hero text). */
+.chat-hero__dot-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(
+    circle,
+    var(--dot-grid-color, rgba(90, 56, 40, 0.16)) 1px,
+    transparent 1px
+  );
+  background-size: var(--dot-grid-size, 24px) var(--dot-grid-size, 24px);
+  background-position: 0 0;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 90%);
+}
+
+/* Phase V.C — reduced-motion fallback for the rotating word. The aria-hidden
+   animated span collapses to opacity 0; a static "Understand" sits in the
+   flow so the headline still reads naturally. */
+.chat-hero__rotating-fallback {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-hero__rotating { display: none; }
+  .chat-hero__rotating-fallback {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-variation-settings: 'opsz' 144;
+    letter-spacing: -0.01em;
+  }
+}
+
+.profile-card {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 20px;
+}
+
+@media (max-width: 559px) {
+  .profile-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.avatar {
+  width: 64px; height: 64px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--primary-text);
+  display: grid; place-items: center;
+  font-weight: 800;
+  font-size: 22px;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.stat {
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: 0.18;
+}
+
+.stat .label {
+  font-size: 12px;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.stat .value {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text-1);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.stat .sub {
+  font-size: 12px;
+  color: var(--text-3);
+  line-height: 1.4;
+}
+
+/* Date-range filter (analytics) */
+.date-range-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 6px;
+}
+.date-range-select {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.date-range-select__label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.date-range-select__control {
+  width: 100%;
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  color-scheme: light dark;
+}
+.date-range-custom {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.date-range-custom label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+.date-range-custom input[type="date"] {
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  color-scheme: light dark;
+}
+.date-range-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.page {
+  padding: 28px;
+  max-width: 1100px;
+  margin: 0 auto;
+  overflow-x: hidden;
+}
+
+@media (max-width: 759px) {
+  .page {
+    padding: 18px 14px;
+  }
+}
+
+.page h1 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 18px;
+}
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  margin-right: 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+.back-button:hover { color: var(--text-primary); background: var(--surface-secondary); }
+.back-button svg { flex-shrink: 0; }
+
+.page h2 {
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--text-secondary);
+  margin: 22px 0 10px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.toolbar input { flex: 1; min-width: 200px; }
+
+/* Form layout */
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.form-row label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* Sign-in form column layout — vertical stack with token-driven gap. */
+.sign-in-form,
+.sign-in-dev {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+.sign-in-form .btn { margin-top: var(--sp-1); }
+
+/* Sign-in message wrappers — stacked banners share a single rhythm. */
+.sign-in-banners { margin-top: var(--sp-3); }
+
+/* SectionCard — Settings/Profile/Resources section wrapper.
+   Token-driven vertical rhythm shared by every section card on the
+   Settings page (and the matching blocks on Profile). */
+.section-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+/* Tabpanel surface — sits directly under a Tabs primitive and gives
+   the same vertical rhythm as a section-card, with a small top margin
+   to separate it from the tab strip. */
+.tabpanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+}
+
+/* First-card flush — for the leading card directly under a PageHeader
+   that should hug the header (no top margin). */
+.first-card-flush { margin-top: 0 !important; }
+
+/* Stacked cards on a page (TeacherDashboard, ResourcesPage). The
+   .page-base stack uses the canonical vertical rhythm between
+   cards: 18px of breathing room. */
+.card-stack > .card,
+.card-stack > section { margin-bottom: var(--sp-5); }
+.card-stack > .card:last-child,
+.card-stack > section:last-child { margin-bottom: 0; }
+
+/* Card header — flex row with title on the left, action(s) on the right.
+   Tokenized spacing so every card header shares the same rhythm. */
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-3);
+}
+.card-header h3 { margin: 0; }
+
+/* Card title (no actions) — used when a Card has only a heading.
+   Mirrors the .card-header spacing so a card with a button row and one
+   without still match visually. */
+.card-title {
+  margin: 0 0 var(--sp-3);
+}
+
+/* Settings row — a labelled form row that stacks the label above the
+   control, with token-driven rhythm. */
+.settings-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-2);
+}
+.settings-row__label {
+  font-weight: var(--fw-semibold);
+  color: var(--text-1);
+}
+
+/* SwitchRow — label on the left, Switch primitive on the right. */
+.settings-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+/* Profile edit avatar/field layout — the editing surface of ProfilePage. */
+.profile-edit {
+  display: flex;
+  gap: var(--sp-4);
+  align-items: flex-start;
+}
+.profile-edit__avatar {
+  flex-shrink: 0;
+}
+.profile-edit__fields {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.profile-edit__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--sp-1);
+}
+
+/* Toast */
+.toasts {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 100;
+}
+
+.toast {
+  position: relative;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  /* Phase M.G.8 — use `box-shadow: inset` for the side accent so the
+     toast never reflows when text wraps. The previous `border-left`
+     would steal 3px from the content box and shift the icon on every
+     line break. The shadow paints inside the border, no reflow. */
+  box-shadow: var(--shadow-md), inset 3px 0 0 var(--accent);
+  font-size: 14px;
+  max-width: 360px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Phase M.G.8 — small status dot anchored to the top-right of the
+   toast. Tint matches tone so the surface color stays neutral. */
+.toast::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.toast.error {
+  background: var(--danger-subtle);
+  box-shadow: var(--shadow-md), inset 3px 0 0 var(--danger);
+  color: var(--danger);
+}
+.toast.error::after { background: var(--danger); }
+.toast.success {
+  background: var(--success-subtle);
+  box-shadow: var(--shadow-md), inset 3px 0 0 var(--success);
+  color: var(--success);
+}
+.toast.success::after { background: var(--success); }
+.toast.info {
+  background: var(--info-subtle);
+  box-shadow: var(--shadow-md), inset 3px 0 0 var(--info);
+  color: var(--info);
+}
+.toast.info::after { background: var(--info); }
+.toast.warning {
+  background: var(--warning-subtle);
+  box-shadow: var(--shadow-md), inset 3px 0 0 var(--warning);
+  color: var(--warning);
+}
+.toast.warning::after { background: var(--warning); }
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-secondary) 0%, var(--surface) 50%, var(--surface-secondary) 100%);
+  background-size: 200% 100%;
+  animation: skel 1.4s infinite;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes skel {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ---------- Practice page ---------- */
+.practice-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+}
+
+.mcq-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 15px;
+  transition:
+    border-color var(--dur-fast) var(--ease-standard),
+    background var(--dur-fast) var(--ease-standard),
+    transform 80ms var(--ease-standard);
+}
+
+.mcq-option:hover { border-color: var(--accent); }
+
+.mcq-option.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+.mcq-option.correct {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.mcq-option.incorrect {
+  border-color: var(--danger);
+  background: rgba(180, 80, 59, .08);
+}
+
+.chip.selected {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.result-card {
+  border-left: 4px solid var(--border);
+}
+
+.result-card.correct { border-left-color: var(--accent); }
+.result-card.incorrect { border-left-color: var(--danger); }
+
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12px;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* Page scrollbars */
+.scrollarea {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.scrollarea::-webkit-scrollbar { width: 8px; height: 8px; }
+.scrollarea::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+.scrollarea::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- Mobile polish ---------- */
+@media (max-width: 759px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .mode-toggle button { font-size: 12px; padding: 6px 10px; }
+  .mcq-option { font-size: 14px; padding: 10px 12px; }
+
+  /* Phase 8 — chat composer: add bottom padding so the textarea doesn't
+     slide under the bottom nav + iOS home indicator. The nav is 56px tall
+     plus a safe-area inset (34px on modern iPhones). */
+  .composer {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 8px);
+  }
+}
+
+/* ============================================================
+ * Phase 3 — Audiobook Mode + Persistent TTS Player
+ * ============================================================ */
+
+/* --- Audiobook toggle (chat header) -------------------------- */
+/* Standalone pill button in the chat header. Sits as a sibling of the
+   Study / Practice mode-toggle so the two controls never visually collide. */
+.audiobook-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-height: 36px; /* BUG-2: ensure ≥ 36px hit area; mobile media query bumps to 44px */
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard);
+}
+
+.audiobook-toggle:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.audiobook-toggle.active {
+  background: var(--accent);
+  /* `--primary-text` rather than a literal white: the accent inverts
+     between the themes — a dark slate in light, a light blue-grey in
+     dark — so white text on it measured 2.67:1 in the dark theme.
+     `--primary-text` inverts with the theme and holds 8.40:1 and
+     7.14:1 respectively. */
+  color: var(--primary-text);
+  border-color: var(--accent);
+}
+
+.audiobook-toggle svg { flex-shrink: 0; }
+
+/* Phase E.1 — Button-backed audiobook control. The on/off affordance is a
+   real <button aria-pressed> so the control is keyboard-toggleable without
+   needing the Switch primitive. */
+.audiobook-toggle-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.audiobook-toggle-row svg { flex-shrink: 0; }
+.audiobook-toggle-btn {
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border-strong, var(--border-2, var(--border)));
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard);
+}
+.audiobook-toggle-btn:hover { background: var(--surface-elevated, var(--surface)); }
+.audiobook-toggle-btn.is-on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* --- Listen button (per-message) ----------------------------- */
+.message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+
+/* Phase V.C — inline message action buttons (Copy, future Regenerate, etc.).
+   Quiet by default; lift on hover/focus to match Listen button rhythm. */
+.message-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard);
+}
+.message-action-btn:hover {
+  background: var(--surface);
+  color: var(--text-1);
+  border-color: var(--border-strong);
+}
+.message-action-btn:active {
+  transform: translateY(1px);
+}
+
+.listen-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard);
+}
+
+.listen-button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.listen-button.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface-secondary);
+}
+
+.listen-button.is-playing {
+  background: var(--accent);
+  /* See `.audiobook-toggle.active` — a literal white measured 2.67:1
+     against the dark theme's accent. */
+  color: var(--primary-text);
+  border-color: var(--accent);
+}
+
+.listen-button.is-failed {
+  opacity: 0.55;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.listen-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The listen button's icon sizes a *glyph* — an emoji or a symbol —
+   rather than prose, so it is left smaller than the 12px text floor.
+   The label beside it is text and is set at the text size. */
+.listen-button__icon {
+  font-size: 11px;
+  line-height: 1;
+}
+
+.listen-button--live {
+  font-style: italic;
+}
+
+/* --- Audiobook player (fixed bottom bar) ---------------------- */
+.audiobook-player {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  /* Phase M.G.7 — respect iOS home-indicator / Android gesture-bar
+     safe area. The bar is fixed-bottom, so without this the player
+     hugs the screen edge and the last few px of the scrubber get
+     clipped on devices with a bottom inset. */
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  color: var(--text-primary);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+  font-size: 13px;
+}
+
+.audiobook-player.is-playing { border-top-color: var(--accent); }
+
+.audiobook-player__title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.audiobook-player__title-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.audiobook-player__title-track {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.audiobook-player__scrubber {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 2 1 320px;
+  min-width: 200px;
+}
+
+.audiobook-player__scrubber input[type='range'] {
+  flex: 1;
+  appearance: none;
+  height: 4px;
+  background: var(--border);
+  border-radius: 999px;
+  outline: none;
+}
+
+.audiobook-player__scrubber input[type='range']:disabled {
+  opacity: 0.5;
+}
+
+.audiobook-player__scrubber input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  cursor: pointer;
+}
+
+.audiobook-player__scrubber input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  cursor: pointer;
+}
+
+.audiobook-player__time {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--text-secondary);
+  min-width: 36px;
+  text-align: center;
+}
+
+.audiobook-player__controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.audiobook-player__icon-btn {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 !important;
+  border-radius: 999px !important;
+}
+
+.audiobook-player__icon-btn--play {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+}
+
+.audiobook-player__speed .segmented button {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+}
+
+.audiobook-player__queue-btn.btn--ghost {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.audiobook-player__queue-panel {
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% + 6px);
+  width: min(360px, 90vw);
+  max-height: 60vh;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md, 0 8px 24px rgba(0,0,0,.18));
+  padding: 8px;
+}
+
+.audiobook-player__hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* --- Queue list ---------------------------------------------- */
+.audiobook-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.audiobook-queue--empty {
+  padding: 12px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.audiobook-queue__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+}
+
+.audiobook-queue__header h3 {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.audiobook-queue__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.audiobook-queue__item {
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+}
+
+.audiobook-queue__item.is-active {
+  background: var(--surface-secondary);
+  border-color: var(--accent);
+}
+
+.audiobook-queue__item.is-failed { opacity: 0.6; }
+
+.audiobook-queue__btn {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.audiobook-queue__btn:hover { background: var(--surface-secondary); }
+
+.audiobook-queue__index {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.audiobook-queue__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.audiobook-queue__state {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.audiobook-queue__state--failed { color: var(--danger); }
+
+/* --- Audiobook player responsive ------------------------------ */
+@media (max-width: 640px) {
+  .audiobook-player {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    /* Phase M.G.7 — mobile needs the safe-area bump too; stacked
+       controls put the transport row right where the gesture bar lives. */
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .audiobook-player__title,
+  .audiobook-player__scrubber { flex-basis: auto; }
+  .audiobook-player__queue-panel {
+    right: 0;
+    width: 100vw;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+}
+
+/* --- Phase 4: Practice Library ---------------------------------- */
+.practice-tabs {
+  display: inline-flex;
+  margin-bottom: 14px;
+}
+
+.practice-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Pool badge: visually distinct color per pool */
+.pool-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+
+.pool-badge--exam {
+  /* F4-T6 — the tint is a literal of the old amber; re-based on the
+     corrected `--warning` so the badge's text and its background stay
+     the same pair the rest of the interface uses. */
+  background: rgba(157, 84, 27, 0.16); /* amber */
+  color: var(--warning);
+  border-color: rgba(157, 84, 27, 0.35);
+}
+
+.pool-badge--ai {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.pool-badge--answered {
+  background: var(--evidence-direct-subtle, var(--accent-soft));
+  color: var(--accent);
+  border-color: transparent;
+  font-weight: 600;
+  text-transform: none;
+}
+
+/* Filter + sort bars share the mode-toggle shell */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 12px;
+  padding: 12px;
+}
+
+.filter-bar__group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 140px;
+}
+
+.filter-bar__group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.filter-bar select {
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.filter-bar input[type="text"] {
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.sort-bar {
+  margin-bottom: 12px;
+}
+
+/* Question list rows */
+.question-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.question-row {
+  display: block;
+  text-align: left;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  cursor: pointer;
+  color: var(--text-primary);
+  transition:
+    border-color var(--dur-fast) var(--ease-standard),
+    background var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-standard);
+}
+
+.question-row:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-secondary);
+}
+
+.question-row__top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.question-row__topic {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.question-row__meta-tag {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.question-row__body {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  /* clamp at 3 lines */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.question-row__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.question-row__stat strong {
+  color: var(--text-primary);
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+/* Question detail modal */
+.question-detail-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 100;
+  overflow-y: auto;
+}
+
+.question-detail-modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  width: 100%;
+  max-width: 640px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+
+.question-detail-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.question-detail-modal__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.question-detail-modal__chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--border);
+}
+
+.question-detail-modal__chip.subtle {
+  background: transparent;
+  font-weight: 500;
+  text-transform: none;
+}
+
+.question-detail-modal__prompt {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.question-detail-modal__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+  background: var(--surface-secondary);
+  padding: 12px;
+  border-radius: var(--radius-md);
+}
+
+.question-detail-modal__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.question-detail-modal__stat strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.question-detail-modal__why,
+.question-detail-modal__sources,
+.question-detail-modal__reveal {
+  background: var(--surface-secondary);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Answer card visual container for the per-type inputs */
+.practice-answer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Make mode-toggle buttons inside .practice-tabs more clearly segmented */
+.practice-tabs.mode-toggle button.active {
+  background: var(--primary);
+  color: var(--primary-text);
+  border-color: var(--primary);
+}
+
+@media (max-width: 640px) {
+  .filter-bar { flex-direction: column; align-items: stretch; }
+  .filter-bar__group { min-width: 0; }
+  .question-row__meta-tag { margin-left: 0; }
+}
+
+/* ---------------------------------------------------------------------------
+ * Phase 5 — Profile performance sections
+ *
+ * Five new cards sit under the existing mastery list:
+ *   - Accuracy by type
+ *   - Exam vs AI
+ *   - Weak topics
+ *   - 6-week trend chart (CSS only, no chart library)
+ *   - Study advice
+ *
+ * All selectors scoped under `.performance-section` per the .qa/REPORT.md
+ * note about base-rule regressions in global.css.
+ * --------------------------------------------------------------------------- */
+
+.performance-section {
+  margin-top: 18px;
+}
+
+.performance-section h2 {
+  font-size: 18px;
+  margin: 22px 0 8px;
+}
+
+.performance-section .subtle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+/* Real `.track` rule (the inline one in ProfilePage.tsx was previously
+   folklore). Scoped under `.performance-section` so it doesn't shadow any
+   other page that already defines a `.track` (e.g. `.balance-row .track`). */
+.performance-section .track {
+  width: 100%;
+  height: 6px;
+  background: var(--surface-secondary);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.performance-section .track .fill {
+  height: 100%;
+  width: var(--p, 0%);
+  background: var(--c, var(--accent));
+  border-radius: 999px;
+  /* Phase M.G.11 — progress-bar fill animates `width` deliberately.
+     `transform: translateZ(0)` promotes the bar to its own compositor
+     layer so the parent track isn't repainted every frame. `will-change`
+     hints the browser that width will change, helping it skip the
+     initial layout pass. */
+  transform: translateZ(0);
+  will-change: width;
+  transition: width var(--dur-base) var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .performance-section .track .fill { transition: none; }
+}
+
+/* Tokenized progressbar — used by ProfilePage mastery rows. Same shape as the
+   scoped `.track` so visual rhythm stays consistent. Consumers set the fill
+   ratio via `--p` (e.g. `style={{ ['--p' as string]: '60%' }}`). */
+.progressbar {
+  width: 100%;
+  height: 6px;
+  background: var(--surface-secondary);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.progressbar__fill {
+  height: 100%;
+  width: var(--p, 0%);
+  background: var(--c, var(--accent));
+  border-radius: 999px;
+  /* Phase M.G.11 — see the matching comment on `.track .fill` above.
+     Width must animate (it IS the progress signal); the transform +
+     will-change hints let the browser paint this on the GPU. */
+  transform: translateZ(0);
+  will-change: width;
+  transition: width var(--dur-base) var(--ease-standard);
+}
+@media (prefers-reduced-motion: reduce) {
+  .progressbar__fill { transition: none; }
+}
+
+/* ---- Accuracy by type ---- */
+
+.performance-section .accuracy-by-type-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.performance-section .accuracy-by-type-table th,
+.performance-section .accuracy-by-type-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.performance-section .accuracy-by-type-table th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--text-secondary);
+  background: var(--surface-secondary);
+}
+
+.performance-section .accuracy-by-type-table td.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.performance-section .accuracy-by-type-table .na-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+}
+
+/* ---- Exam vs AI ---- */
+
+.performance-section .pool-accuracy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.performance-section .pool-card {
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.performance-section .pool-card .label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.performance-section .pool-card .value {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.performance-section .pool-card .meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* ---- Weak topics ---- */
+
+.performance-section .weak-topics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.performance-section .weak-topic-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.performance-section .weak-topic-row .head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.performance-section .weak-topic-row .topic {
+  word-break: break-word;
+  font-weight: 600;
+}
+
+/* ---- 6-week trend (CSS bar chart) ---- */
+
+.performance-section .trend-chart {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  align-items: end;
+  height: 140px;
+  margin-top: 12px;
+  padding: 8px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.performance-section .trend-bar {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.performance-section .trend-bar .bar {
+  width: 100%;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--accent);
+  min-height: 2px;
+  /* Phase M.G.11 — `height` must animate here (bars represent weekly
+     accuracy — a numeric scale, not a decoration). Promote to a
+     compositor layer so the chart axes don't repaint on every frame. */
+  transform: translateZ(0);
+  will-change: height;
+  transition: height .25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .performance-section .trend-bar .bar { transition: none; }
+}
+
+.performance-section .trend-bar.empty .bar {
+  background: transparent;
+  border: 1px dashed var(--border-strong);
+  min-height: 24px;
+}
+
+.performance-section .trend-labels {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.performance-section .trend-legend {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+}
+
+/* ---- Study advice ---- */
+
+.performance-section .advice-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.performance-section .advice-list li {
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  position: relative;
+  padding-left: 36px;
+}
+
+.performance-section .advice-list li::before {
+  content: '✦';
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  color: var(--accent);
+  font-size: 16px;
+}
+
+/* ---- Shared empty state inside performance sections ---- */
+
+.performance-section .empty-state {
+  padding: 28px 16px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+@media (max-width: 559px) {
+  .performance-section .trend-chart { height: 100px; }
+  .performance-section .pool-accuracy-grid { grid-template-columns: 1fr; }
+}
+
+/* =====================================================================
+ * Phase 6 — Teacher / Cohort / Sign-in / Bell styles.
+ *
+ * PUKU.md rule: NO new media queries — responsive layout must come from
+ * flex-wrap / auto-fill grids. Existing mobile media queries are reused.
+ * ===================================================================== */
+
+/* ---------- Sign-in page ---------- */
+.sign-in-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  padding: 24px;
+}
+.sign-in-card {
+  width: 100%;
+  max-width: 560px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.sign-in-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.sign-in-header h1 {
+  margin: 0;
+  font-size: 24px;
+}
+.sign-in-error {
+  background: color-mix(in srgb, var(--danger, #ef4444) 12%, transparent);
+  color: var(--danger, #ef4444);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+}
+.sign-in-recent {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+.sign-in-recent:hover {
+  background: var(--surface);
+}
+.sign-in-loading {
+  padding: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--text-secondary);
+}
+.persona-picker {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.persona-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  cursor: pointer;
+  font: inherit;
+  color: var(--text-primary);
+  text-align: left;
+  transition: border-color var(--dur-fast) var(--ease-standard);
+}
+.persona-card:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.persona-card:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.persona-role {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  font-weight: 600;
+}
+.persona-role--teacher {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+}
+.persona-role--admin {
+  background: color-mix(in srgb, var(--warning, #f59e0b) 22%, transparent);
+  color: var(--warning, #f59e0b);
+}
+.persona-role--student {
+  background: color-mix(in srgb, var(--success, #10b981) 18%, transparent);
+  color: var(--success, #10b981);
+}
+.persona-name {
+  font-weight: 600;
+  font-size: 15px;
+}
+.persona-email {
+  font-size: 12px;
+}
+.sign-in-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  text-align: center;
+}
+.sign-in-default {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+}
+.sign-in-default:hover {
+  color: var(--text-primary);
+}
+
+/* ---------- Phase 9 — auth form (login + signup) ---------- */
+.sign-in-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sign-in-error {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--danger, #ef4444) 10%, transparent);
+  color: var(--danger, #ef4444);
+  border: 1px solid color-mix(in srgb, var(--danger, #ef4444) 30%, transparent);
+  font-size: 14px;
+}
+.sign-in-info {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--success, #10b981) 10%, transparent);
+  color: var(--success, #10b981);
+  border: 1px solid color-mix(in srgb, var(--success, #10b981) 30%, transparent);
+  font-size: 14px;
+}
+.sign-in-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sign-in-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+.sign-in-field > span {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.sign-in-field input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+.sign-in-field input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.sign-in-field input:disabled {
+  opacity: 0.6;
+}
+.sign-in-submit {
+  padding: 11px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--primary-text);
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+}
+.sign-in-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.sign-in-note {
+  font-size: 12px;
+}
+.sign-in-strength {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.sign-in-strength-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--surface-2, var(--border));
+  border-radius: 999px;
+  overflow: hidden;
+}
+.sign-in-strength-fill {
+  height: 100%;
+  border-radius: 999px;
+  /* Phase M.G.11 — password strength bar; `width` IS the signal, so
+     the layout-property animation is intentional. Promote to its own
+     layer so typing in the password input doesn't trigger full-width
+     repaints on every keystroke. */
+  transform: translateZ(0);
+  will-change: width;
+  transition:
+    width var(--dur-fast) var(--ease-standard),
+    background var(--dur-fast) var(--ease-standard);
+}
+.sign-in-strength-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  min-width: 60px;
+  text-align: right;
+}
+.sign-in-subtitle {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin: 0;
+}
+.sign-in-recent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  margin-bottom: 12px;
+}
+.sign-in-recent:hover {
+  color: var(--text-primary);
+  border-color: var(--accent);
+}
+.sign-in-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Bell ---------- */
+.bell {
+  position: relative;
+  display: inline-flex;
+}
+.bell-button {
+  position: relative;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 6px;
+  cursor: pointer;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bell-button:hover {
+  background: var(--surface-2);
+}
+/* The unread count on the bell. A digit in a 16px circle, not prose —
+   it sits inside a fixed-size badge, so the 10px is the badge's
+   geometry rather than a text size. The count is also exposed to
+   assistive technology as a number ("3 unread notifications"), which
+   is the form a reader actually needs it in. */
+.bell-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  background: var(--danger, #ef4444);
+  color: var(--primary-text);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bell-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 340px;
+  max-height: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+}
+.bell-dropdown-header {
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.bell-dropdown-body {
+  overflow-y: auto;
+  flex: 1;
+}
+.bell-dropdown-loading,
+.bell-dropdown-empty {
+  padding: 20px;
+  text-align: center;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.bell-dropdown-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bell-dropdown-list li {
+  border-bottom: 1px solid var(--border);
+}
+.bell-dropdown-list li:last-child {
+  border-bottom: none;
+}
+.bell-dropdown-row {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 12px;
+  cursor: pointer;
+  color: var(--text-primary);
+  font: inherit;
+}
+.bell-dropdown-row:hover {
+  background: var(--surface-2);
+}
+.bell-dropdown-row-title {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bell-dropdown-row-meta {
+  font-size: 12px;
+  margin-top: 4px;
+  display: flex;
+  gap: 6px;
+}
+.bell-dropdown-row-body {
+  font-size: 13px;
+  margin-top: 6px;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bell-dropdown-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: inline-block;
+  flex-shrink: 0;
+}
+.bell-dropdown-list li.is-read .bell-dropdown-row-title {
+  font-weight: 400;
+}
+.bell-dropdown-list li.is-read .bell-dropdown-dot {
+  display: none;
+}
+
+/* ---------- Teacher pages ---------- */
+.teacher-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+  /* The page must fit its column, not its content.
+
+     `.teacher-page` is a block-level flex container with
+     `margin: 0 auto`, so its used width is its *intrinsic* width —
+     fit-content — and its `max-width: 1200px` only caps it from
+     above. On a 390px phone the intrinsic width was the min-content
+     width of the widest child (a `.tabs` strip, a leaderboard's
+     metric switcher), which was wider than the viewport. The page
+     then overflowed its column by 6–12px and the whole document
+     scrolled sideways.
+
+     `width: 100%` makes the page take the column's width outright;
+     `max-width: 1200px` still centres it on a desktop. The children
+     then shrink to the width they are given — `.tabs` is already a
+     horizontal scroller, and the wide tables scroll inside their
+     own card. */
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.teacher-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.teacher-page-header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.teacher-page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Phase 4 PR 11 — teacher page sub-nav. Horizontal tab strip mirroring
+   the sidebar's teacher nav. Hidden on mobile because TeacherMobileNav
+   already covers the same sections there. */
+.teacher-subnav {
+  display: block;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 6px;
+}
+.teacher-subnav__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.teacher-subnav__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+.teacher-subnav__item:hover {
+  background: var(--surface);
+  color: var(--text-primary);
+}
+.teacher-subnav__item--active {
+  background: var(--surface);
+  color: var(--text-primary);
+  font-weight: var(--fw-semibold);
+  box-shadow: var(--shadow-sm);
+}
+.teacher-subnav__item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 759px) {
+  .teacher-subnav { display: none; }
+}
+.cohort-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.cohort-picker select {
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+.teacher-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+.teacher-table th,
+.teacher-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.teacher-table th {
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.error-card {
+  border: 1px solid color-mix(in srgb, var(--danger, #ef4444) 35%, transparent);
+  background: color-mix(in srgb, var(--danger, #ef4444) 6%, transparent);
+  color: var(--danger, #ef4444);
+  padding: 14px;
+  border-radius: var(--radius-md);
+}
+
+/* ---------- Tabs (used by StudentDetailPage) ---------- */
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.tab {
+  background: transparent;
+  border: none;
+  padding: 8px 12px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+}
+.tab:hover {
+  color: var(--text-primary);
+}
+.tab.active {
+  color: var(--text-primary);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---------- Stat grid (teacher dashboard, etc.) ---------- */
+.stat-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+.stat-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.stat-value {
+  font-size: 22px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+/* ---------- Card grid (used for student tiles) ---------- */
+.card-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.student-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.student-card:hover {
+  border-color: var(--accent);
+}
+.student-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.student-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.student-name {
+  font-weight: 600;
+  font-size: 15px;
+}
+.student-email {
+  font-size: 12px;
+}
+.at-risk-pill {
+  margin-left: auto;
+  background: color-mix(in srgb, var(--danger, #ef4444) 14%, transparent);
+  color: var(--danger, #ef4444);
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.student-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px 12px;
+  margin: 0;
+}
+.student-stats div {
+  display: flex;
+  flex-direction: column;
+}
+.student-stats dt {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.student-stats dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.student-cohort {
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+/* ---------- Assignment cards / badges ---------- */
+.assignment-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.assignment-card {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.assignment-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.assignment-card-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.assignment-card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.assignment-card-body {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: var(--lh-normal);
+}
+.assignment-status,
+.assignment-badge {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.assignment-status--active,
+.assignment-badge--assigned {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+}
+.assignment-status--draft {
+  background: var(--surface-2);
+  color: var(--text-secondary);
+}
+.assignment-status--closed,
+.assignment-badge--closed {
+  background: var(--surface-2);
+  color: var(--text-secondary);
+}
+.assignment-badge--completed {
+  background: color-mix(in srgb, var(--success, #10b981) 18%, transparent);
+  color: var(--success, #10b981);
+}
+.assignment-badge--due-soon,
+.assignment-badge--due-today {
+  background: color-mix(in srgb, var(--warning, #f59e0b) 18%, transparent);
+  color: var(--warning, #f59e0b);
+}
+.assignment-badge--overdue {
+  background: color-mix(in srgb, var(--danger, #ef4444) 22%, transparent);
+  color: var(--danger, #ef4444);
+}
+
+/* ---------- Announcement list ---------- */
+.announcement-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.announcement-card {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.announcement-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.announcement-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.announcement-card-date {
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+.announcement-card-cohort {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.announcement-card-body {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: var(--lh-normal);
+  color: var(--text-primary);
+}
+
+/* ---------- Audiobook "master chat" banner (Phase E.3) ---------- */
+.audiobook-banner-wrap {
+  padding: 0 var(--sp-3) var(--sp-2);
+  flex-shrink: 0;
+}
+
+/* ---------- Student home sections ---------- */
+.student-home-section__title {
+  margin: 0 0 var(--sp-3);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.student-home-cta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+/* Phase 4 PR 10 — "Continue where you left off" tile pair. Each tile is a
+   button-styled card with icon + 3-line body + chevron. Layout collapses
+   to a single column on mobile. */
+.student-home-continue {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--sp-3);
+}
+.student-home-continue__card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-standard),
+    background var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-standard);
+  font: inherit;
+  color: var(--text-primary);
+}
+.student-home-continue__card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+.student-home-continue__card:active {
+  transform: translateY(1px);
+}
+.student-home-continue__card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.student-home-continue__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.student-home-continue__kind {
+  font-size: var(--font-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+  font-weight: var(--fw-semibold);
+}
+.student-home-continue__title {
+  font-size: var(--font-md);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.student-home-continue__meta {
+  font-size: var(--font-xs);
+  color: var(--text-secondary);
+}
+
+/* ---------- Note composer + list ---------- */
+.note-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.note-composer textarea {
+  font: inherit;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+  resize: vertical;
+}
+.note-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.note-item {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.note-meta {
+  font-size: 13px;
+}
+.note-body {
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+/* ---------- Generic button styles for teacher pages ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover {
+  background: var(--surface-2);
+}
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--primary-text);
+}
+.btn.primary:hover {
+  background: color-mix(in srgb, var(--accent) 88%, black);
+}
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+.btn.ghost:hover {
+  background: var(--surface-2);
+}
+.btn.small {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Modal form fields ---------- */
+.modal-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.modal-form-field span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.modal-form-field input,
+.modal-form-field select,
+.modal-form-field textarea {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+.modal-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+/* ---------- Sign-out button ---------- */
+.sign-out-button {
+  color: var(--text-secondary);
+}
+.sign-out-button:hover {
+  color: var(--danger, #ef4444);
+}
+
+/* ---------- Pool badge extension: assigned ---------- */
+.pool-badge--assigned {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
+}
+
+/* ---------- Dropdown base (used by bell + future menus) ---------- */
+.dropdown {
+  /* Phase 3 — match other focus / motion tokens so dropdown feels consistent
+     with the rest of the chrome. */
+  animation: dropdown-fade var(--dur-fast) var(--ease-standard);
+}
+@keyframes dropdown-fade {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Phase 7: Bell dropdown footer (Open inbox CTA) ---------- */
+.bell-dropdown-footer {
+  border-top: 1px solid var(--border);
+  padding: 8px;
+  display: flex;
+  justify-content: flex-end;
+  background: var(--surface);
+}
+.bell-dropdown-footer-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--accent);
+  cursor: pointer;
+}
+.bell-dropdown-footer-btn:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+/* ---------- Phase 7: Assigned feed (student-facing) ---------- */
+.assignment-feed-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.assignment-card-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.assignment-card-meta .sep {
+  color: var(--text-secondary);
+  opacity: 0.5;
+}
+.assignment-progress {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.assignment-progress-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.assignment-progress-bar {
+  height: 6px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.assignment-progress-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  /* Phase M.G.11 — same exception as the other progress fills: width
+     IS the visual signal. The transform + will-change keep the bar on
+     its own compositor layer so the assignment card doesn't repaint
+     mid-animation. */
+  transform: translateZ(0);
+  will-change: width;
+  /* Phase 3 — assignment progress bar fill: use motion tokens
+     so it matches other progress fills (.progressbar__fill). */
+  transition: width var(--dur-base) var(--ease-standard);
+}
+
+/* ---------- Phase 7: Recommended practice rows ---------- */
+.recommended-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.recommended-row + .recommended-row {
+  margin-top: 8px;
+}
+.recommended-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.recommended-row-topic {
+  font-weight: 600;
+}
+.recommended-row-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.recommended-reason-chip {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.recommended-reason-chip--weak_topic {
+  background: color-mix(in srgb, var(--danger, #ef4444) 16%, transparent);
+  color: var(--danger, #ef4444);
+}
+.recommended-reason-chip--recent_resources {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.recommended-reason-chip--spaced_repetition {
+  background: color-mix(in srgb, var(--warning, #f59e0b) 18%, transparent);
+  color: var(--warning, #f59e0b);
+}
+
+/* ---------- Orphaned class names ---------------------------------------
+   A sweep of every className in the client against every selector in
+   the stylesheets turned up a set of class names that no rule matched.
+   Each one silently fell back to the browser's default rendering, which
+   is how a styled card could contain an unstyled button, and how a
+   legend swatch could lose its colour.
+
+   The rules below give each of them the layout its markup assumes. */
+
+/* The recommended row's button is the whole row's hit target. Without
+   this it rendered as a default browser button — the operating
+   system's chrome, inside a card the app had styled. */
+.recommended-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.recommended-row-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+.recommended-row-button:hover .recommended-row-topic {
+  color: var(--accent);
+}
+.recommended-row-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.recommended-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* The assignment progress caption. */
+.assignment-progress-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* The AI series in the usage legend. The `--practice` and `--sources`
+   modifiers were defined; this one was not, so the AI swatch fell back
+   to the default accent and was indistinguishable from the rest. */
+.usage-legend-item--ai .usage-legend-item__swatch {
+  background: var(--accent-ai);
+}
+
+/* The "recent chats" sidebar section modifier. */
+.sidebar-section--recent .sidebar-list {
+  margin-top: 2px;
+}
+
+/* The practice pool picker and the list it feeds. */
+.pool-selector {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.practice-list,
+.recommended-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The resource filter grid. It used to be laid out by an inline
+   `gridTemplateColumns: 'minmax(220px, 1fr) 200px 200px auto'`, which
+   is 620px of fixed columns before the first flexible one — so the
+   filter row overflowed a phone's width. The rule below collapses to
+   one column on a narrow screen. */
+.resources-filter {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 200px 200px auto;
+  gap: 12px;
+  align-items: flex-end;
+}
+.resources-filter__count {
+  white-space: nowrap;
+}
+
+/* The viewer's containers. */
+.viewer-pdf,
+.viewer-video,
+.viewer-fallback {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+.pdf-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* The audio listener's label. */
+.listen-button__label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* The filter bar's topic group, which is wider than the others. */
+.filter-bar__group--topic {
+  min-width: 180px;
+}
+
+/* The admin console and the teacher nav roots. */
+.admin-console,
+.teacher-dashboard,
+.teacher-students,
+.teacher-assignments,
+.teacher-announcements,
+.teacher-student {
+  min-width: 0;
+}
+
+@media (max-width: 759px) {
+  /* One column: the fixed-width filter columns cannot fit a phone. */
+  .resources-filter {
+    grid-template-columns: 1fr;
+  }
+  .resources-filter__count {
+    white-space: normal;
+  }
+}
+
+/* ---------- Phase 7: Inbox page ---------- */
+.inbox-page {
+  padding: 20px;
+  max-width: 920px;
+  margin: 0 auto;
+}
+.inbox-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.inbox-row {
+  padding: 0;
+  overflow: hidden;
+}
+.inbox-row-button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 14px 16px;
+  cursor: pointer;
+  color: var(--text-primary);
+  font: inherit;
+}
+.inbox-row-button:hover {
+  background: var(--surface-2);
+}
+.inbox-row-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.inbox-row-meta {
+  font-size: 12px;
+}
+.inbox-row-body {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+.inbox-row-body p {
+  margin: 4px 0;
+}
+.inbox-row-body p:first-child {
+  margin-top: 0;
+}
+.inbox-row-body p:last-child {
+  margin-bottom: 0;
+}
+.inbox-row--unread {
+  border-color: var(--accent);
+  border-left: 3px solid var(--accent);
+}
+.inbox-row--unread strong {
+  color: var(--accent);
+}
+
+/* ---------- Phase 7: Alert config form ---------- */
+.alert-config-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.alert-config-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+/* ============================================================
+ * MOBILE-HIDE LOCK — keep mobile-only rules at the END of the file.
+ *
+ * Why this matters:
+ *   The QA harness (.qa/REPORT.md) previously flagged a regression where
+ *   `.sidebar` / `.intelligence-panel` mobile-hide media queries lost to a
+ *   later base rule (specificity tie + cascade order). The fix is structural:
+ *   late cascade + matching-or-higher specificity both favor rules near the
+ *   bottom of the file.
+ *
+ * Contract for future edits:
+ *   1. Any rule that hides / reshapes UI at `max-width: 759px` SHOULD land
+ *      inside the consolidated block at the bottom of this file, not inline
+ *      with desktop rules.
+ *   2. Use the `.is-mobile-hidden` utility instead of writing a new media
+ *      query whenever the requirement is "do not render on phones".
+ *   3. Prefer conditional render (do not mount the element at all) for
+ *      expensive panes — that's the structurally correct fix. CSS hide is
+ *      a fallback for legacy code only.
+ * ============================================================ */
+
+@media (max-width: 759px) {
+  /* The structural mobile-hide rules live here as a single consolidated
+     block. Where a class is already styled in a top-of-file mobile query,
+     the bottom block WINS by cascade order (same specificity). */
+  .app-shell { grid-template-columns: 1fr; }
+  .mode-toggle button { font-size: 12px; padding: 6px 10px; }
+  .mcq-option { font-size: 14px; padding: 10px 12px; }
+  .page { padding: 18px 14px; }
+  .date-range-filter .mode-toggle button { padding: 6px 10px; font-size: 12px; }
+
+  /* Bottom-nav visibility & safe-area pad on the chat composer.
+     Phase 8 — composer: add bottom padding so the textarea doesn't slide
+     under the bottom nav + iOS home indicator. Nav is 56px + safe-area. */
+  .composer {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 8px);
+  }
+
+  /* Phase J.2 — bump composer send/stop buttons to 44px hit targets on mobile. */
+  .composer .btn--md,
+  .composer .btn--sm {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Mobile chat header: title shrinks + mode toggle compact, prevents
+     the row from exceeding 759px and pushing the page horizontally. */
+  .chat-header {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .chat-header .title { min-width: 0; flex: 1 1 100%; }
+  .chat-header > .mode-toggle,
+  .chat-header > .audiobook-toggle { flex: 0 1 auto; }
+  .mode-toggle button { padding: 6px 10px; font-size: 12px; }
+
+  /* Practice page header on mobile: same shrink/wrap treatment. */
+  .page-header { flex-wrap: wrap; gap: 8px; }
+  .page-header > .mode-toggle { flex: 0 1 auto; }
+
+  /* Resource chip strip on mobile: keep chips from forcing horizontal
+     scroll on the page. flex-wrap already set, but cap min-width so
+     "Add Resource" button doesn't expand to fit its label. */
+  .resource-chip-strip { padding: 10px 14px; }
+  .resource-chip-strip .chip { max-width: 160px; }
+
+  /* Chat composer on mobile: prevent textarea from forcing hScroll. */
+  .composer-inner { max-width: 100%; }
+  .composer textarea { max-width: 100%; }
+
+  /* Settings shell collapses to a single column on mobile so the
+     left nav doesn't squeeze the form into a horizontal overflow. */
+  .settings-shell {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 18px 14px;
+  }
+  .settings-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+  .settings-nav .row { white-space: nowrap; }
+
+  /* Practice: chips inside the "ground in resources" picker wrap;
+     the input + select widths also need to stay within the viewport. */
+  .page input,
+  .page select,
+  .page textarea { max-width: 100%; }
+
+  /* The structural fix for every page-level hScroll on mobile: pages
+     and their long content must respect their parent's width. Without
+     `min-width: 0` the flex/grid child's intrinsic width is `auto` (the
+     widest child's width) so it overflows; with `width: 100%` the page
+     can never exceed its grid cell. */
+  .app-shell, .app-shell.no-intel, .app-shell.no-sidebar, .app-shell.solo {
+    grid-template-columns: 1fr;
+  }
+  .intelligence-panel, .sidebar { display: none; }
+  .page,
+  .page-body,
+  .page-header,
+  .card { min-width: 0; max-width: 100%; }
+  .page { width: 100%; box-sizing: border-box; }
+  .settings-section .row { flex-wrap: wrap; gap: 8px; }
+  .settings-section .row > .input,
+  .settings-section .row > .select { min-width: 0; flex: 1 1 200px; }
+}
+
+/* Mobile-only visibility utility. Use when a component should never render
+   on phones — the structural fix is conditional render; this is the cheap
+   fallback for code that has not been refactored yet. */
+.is-mobile-hidden { display: none; }
+@media (max-width: 759px) {
+  .is-mobile-hidden { display: none !important; }
+}
+
+/* Honor user's reduced-motion preference. Collapses transitions + animations
+   but preserves final state. Cheap to add now; flagged in Phase J.3. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Visually hidden but available to screen readers. */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ============================================================
+ * Phase M.A — global focus ring + utility classes
+ * ============================================================ */
+
+/* Global :focus-visible ring — every interactive primitive gets one
+   for free. Specificity (0,1,1) beats component-level rules (0,1,0)
+   so we don't have to touch each primitive. */
+button:focus-visible,
+[role="button"]:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+
+/* Phase M.D utility classes — token-driven typography rhythm. */
+.meta {
+  font-size: var(--font-sm, 13px);
+  color: var(--text-secondary);
+  line-height: var(--lh-normal, 1.5);
+}
+.caption {
+  font-size: var(--font-xs, 12px);
+  color: var(--text-tertiary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: var(--fw-semibold, 600);
+  line-height: var(--lh-normal, 1.5);
+}
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mobile-touch minimum height for any interactive element that isn't a
+   primitive. The primitives already enforce ≥ 36px / 44px themselves. */
+@media (max-width: 759px) {
+  button:not(.btn):not(.icon-btn):not(.audiobook-toggle):not(.toggle):not(.nav-item):not(.tab-trigger),
+  [role="button"]:not(.btn):not(.icon-btn) {
+    min-height: var(--control-touch, 44px);
+  }
+}
+
+/* Phase 5 — single global prefers-reduced-motion backstop. The codebase
+   already has targeted guards on the motion-heavy surfaces (RouteTransition,
+   progress bars, dropdowns); this rule catches everything else (toasts,
+   hover lifts, focus-ring fades) by collapsing every animation + transition
+   to ≤ 1 ms. Specificity: it uses `!important` so it wins over component
+   rules that hardcode a duration — that's the whole point of a backstop. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+

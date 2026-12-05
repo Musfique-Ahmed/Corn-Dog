@@ -1,0 +1,18 @@
+.ico {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ico.s18 { font-size: 18px; }
+.ico.s16 { font-size: 16px; }
+.ico.s14 { font-size: 14px; }
+.ico.s20 { font-size: 20px; }
+.ico.s22 { font-size: 22px; }
+.ico.s24 { font-size: 24px; }
