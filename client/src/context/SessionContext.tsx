@@ -6,9 +6,10 @@ import React, {
   useMemo,
   useState,
 } from 'react';
-import { api, ApiError } from '@/lib/api';
+import { api } from '@/lib/api';
+import { ApiError } from '@/lib/apiCore';
 import * as sessionHint from '@/lib/session';
-import type { AuthSession, Role } from '@shared/types';
+import type { AuthSession, Role, UserPreferences } from '@shared/types';
 
 /**
  * Phase 6 — global session state.
@@ -29,6 +30,16 @@ export interface SessionState {
   role: Role | null;
   cohorts: AuthSession['cohorts'];
   loading: boolean;
+  /**
+   * The preferences, as the bootstrap request returned them.
+   *
+   * The bootstrap request answers with the session, the profile and the
+   * preferences in one response, so the preferences arrive with the
+   * session rather than in a second round trip behind it. They are
+   * carried here so the application root does not have to ask for them
+   * again.
+   */
+  prefs: UserPreferences | null;
   signIn: (email: string) => Promise<void>;
   /**
    * F4-T2 — signs in with a password and refreshes the session.
@@ -84,6 +95,7 @@ export const SessionContext = createContext<SessionState>({
   role: null,
   cohorts: [],
   loading: true,
+  prefs: null,
   signIn: async () => {},
   signInWithPassword: async () => {
     throw new Error('not implemented');
@@ -103,6 +115,7 @@ export function useSession(): SessionState {
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthSession['user'] | null>(null);
   const [cohorts, setCohorts] = useState<AuthSession['cohorts']>([]);
+  const [prefs, setPrefs] = useState<UserPreferences | null>(null);
   const [loading, setLoading] = useState(true);
   /**
    * F4-T12 — the message shown when the session could not be
@@ -123,9 +136,20 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const refresh = useCallback(async () => {
     try {
-      const sess = await api.auth.whoami();
+      /*
+       * `bootstrap` rather than `whoami`.
+       *
+       * It answers with the same session **plus** the profile and the
+       * preferences, so the client's first paint needs one round trip
+       * instead of three made in series. The measurements that motivated
+       * it: the session lookup landed at 4.4s and the profile pair at
+       * 5.0s on a throttled mobile connection, and the page's largest
+       * contentful paint could not happen before them.
+       */
+      const sess = await api.auth.bootstrap();
       setUser(sess.user);
       setCohorts(sess.cohorts ?? []);
+      setPrefs(sess.preferences ?? null);
       // A successful lookup clears any earlier report of a failure.
       setSessionError(null);
     } catch (err) {
@@ -218,6 +242,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     sessionHint.clearHint();
     setUser(null);
     setCohorts([]);
+    setPrefs(null);
     setSessionError(null);
   }, []);
 
@@ -229,6 +254,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       role,
       cohorts,
       loading,
+      prefs,
       signIn,
       signInWithPassword,
       signUp,
@@ -236,7 +262,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       refresh,
       sessionError,
     }),
-    [user, role, cohorts, loading, signIn, signInWithPassword, signUp, signOut, refresh, sessionError]
+    [user, role, cohorts, loading, prefs, signIn, signInWithPassword, signUp, signOut, refresh, sessionError]
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

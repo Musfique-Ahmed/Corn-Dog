@@ -174,7 +174,7 @@ test('a log line parses into the event name, the level, the time, and the suppli
   await withLogLevel('debug', async () => {
     const captured = captureLog(() => {
       log.info('resource processed', {
-        resource_id: 'resource-1',
+        resource_id: '00000000-0000-4000-b000-000000000001',
         chunks: 12,
         embedding: 'lexical-hash-fallback',
       });
@@ -184,7 +184,7 @@ test('a log line parses into the event name, the level, the time, and the suppli
     const record = parseLine(captured.info[0]);
     assertStrict.equal(record.event, 'resource processed');
     assertStrict.equal(record.level, 'info');
-    assertStrict.equal(record.resource_id, 'resource-1');
+    assertStrict.equal(record.resource_id, '00000000-0000-4000-b000-000000000001');
     assertStrict.equal(record.chunks, 12);
     assertStrict.equal(record.embedding, 'lexical-hash-fallback');
   });
@@ -620,7 +620,7 @@ test('the access log records the duration the request actually took', async () =
   console.error = collect;
 
   const h = await startHarness({
-    caller: harnessUser('user-42', 'student'),
+    caller: harnessUser('00000000-0000-4000-c000-000000000042', 'student'),
     queries: [
       {
         match: /FROM user_preferences/i,
@@ -655,11 +655,11 @@ test('the access log records the duration the request actually took', async () =
 
 test('the access log names the caller the request resolved to', async () => {
   await withCapturedHarness(async (h, lines) => {
-    h.setCaller(harnessUser('user-42', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000042', 'student'));
     await h.get('/api/profile');
     const access = accessLines(lines);
     assertStrict.equal(access.length, 1);
-    assertStrict.equal(access[0].user_id, 'user-42');
+    assertStrict.equal(access[0].user_id, '00000000-0000-4000-c000-000000000042');
   });
 });
 

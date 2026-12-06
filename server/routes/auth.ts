@@ -6,6 +6,7 @@ import {
   createUserWithPassword,
   verifyPasswordForUser,
   getUserByEmail,
+  getPreferences,
   DuplicateEmailError,
   isValidEmail,
 } from '../users/repository';
@@ -206,6 +207,52 @@ router.get(
       user: { ...stripPasswordColumns(user as unknown as Record<string, unknown>), role },
       role,
       cohorts: cohortRoles,
+    });
+  })
+);
+
+/**
+ * GET /api/auth/bootstrap — everything the client needs for the first
+ * paint, in one response.
+ *
+ * ## Why this exists
+ *
+ * The client used to start with `/api/auth/whoami`, wait for it, and only
+ * then ask for `/api/profile` and `/api/preferences`. That is two
+ * round trips in series, on the critical path of the first paint, before
+ * a single pixel of the application could be shown — and the second pair
+ * could not even be *requested* until the first had answered.
+ *
+ * The measurements that motivated this: on a throttled mobile connection
+ * the session lookup landed at 4.4s and the profile pair at 5.0s, and the
+ * page's largest contentful paint could not happen before that.
+ *
+ * ## What it returns
+ *
+ * The same three things the client was assembling from three requests:
+ * the session (user, role, cohorts), the profile, and the preferences.
+ *
+ * The profile is the user row, which `whoami` already returns — so this
+ * is one query fewer as well as one round trip fewer.
+ */
+router.get(
+  '/bootstrap',
+  wrap(async (req, res) => {
+    const user = requireUser(req);
+    const role = (user.role ?? 'student') as Role;
+    const userId = user.id;
+
+    const [cohortRoles, prefs] = await Promise.all([
+      listCohortsWithRolesForUser(userId),
+      getPreferences(userId),
+    ]);
+
+    return ok(res, {
+      user: { ...stripPasswordColumns(user as unknown as Record<string, unknown>), role },
+      role,
+      cohorts: cohortRoles,
+      profile: { ...stripPasswordColumns(user as unknown as Record<string, unknown>), role },
+      preferences: prefs,
     });
   })
 );

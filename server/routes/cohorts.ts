@@ -17,6 +17,7 @@ import {
   requireRole,
 } from '../middleware/auth';
 import { HttpError } from '../utils/httpError';
+import { requireUuidParam } from '../utils/uuid';
 import type { AnalyticsRange } from '../analytics/service';
 import {
   loadThresholdConfig,
@@ -108,7 +109,7 @@ router.delete(
   wrap(async (req, res) => {
     requireTeacher(req);
     await requireCohortMember(req, req.params.id);
-    await removeCohortMember(req.params.id, req.params.userId);
+    await removeCohortMember(req.params.id, requireUuidParam(req.params.userId, 'user'));
     return ok(res, { removed: true });
   })
 );

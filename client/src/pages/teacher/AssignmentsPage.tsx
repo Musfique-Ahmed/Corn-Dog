@@ -23,6 +23,7 @@ import {
   type TableColumn,
 } from '@/components/ui';
 import type { Assignment, Difficulty, Resource, PracticeQuestion } from '@shared/types';
+import { assignmentsApi } from '@/lib/apiGroups';
 
 const QUESTION_TYPES = [
   { value: 'sba', label: 'Single best answer' },
@@ -52,7 +53,7 @@ export function AssignmentsPage() {
   const refresh = async () => {
     if (!cohortId) return;
     try {
-      const list = await api.assignments.forCohort(cohortId);
+      const list = await assignmentsApi.forCohort(cohortId);
       setItems(list);
     } catch (e: any) {
       setErr(e?.message ?? 'Failed to load assignments');
@@ -72,7 +73,7 @@ export function AssignmentsPage() {
     if (!a) return;
     setDeletingId(a.id);
     try {
-      await api.assignments.remove(a.id);
+      await assignmentsApi.remove(a.id);
       push('Assignment deleted', 'success');
       refresh();
     } catch (e: any) {
@@ -299,7 +300,7 @@ function AssignmentFormModal({
     }
     setSaving(true);
     try {
-      const created = await api.assignments.create({
+      const created = await assignmentsApi.create({
         cohort_id: cohortId,
         title: title.trim(),
         topic: topic.trim(),

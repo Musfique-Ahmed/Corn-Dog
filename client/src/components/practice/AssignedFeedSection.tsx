@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { api } from '@/lib/api';
+import { assignmentsApi } from '@/lib/apiGroups';
 import { Icons } from '@/components/common/Icon';
 import { useToast } from '@/components/common/Toaster';
 import type { AssignedFeedItem } from '@shared/types';
@@ -21,7 +21,7 @@ export function AssignedFeedSection() {
 
   useEffect(() => {
     let cancelled = false;
-    api.assignments
+    assignmentsApi
       .feed()
       .then((rows) => {
         if (!cancelled) setItems(rows);

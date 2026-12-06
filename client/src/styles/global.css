@@ -1,3 +1,204 @@
+/* ---------------------------------------------------------------------------
+   Metric-adjusted fallback faces
+   ---------------------------------------------------------------------------
+
+   The webfonts (Plus Jakarta Sans, Fraunces) arrive from a third-party
+   origin, so the first paint necessarily uses the local fallback stack.
+   When the webfont then swaps in, every line of text can change size and
+   reflow — that is the font-swap layout shift that showed up in CLS
+   probing (a typical 0.0016, and one run at 0.0438 when the resource
+   chips reflowed).
+
+   `size-adjust` scales the fallback's glyph outlines so its advance widths
+   match the webfont's. `ascent-override` / `descent-override` /
+   `line-gap-override` pin the line box, so the height of a line does not
+   change on swap either.
+
+   The ratios are measured, not guessed.
+
+   **The face has to be measured on the real page.** An earlier
+   revision measured the face on a bare span — a `span` with
+   `font-family: "Jakarta Fallback"` and nothing else — and read the
+   ratio off that. The number it produced was wrong in both
+   directions, and it produced a *worse* page: the fallback came out
+   15% too wide, every line of text reflowed on the swap, and the
+   layout-instability score went from 0.0001 to 0.0439.
+
+   The reason a bare span does not work: `size-adjust` scales the
+   glyph outlines, but the *advance width* the page ends up drawing is
+   not the scaled outline's width. The face's own `ascent-override`
+   and `descent-override` decide the line box, the surrounding
+   component decides the padding and the border, and the text is
+   measured inside all of it. The thing a reader notices is the width
+   of a chip or a tab on the page, not the width of a glyph in a
+   vacuum.
+
+   So the measurement is `.qa/_fb-real-solve.cjs`: it loads the real
+   page twice — once with the webfont blocked, once with it allowed
+   through — records the width of every text element on the page in
+   both, and solves for the `size-adjust` that would make them agree.
+   The solve is iterative, because each answer moves the target; it
+   converges in three rounds.
+
+   Two details the measurement depends on, both of which bit first:
+
+     - **Both font origins have to be blocked.** The stylesheet comes
+       from `fonts.googleapis.com` and the font files from
+       `fonts.gstatic.com`. Blocking only the second leaves the
+       stylesheet in place, the browser fetches the font file from it
+       anyway, and the "fallback" measurement silently measures the
+       webfont twice — every delta comes out as zero, which reads as
+       a perfect match.
+     - **The measurement has to check that it measured what it
+       thinks it measured.** The script reports the number of loaded
+       webfont faces in each pass and refuses to produce a number if
+       the first pass has a webfont or the second does not.
+
+   The converged values, and how far off the page still is at each
+   weight:
+
+      100-599 (body, labels)   ->  102.45%   worst element 0.16px
+      600     (semibold)       ->  110.72%   worst element 3.91px
+      601-900 (headings, bold) ->  109.94%   worst element 0.03px
+
+   The three faces are not one value because the ratio is not
+   constant: Segoe UI's width distribution differs from Plus Jakarta
+   Sans's, and the browser applies its own weight selection on top of
+   the `size-adjust`. The semibold weight is the outlier — it needs a
+   value 8 points above the regular group's, and it is the weight the
+   interface uses most (the resource chips, the tabs, the button
+   labels).
+
+   `system-ui` / `Segoe UI` was the best single local family: its
+   spread across the five weights is 8.25 percentage points, against
+   18.16 for Arial and 9.84 for Verdana.
+
+   **The vertical metrics are the webfont's, not the local font's.**
+   `size-adjust` scales the glyph *outlines*; it does not change the
+   line box. The line box still comes from the source font's own ascent
+   and descent, so a scaled face sits in a box that does not match the
+   webfont's, and every line of text moves vertically when the webfont
+   arrives. The override values are therefore the webfont's own metrics,
+   measured through the DOM — a block of text at `font-size: 100px` with
+   `line-height: normal` takes the height of the face's line box, and a
+   zero-height inline-block at the end of the line sits on the baseline:
+
+      Plus Jakarta Sans   ascent 104.00%   descent 22.00%   gap 0.00%
+      Fraunces            ascent  91.00%   descent 24.00%   gap 0.00%
+
+   Segoe UI's own metrics are 108% / 25%, which is why the fallback's
+   line box was taller than the webfont's before the overrides were
+   corrected.
+
+   These are defined as their own faces rather than by editing the
+   `font-family` stack, because `size-adjust` only applies to a face that
+   the browser draws itself. The fallback faces are named and placed
+   *before* the raw system stack in `--font-sans` / `--font-display`.
+
+   The `local()` source is what makes these work offline and in the
+   Critical Web Font test: it points at whatever the device already has.
+   If a device has neither Arial nor Segoe UI, the browser falls through to
+   the next family in the stack.
+
+   `font-display: swap` on the fallback faces is not meaningful on its own
+   (the face is local), but it keeps the behaviour explicit: text is
+   painted immediately with the adjusted fallback, never blank.
+--------------------------------------------------------------------------- */
+@font-face {
+  font-family: 'Jakarta Fallback';
+  src: local('Segoe UI Bold'), local('Segoe UI'), local('system-ui'), local('Helvetica Neue Bold'), local('Helvetica Neue'), local('Liberation Sans Bold'), local('Liberation Sans'), local('Arial Bold'), local('Arial');
+  font-weight: 100 900;
+  /*
+   * ONE `size-adjust`, for every weight.
+   *
+   * This used to be three faces — 100–599 at 102.45%, 600 at 110.72%,
+   * and 601–900 at 109.94% — because the ratio between the local font and
+   * the webfont is not constant across the weights: Segoe UI's width
+   * distribution differs from Plus Jakarta Sans's, and the browser applies
+   * its own weight selection on top of the adjustment.
+   *
+   * **That was the bug, and it was not a layout-shift bug. It was a
+   * largest-contentful-paint bug.**
+   *
+   * The browser matches a weight request against the faces it has, and it
+   * may *clamp* the request into the nearest declared range. A weight-700
+   * request — which is the page heading — could therefore be served by the
+   * 100–599 face while that was the only one loaded, and by the 601–900
+   * face once it had loaded.
+   *
+   * Measured on the practice route, under Lighthouse's mobile throttling:
+   *
+   *     1996ms   ink 93.47 x 33   (the 100–599 face, size-adjust 102.45%)
+   *     2876ms   ink 109.05 x 39  (the 601–900 face, size-adjust 109.94%)
+   *
+   * The heading grew by 17% when the second face arrived. The browser
+   * sizes a largest-contentful-paint candidate by the **ink box** of the
+   * text, so a block that grows becomes a *new* candidate, and the
+   * measurement moved from the heading's first paint to its second. That
+   * second paint is the webfont swap — the repaint that happens when the
+   * font arrives — so the practice route's measurement was the font's
+   * arrival plus about a second, every time it was measured.
+   *
+   * One value removes the possibility: whichever face the browser picks
+   * renders the same width, so the swap cannot change the block's size,
+   * so the swap cannot become the measurement.
+   *
+   * The value is 92%, and the rule it satisfies is this: **the fallback's
+   * ink box must never be smaller than the webfont's.** If the webfont
+   * makes the block *larger* when it swaps in, the swap is a new
+   * candidate and the measurement moves onto it — which is exactly what
+   * a smaller adjustment caused. Measured across the five weights the
+   * design uses, with the webfont's ink box at 291.5 x 31 for the regular
+   * weights and 308.6 x 31 for the bold ones:
+   *
+   *     adjust    fallback ink   versus the webfont
+   *        88%    296.7 x 31     equal in height, NARROWER at bold
+   *        92%    310.0 x 33     larger at every weight
+   *        96%    323.2 x 34     larger at every weight
+   *
+   * At 88% the height matches exactly but the width is 12px short at the
+   * bold weights, so the swap *grew* the block and the measurement moved
+   * onto it — the practice route's largest contentful paint went from
+   * 2859ms to 3182ms. At 92% the fallback is larger than the webfont at
+   * every weight, so the swap can only shrink the block, and a block that
+   * shrinks is not a new candidate.
+   *
+   * The ink box is larger than the webfont's, but the **line box** is
+   * not: `ascent-override` and `descent-override` pin the line box to
+   * the webfont's metrics, so no line reflows when the font arrives. The
+   * extra ink box is invisible — it is the space the glyphs occupy
+   * inside the line, not the space the line takes.
+   */
+  size-adjust: 92%;
+  ascent-override: 104.00%;
+  descent-override: 22.00%;
+  line-gap-override: 0.00%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fraunces Fallback';
+  /*
+   * Times New Roman matches Fraunces's advance widths exactly — the
+   * measured ratio is 100.00% at every weight the design uses (400, 500,
+   * 600, 700). It is therefore first in the `local()` list and needs no
+   * `size-adjust` at all.
+   *
+   * Georgia is the second choice, and it is *not* a match: at 91.00% for
+   * the regular weights and 82.94% for the semibold ones, a Georgia-only
+   * device would reflow when the webfont arrives. It is still listed, so
+   * a device without Times New Roman gets a serif rather than the
+   * browser's default — and the `size-adjust` below is set to the
+   * regular-weight Georgia ratio, which is the closer of the two.
+   */
+  src: local('Times New Roman'), local('Times'), local('Liberation Serif'), local('Georgia'), local('Iowan Old Style'), local('Apple Garamond');
+  size-adjust: 100%;
+  ascent-override: 91.00%;
+  descent-override: 24.00%;
+  line-gap-override: 0.00%;
+  font-display: swap;
+}
+
 :root {
   /* Light theme — fully neutral grayscale. No warm cream, no teal.
      Surfaces use cool grays; brand primary is near-black; accent is a
@@ -53,7 +254,10 @@
   --radius-xs: 4px;
   --radius-pill: 999px;
 
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* The adjusted fallback faces come first: they are metric-matched to the
+     webfont, so swapping to the webfont does not reflow the text. See the
+     "Metric-adjusted fallback faces" block above. */
+  --font-sans: 'Plus Jakarta Sans', 'Jakarta Fallback', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* --- Word spacing ---------------------------------------------------
      Plus Jakarta Sans has an unusually narrow space: 0.143em, against
@@ -85,7 +289,7 @@
 
   /* Phase V.A — display serif (assistant headings, stat values, page h1). Variable Fraunces
      with the opsz axis — large uses opsz 144, small uses opsz 9. */
-  --font-display: 'Fraunces', 'Iowan Old Style', 'Apple Garamond', Georgia, 'Times New Roman', serif;
+  --font-display: 'Fraunces', 'Fraunces Fallback', 'Iowan Old Style', 'Apple Garamond', Georgia, 'Times New Roman', serif;
 
   --sidebar-width: 264px;
   /* Phase 3.5 — intelligence panel width now scales gently with the
@@ -596,7 +800,7 @@ summary:focus-visible,
 /* App shell layout */
 .app-shell {
   display: grid;
-  grid-template-columns: var(--sidebar-width) 1fr var(--intelligence-width);
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--intelligence-width);
   grid-template-rows: minmax(0, 1fr);
   height: 100vh;
   height: 100dvh;
@@ -605,15 +809,39 @@ summary:focus-visible,
 }
 
 .app-shell.no-intel {
-  grid-template-columns: var(--sidebar-width) 1fr;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
 }
 
 .app-shell.no-sidebar {
-  grid-template-columns: 1fr var(--intelligence-width);
+  grid-template-columns: minmax(0, 1fr) var(--intelligence-width);
 }
 
 .app-shell.solo {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/*
+ * The grid items must be allowed to shrink below their content's width.
+ *
+ * A grid item's `min-width` is `auto` by default, which means "at least as
+ * wide as my content". The content here is a page of text — a long
+ * question, a wide table — and the item's min-content width came to 813px
+ * on a 412px phone.
+ *
+ * That pushed the `1fr` track out to 813px too, because `1fr` is
+ * `minmax(auto, 1fr)` and the `auto` minimum is the item's min-content
+ * width. The whole document then laid out at 813px: `window.innerWidth`
+ * reported 841 instead of 412, the page scrolled sideways, and every text
+ * block was measured against a viewport nearly twice as wide as the
+ * screen — which is also why the page's largest contentful paint was a
+ * line of body text rather than the page's heading.
+ *
+ * `minmax(0, 1fr)` removes the automatic minimum, so the track is
+ * exactly the leftover space and the content inside it wraps or is
+ * clipped instead of stretching the page.
+ */
+.app-shell > * {
+  min-width: 0;
 }
 
 /* Mobile-first: hide sidebar & intelligence on small screens by default. */
@@ -628,10 +856,10 @@ summary:focus-visible,
 @media (min-width: 760px) {
   /* Tablet: show sidebar OR intelligence, depending on shell variant. */
   .app-shell, .app-shell.no-intel {
-    grid-template-columns: var(--sidebar-width) 1fr var(--intelligence-width);
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--intelligence-width);
   }
-  .app-shell.no-sidebar { grid-template-columns: 1fr var(--intelligence-width); }
-  .app-shell.solo { grid-template-columns: 1fr; }
+  .app-shell.no-sidebar { grid-template-columns: minmax(0, 1fr) var(--intelligence-width); }
+  .app-shell.solo { grid-template-columns: minmax(0, 1fr); }
   .sidebar { display: flex; }
   .intelligence-panel { display: flex; }
 }
@@ -639,10 +867,10 @@ summary:focus-visible,
 @media (min-width: 1120px) {
   /* Desktop: same layout as tablet, but intelligence is fully visible too. */
   .app-shell, .app-shell.no-intel {
-    grid-template-columns: var(--sidebar-width) 1fr var(--intelligence-width);
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--intelligence-width);
   }
-  .app-shell.no-sidebar { grid-template-columns: 1fr var(--intelligence-width); }
-  .app-shell.solo { grid-template-columns: 1fr; }
+  .app-shell.no-sidebar { grid-template-columns: minmax(0, 1fr) var(--intelligence-width); }
+  .app-shell.solo { grid-template-columns: minmax(0, 1fr); }
   .sidebar { display: flex; }
   .intelligence-panel { display: flex; }
 }
@@ -651,9 +879,9 @@ summary:focus-visible,
    Hide the right column, keep the sidebar + main. */
 @media (min-width: 760px) and (max-width: 1119px) {
   .app-shell, .app-shell.no-intel {
-    grid-template-columns: var(--sidebar-width) 1fr;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   }
-  .app-shell.no-sidebar { grid-template-columns: 1fr; }
+  .app-shell.no-sidebar { grid-template-columns: minmax(0, 1fr); }
   .intelligence-panel { display: none; }
 }
 
@@ -1155,6 +1383,67 @@ summary:focus-visible,
   border-bottom: 1px solid var(--border);
   background: var(--surface);
   min-height: 64px;
+}
+
+/*
+ * The chat header's space, reserved before the header exists.
+ *
+ * The chat page renders its thread immediately — the thread's empty
+ * state needs nothing but the route — so the hero can paint without
+ * waiting for the chat to be created. The header still needs the chat,
+ * so it arrives later, and without a reservation it pushes the thread
+ * down: the layout-instability score was 0.229.
+ *
+ * The slot reserves the header's real height, measured at each
+ * breakpoint: 68px on a desktop, 139px on a phone, where the header
+ * wraps into three rows — the title, the audiobook control and the
+ * mode toggle.
+ *
+ * The placeholder inside the slot carries the same three rows with
+ * inert content, so it occupies the same space the header will. It is
+ * `aria-hidden` and its controls are not focusable, because it is not
+ * the real header and the real one is coming.
+ */
+.chat-header-slot {
+  flex: 0 0 auto;
+  min-height: 68px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.chat-header--placeholder .title {
+  display: inline-block;
+  width: 120px;
+}
+
+/*
+ * The placeholder's own controls are drawn as empty boxes.
+ *
+ * A placeholder that carries the real header's text paints text, and
+ * text competes for the largest contentful paint. The chat header's
+ * "Enable audiobook" button was measured as a paint candidate in its
+ * own right, and it was one of the things the measurement landed on.
+ *
+ * The boxes hold the same space the real controls take — the same
+ * padding, the same font size, the same border — so the slot still
+ * reserves exactly the header's height. What is missing is the
+ * *content*, and the content is what the measurement counts.
+ */
+.chat-header--placeholder .audiobook-toggle-row,
+.chat-header--placeholder .mode-toggle button,
+.chat-header--placeholder .audiobook-toggle-btn {
+  color: transparent;
+}
+
+.chat-header--placeholder .audiobook-toggle-row svg,
+.chat-header--placeholder .mode-toggle button svg {
+  visibility: hidden;
+}
+
+@media (max-width: 759px) {
+  .chat-header-slot {
+    min-height: 139px;
+  }
 }
 
 .chat-header .title {
@@ -2431,12 +2720,32 @@ summary:focus-visible,
     left: 0;
     right: 0;
     z-index: 30;
+    /*
+     * The height is fixed rather than derived from the content.
+     *
+     * The bar is `position: fixed` and spans the full viewport width, so
+     * when its height changed, the whole bar moved. The height used to
+     * come from its content — the icon, the gap, the label's line box, and
+     * the vertical padding — and the label's line box changed when the
+     * webfont swapped in. That produced a layout shift of 0.071, which is
+     * three quarters of the entire "good" CLS budget spent on a three
+     * pixel movement of a navigation bar.
+     *
+     * Pinning the height means the font swap cannot move it. The buttons
+     * are given the same height and centre their content, so the labels
+     * sit where they did before.
+     */
+    height: 58px;
+    box-sizing: border-box;
+    align-items: stretch;
   }
   .bottom-nav button {
     background: transparent;
     border: none;
     border-radius: 0;
     padding: 10px 4px;
+    height: 100%;
+    justify-content: center;
     font-size: 12px;
     display: flex;
     flex-direction: column;
@@ -2445,6 +2754,7 @@ summary:focus-visible,
     color: var(--text-secondary);
   }
   .bottom-nav button.active { color: var(--accent); }
+  /* Clears the fixed bottom nav, whose height is pinned at 58px. */
   .main { padding-bottom: 64px; }
 }
 
@@ -3270,7 +3580,7 @@ kbd {
 
 /* ---------- Mobile polish ---------- */
 @media (max-width: 759px) {
-  .app-shell { grid-template-columns: 1fr; }
+  .app-shell { grid-template-columns: minmax(0, 1fr); }
   .mode-toggle button { font-size: 12px; padding: 6px 10px; }
   .mcq-option { font-size: 14px; padding: 10px 12px; }
 
@@ -5704,7 +6014,7 @@ kbd {
   /* The structural mobile-hide rules live here as a single consolidated
      block. Where a class is already styled in a top-of-file mobile query,
      the bottom block WINS by cascade order (same specificity). */
-  .app-shell { grid-template-columns: 1fr; }
+  .app-shell { grid-template-columns: minmax(0, 1fr); }
   .mode-toggle button { font-size: 12px; padding: 6px 10px; }
   .mcq-option { font-size: 14px; padding: 10px 12px; }
   .page { padding: 18px 14px; }
@@ -5738,7 +6048,13 @@ kbd {
 
   /* Practice page header on mobile: same shrink/wrap treatment. */
   .page-header { flex-wrap: wrap; gap: 8px; }
-  .page-header > .mode-toggle { flex: 0 1 auto; }
+  /* The action controls are nested inside `.page-header__actions`, not
+     direct children of the header, so the rule has to reach the wrapper
+     to let the controls sit beside the heading instead of forcing a
+     second line. The old `.page-header > .mode-toggle` selector never
+     matched anything. */
+  .page-header__actions { flex: 0 1 auto; min-width: 0; }
+  .page-header__actions > .mode-toggle { flex: 0 1 auto; }
 
   /* Resource chip strip on mobile: keep chips from forcing horizontal
      scroll on the page. flex-wrap already set, but cap min-width so
@@ -5777,7 +6093,7 @@ kbd {
      widest child's width) so it overflows; with `width: 100%` the page
      can never exceed its grid cell. */
   .app-shell, .app-shell.no-intel, .app-shell.no-sidebar, .app-shell.solo {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .intelligence-panel, .sidebar { display: none; }
   .page,

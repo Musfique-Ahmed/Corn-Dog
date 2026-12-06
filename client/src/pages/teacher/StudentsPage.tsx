@@ -10,6 +10,7 @@ import {
   Skeleton,
 } from '@/components/ui';
 import type { StudentCard } from '@shared/types';
+import { studentsApi } from '@/lib/apiGroups';
 
 /**
  * Phase H — Teacher students page.
@@ -31,7 +32,7 @@ export function StudentsPage() {
     let cancelled = false;
     (async () => {
       try {
-        const list = await api.students.cards();
+        const list = await studentsApi.cards();
         if (!cancelled) setCards(list);
       } catch (e: any) {
         if (!cancelled) setErr(e?.message ?? 'Failed to load students');

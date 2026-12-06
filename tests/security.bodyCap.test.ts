@@ -123,7 +123,7 @@ test('the body cap does not reach the multipart upload path', async () => {
   // body cap that also refused multipart bodies would break every
   // document upload.
   await withBodyLimit(1, async (h) => {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     // A multipart body larger than the JSON cap. The route may still
     // refuse it for its own reasons, but it must not be a 413 from the
     // JSON parser.
@@ -198,7 +198,7 @@ test('the text allowance is scoped to the text route', async () => {
   // must be refused at the general cap rather than at the text
   // allowance.
   await withBodyLimit(1, async (h) => {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const res = await h.post('/api/resources/url', bigBody(3));
     assertStrict.equal(
       res.status,
@@ -216,7 +216,7 @@ test('a paste over the general cap reaches the text route', async () => {
   const previous = config.storage.maxTextBytes;
   config.storage.maxTextBytes = 8 * 1024 * 1024;
   const h = await startHarness({ queries: [] });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
     // 3 MiB of content: over the general 2 MiB cap, under the text
     // allowance.
@@ -241,7 +241,7 @@ test('a pasted text above the cap is refused with a 413', async () => {
   // 4 KiB, so the test body is small.
   config.storage.maxTextBytes = 4096;
   const h = await startHarness({ queries: [] });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
     const res = await h.post('/api/resources/text', {
       name: 'notes',
@@ -258,7 +258,7 @@ test('the refusal says how much was pasted and what the limit is', async () => {
   const previous = config.storage.maxTextBytes;
   config.storage.maxTextBytes = 4096;
   const h = await startHarness({ queries: [] });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
     const res = await h.post('/api/resources/text', {
       name: 'notes',
@@ -294,8 +294,8 @@ test('the text cap is measured on the content, not on the whole request', async 
         match: /INSERT INTO resources/i,
         rows: [
           {
-            id: 'resource-1',
-            user_id: 'user-1',
+            id: '00000000-0000-4000-b000-000000000001',
+            user_id: '00000000-0000-4000-c000-000000000001',
             name: 'notes',
             type: 'text',
             subject: null,
@@ -319,7 +319,7 @@ test('the text cap is measured on the content, not on the whole request', async 
       { match: /INSERT/i, rows: [] },
     ],
   });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
     const res = await h.post('/api/resources/text', {
       name: 'n'.repeat(200),
@@ -345,8 +345,8 @@ test('a paste within the cap is accepted', async () => {
         match: /INSERT INTO resources/i,
         rows: [
           {
-            id: 'resource-1',
-            user_id: 'user-1',
+            id: '00000000-0000-4000-b000-000000000001',
+            user_id: '00000000-0000-4000-c000-000000000001',
             name: 'notes',
             type: 'text',
             subject: null,
@@ -370,7 +370,7 @@ test('a paste within the cap is accepted', async () => {
       { match: /INSERT/i, rows: [] },
     ],
   });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
     const res = await h.post('/api/resources/text', {
       name: 'notes',

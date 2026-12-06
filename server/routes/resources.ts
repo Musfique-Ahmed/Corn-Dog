@@ -31,6 +31,7 @@ import { log } from '../logger';
 import { sanitizeMessage } from '../utils/describeForCaller';
 import type { GuidelineRegion } from '../../shared/types';
 import { isGuidelineRegion } from '../../shared/types';
+import { requireUuidParam } from '../utils/uuid';
 
 /**
  * Parses the optional `guideline_region` field from a request body. Accepts:
@@ -82,7 +83,7 @@ router.get(
   '/:id',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    const r = await getResource(req.params.id, userId);
+    const r = await getResource(requireUuidParam(req.params.id, 'resource'), userId);
     if (!r) return fail(res, 'Resource not found', 404);
     return ok(res, r);
   })
@@ -93,7 +94,7 @@ router.delete(
   '/:id',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    await deleteResource(req.params.id, userId);
+    await deleteResource(requireUuidParam(req.params.id, 'resource'), userId);
     return ok(res, { deleted: true });
   })
 );
@@ -103,7 +104,7 @@ router.post(
   '/:id/reprocess',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    const r = await getResource(req.params.id, userId);
+    const r = await getResource(requireUuidParam(req.params.id, 'resource'), userId);
     if (!r) return fail(res, 'Resource not found', 404);
     processResource(r.id, userId).catch(() => {
       /* errors already recorded in resource.status */
@@ -433,7 +434,7 @@ router.get(
   '/:id/source',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    const r = await getResource(req.params.id, userId);
+    const r = await getResource(requireUuidParam(req.params.id, 'resource'), userId);
     if (!r) return fail(res, 'Resource not found', 404);
     if (!r.file_path) return fail(res, 'Resource has no file_path', 400);
     const abs = path.isAbsolute(r.file_path)
@@ -451,7 +452,7 @@ router.get(
   '/:id/chunk/:chunkId',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    const r = await getResource(req.params.id, userId);
+    const r = await getResource(requireUuidParam(req.params.id, 'resource'), userId);
     if (!r) return fail(res, 'Resource not found', 404);
     const rows = await query<{
       id: string;
@@ -468,7 +469,7 @@ router.get(
               page_label, source_start, source_end, seek_seconds, duration_seconds
          FROM resource_chunks
         WHERE id = $1 AND resource_id = $2`,
-      [req.params.chunkId, r.id]
+      [requireUuidParam(req.params.chunkId, 'chunk'), r.id]
     );
     if (rows.length === 0) return fail(res, 'Chunk not found', 404);
     return ok(res, rows[0]);
@@ -486,7 +487,7 @@ router.get(
   '/:id/file',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    const r = await getResource(req.params.id, userId);
+    const r = await getResource(requireUuidParam(req.params.id, 'resource'), userId);
     if (!r) return fail(res, 'Resource not found', 404);
     if (!r.file_path) return fail(res, 'Resource has no file_path', 400);
     if (r.type === 'youtube') {

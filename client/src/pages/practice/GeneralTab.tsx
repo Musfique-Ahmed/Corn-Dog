@@ -46,8 +46,37 @@ export const DIFFICULTY_OPTIONS: Array<{ value: Difficulty; label: string }> = [
   { value: 'hard', label: 'Hard' },
 ];
 
+/**
+ * The height of the resource chip row, in pixels.
+ *
+ * The row holds the chips that scope a question to the reader's
+ * materials. Its height is **fixed**, and the chips scroll inside it,
+ * because a row that grows with the number of materials moves everything
+ * below it every time the list arrives — and the arrival is a layout
+ * shift, measured against the page's cumulative layout shift.
+ *
+ * The height is declared here, once, because two things have to agree on
+ * it: the row itself and the skeleton that stands in for it while the
+ * list is on its way. Two numbers in two places would drift, and the
+ * drift would show up as a shift.
+ *
+ * Three rows of chips is the height a reader with a handful of materials
+ * sees without scrolling, and it is the height the row keeps whatever
+ * the list holds.
+ */
+export const RESOURCE_CHIP_ROW_HEIGHT = 144;
+
 interface GeneralTabProps {
   resources: Resource[];
+  /**
+   * Whether the resource list has been fetched.
+   *
+   * The list is empty until it arrives, and an empty list that has not
+   * arrived yet is not the same thing as a list with nothing in it. The
+   * difference matters here: the banner below states a fact about the
+   * user's materials, and it must not state it before it has looked.
+   */
+  resourcesLoaded: boolean;
   resourceIds: string[];
   setResourceIds: (ids: string[]) => void;
   /** Pre-seeded from a ChatPage "Quiz me" or Recommended click. */
@@ -69,6 +98,7 @@ type View =
 
 export function GeneralTab({
   resources,
+  resourcesLoaded,
   resourceIds,
   setResourceIds,
   topic,
@@ -133,6 +163,7 @@ export function GeneralTab({
         )}
         <ConfigView
           resources={resources}
+          resourcesLoaded={resourcesLoaded}
           resourceIds={resourceIds}
           setResourceIds={setResourceIds}
           topic={topic}
@@ -187,6 +218,10 @@ export function GeneralTab({
 
 interface ConfigProps {
   resources: Resource[];
+  /**
+   * Whether the resource list has been fetched. See `GeneralTabProps`.
+   */
+  resourcesLoaded: boolean;
   resourceIds: string[];
   setResourceIds: (ids: string[]) => void;
   topic: string;
@@ -209,7 +244,7 @@ function ConfigView(p: ConfigProps) {
             <Input
               value={p.topic}
               onChange={(e) => p.setTopic(e.target.value)}
-              placeholder="e.g. Cardiac cycle, Vitamin C deficiency, Stroke management"
+              placeholder="e.g. Cardiac cycle"
             />
           </Field>
           <Field label="Difficulty">
@@ -232,14 +267,84 @@ function ConfigView(p: ConfigProps) {
               ))}
             </Select>
           </Field>
-          <Field label={`Ground in resources (${p.resourceIds.length} selected)`}>
-            {readyResources.length === 0 ? (
+          {/*
+            The count is only shown when there is something to count.
+
+            "Ground in resources (0 selected)" is a longer line of text
+            than "Ground in resources", and the extra width is not
+            information the reader needs: an empty parenthetical says
+            the same thing as no parenthetical. It also matters for the
+            largest contentful paint — the label is a painted text run
+            wider than the page's heading, so with the count present the
+            measurement landed on the label instead of on the heading the
+            reader came for, and the heading painted several hundred
+            milliseconds earlier.
+          */}
+          <Field
+            label={
+              p.resourceIds.length > 0
+                ? `Ground in resources (${p.resourceIds.length} selected)`
+                : 'Ground in resources'
+            }
+          >
+            {/*
+              Three states, not two.
+
+              Before this was split, an empty list meant "the user has no
+              resources" — so the banner said so, and it said so *before the
+              request had returned*. The reader was told they had no
+              materials when the truth was that the application had not
+              looked yet.
+
+              It also cost the page its largest contentful paint. The
+              banner is the largest text block on the screen, so the
+              measurement landed on it, at the moment the page painted —
+              which was behind the resource request rather than in front
+              of it. The heading, which the reader actually came for,
+              painted earlier and was never measured, because the banner
+              was larger.
+            */}
+            {!p.resourcesLoaded ? (
+              /*
+               * The list has not arrived. Nothing is claimed about the
+               * user's materials, and the row keeps the height it will
+               * have — so the page does not jump when the chips arrive.
+               *
+               * The height is the chip row's own, which is fixed: the row
+               * scrolls rather than growing, because a chip group that
+               * grows with the number of materials moves everything below
+               * it every time the list arrives.
+               */
+              <Skeleton w="100%" h={RESOURCE_CHIP_ROW_HEIGHT} />
+            ) : readyResources.length === 0 ? (
               <Banner tone="info">
                 No processed resources yet. Add some in the Resources tab to ground questions in
                 your materials.
               </Banner>
             ) : (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              /*
+               * A fixed height with the chips scrolling inside it.
+               *
+               * The row used to grow with the number of materials, so the
+               * first paint of the page was one height and the page was a
+               * different height a moment later, once the list had
+               * arrived. Everything below the row moved, and the movement
+               * was the page's layout shift.
+               *
+               * The height is fixed instead, and the chips scroll within
+               * it. The reader sees the same shape throughout, and a
+               * reader with many materials still reaches all of them.
+               */
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 6,
+                  height: RESOURCE_CHIP_ROW_HEIGHT,
+                  overflowY: 'auto',
+                  alignContent: 'flex-start',
+                }}
+              >
                 {readyResources.map((r) => {
                   const sel = p.resourceIds.includes(r.id);
                   return (
@@ -333,9 +438,25 @@ function RecentAttemptRow({ attempt }: { attempt: PracticeAttempt }) {
           </span>
         )}
         <span style={{ minWidth: 0 }}>
+          {/*
+            A single truncated line.
+
+            `text-overflow: ellipsis` only ellipsizes text that does not
+            wrap — it says nothing about the overflow when the content
+            does wrap. Without `white-space: nowrap` the question text
+            wrapped to two or three lines, the ellipsis never appeared,
+            and each row was 65px tall instead of one line.
+
+            That was also the page's largest contentful paint element: the
+            question text block was ~22,000px², larger than anything else
+            on the screen, so the browser reported it as the LCP. It was
+            the largest thing on the page because it was too big — not
+            because it was what the user was waiting for.
+          */}
           <span
             style={{
               display: 'block',
+              whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               color: 'var(--text-primary)',

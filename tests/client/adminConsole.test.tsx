@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
-import { api } from '@/lib/api';
+import { adminApi } from '@/lib/apiGroups';
 import { AdminPage } from '@/pages/admin/AdminPage';
 
 /**
@@ -28,7 +28,7 @@ import { AdminPage } from '@/pages/admin/AdminPage';
  *
  * The properties pinned here:
  *
- *   1. `api.admin.health()` returns the PAYLOAD — `ollama_models` is
+ *   1. `adminApi.health()` returns the PAYLOAD — `ollama_models` is
  *      an array — not the envelope.
  *   2. The same for users and cohorts: the payload, not the envelope.
  *   3. The console renders the health table and the models line.
@@ -152,7 +152,7 @@ describe('the admin API client', () => {
   it('returns the health PAYLOAD, not the envelope', async () => {
     stubAdminFetch({ '/api/admin/health': HEALTH });
 
-    const health = await api.admin.health();
+    const health = await adminApi.health();
 
     // The envelope's `data` is the payload. If the client handed the
     // envelope back, `ollama_models` would be `undefined` — which is
@@ -166,7 +166,7 @@ describe('the admin API client', () => {
   it('returns the users PAYLOAD, not the envelope', async () => {
     stubAdminFetch({ '/api/admin/users': USERS });
 
-    const users = await api.admin.users();
+    const users = await adminApi.users();
 
     expect(users).toHaveLength(2);
     expect(users[0].email).toBe('admin@trustcal.local');
@@ -175,7 +175,7 @@ describe('the admin API client', () => {
   it('returns the cohorts PAYLOAD, not the envelope', async () => {
     stubAdminFetch({ '/api/admin/cohorts': COHORTS });
 
-    const cohorts = await api.admin.cohorts();
+    const cohorts = await adminApi.cohorts();
 
     expect(cohorts).toHaveLength(1);
     expect(cohorts[0].name).toBe('Year 4 — Cohort A');
@@ -186,7 +186,7 @@ describe('the admin API client', () => {
       '/api/admin/users/u-2/role': { id: 'u-2', role: 'admin' },
     });
 
-    const updated = await api.admin.setRole('u-2', 'admin');
+    const updated = await adminApi.setRole('u-2', 'admin');
 
     expect(updated).toEqual({ id: 'u-2', role: 'admin' });
     expect(calls).toHaveLength(1);
@@ -197,7 +197,7 @@ describe('the admin API client', () => {
   it('raises a failure carrying the status when the route refuses', async () => {
     stubAdminFetch({ '/api/admin/health': HEALTH }, '/api/admin/health');
 
-    await expect(api.admin.health()).rejects.toSatisfy((err: unknown) => {
+    await expect(adminApi.health()).rejects.toSatisfy((err: unknown) => {
       expect((err as { status?: number }).status).toBe(500);
       return true;
     });

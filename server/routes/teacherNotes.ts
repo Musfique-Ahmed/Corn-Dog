@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { asyncRouter, ok, fail, wrap } from '../utils/asyncHandler';
 import { requireUser } from '../middleware/currentUser';
 import { requireTeacher, requireStudentsWithinCohorts } from '../middleware/auth';
+import { requireUuidParam } from '../utils/uuid';
 import {
   createForTeacher,
   updateForTeacher,
@@ -54,7 +55,7 @@ router.patch(
     const teacher = requireTeacher(req);
     const body = req.body?.body;
     if (!body) return fail(res, 'body is required', 400);
-    const updated = await updateForTeacher(teacher.id, req.params.id, body);
+    const updated = await updateForTeacher(teacher.id, requireUuidParam(req.params.id, 'note'), body);
     return ok(res, updated);
   })
 );
@@ -64,7 +65,7 @@ router.delete(
   '/:id',
   wrap(async (req, res) => {
     const teacher = requireTeacher(req);
-    await deleteForTeacher(teacher.id, req.params.id);
+    await deleteForTeacher(teacher.id, requireUuidParam(req.params.id, 'note'));
     return ok(res, { deleted: true });
   })
 );

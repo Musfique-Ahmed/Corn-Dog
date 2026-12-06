@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { api, ApiError } from '../../lib/api';
+import { api } from '../../lib/api';
+import { ApiError } from '../../lib/apiCore';
 import type { Resource } from '@shared/types';
 import { Icons } from '../common/Icon';
 import { ResourceSelector } from './ResourceSelector';
@@ -8,7 +9,21 @@ import { LearningBalance } from './LearningBalance';
 import { LearningInsights } from './LearningInsights';
 import { DateRangeFilter } from '../common/DateRangeFilter';
 import { useAnalyticsRange } from '../../lib/analyticsRange';
-import { Button, Card, Modal } from '@/components/ui';
+/*
+ * The primitives are imported from their own modules, not from the
+ * `@/components/ui` barrel.
+ *
+ * The barrel re-exports every primitive, and a re-export makes the whole
+ * set reachable from the importer. Rollup could not tree-shake them away,
+ * so thirteen of the eighteen primitives were ending up in the entry chunk
+ * — the chunk every route waits on — even though this panel uses three of
+ * them and is never rendered below 760px.
+ *
+ * See the same note in `App.tsx`.
+ */
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Modal } from '@/components/ui/Modal';
 
 interface Props {
   chatId?: string;

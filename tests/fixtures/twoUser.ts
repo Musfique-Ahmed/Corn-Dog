@@ -85,32 +85,32 @@ export function buildTwoUserFixture(): {
 } {
   return {
     users: [
-      { id: 'admin-uuid-0000-0000-0000-000000000001', email: 'admin@trustcal.local', name: 'Admin', role: 'admin' },
-      { id: 'alice-uuid-0000-0000-0000-000000000002', email: 'teacher.alice@trustcal.local', name: 'Alice', role: 'teacher' },
-      { id: 'dave-uuid-0000-0000-0000-000000000003', email: 'teacher.dave@trustcal.local', name: 'Dave', role: 'teacher' },
-      { id: 'bob-uuid-0000-0000-0000-000000000004', email: 'student.bob@trustcal.local', name: 'Bob', role: 'student' },
-      { id: 'carol-uuid-0000-0000-0000-000000000005', email: 'student.carol@trustcal.local', name: 'Carol', role: 'student' },
+      { id: '00000000-0000-4000-8000-000000000001', email: 'admin@trustcal.local', name: 'Admin', role: 'admin' },
+      { id: '00000000-0000-4001-8001-000000000002', email: 'teacher.alice@trustcal.local', name: 'Alice', role: 'teacher' },
+      { id: '00000000-0000-4002-8002-000000000003', email: 'teacher.dave@trustcal.local', name: 'Dave', role: 'teacher' },
+      { id: '00000000-0000-4003-8003-000000000004', email: 'student.bob@trustcal.local', name: 'Bob', role: 'student' },
+      { id: '00000000-0000-4004-8004-000000000005', email: 'student.carol@trustcal.local', name: 'Carol', role: 'student' },
     ],
     cohorts: [
-      { id: 'cohort-uuid-0000-0000-0000-000000000001', name: 'Cohort A', institution: null, academic_year: null, description: null },
-      { id: 'cohort-uuid-0000-0000-0000-000000000002', name: 'Cohort B', institution: null, academic_year: null, description: null },
+      { id: '00000000-0000-4000-9000-000000000001', name: 'Cohort A', institution: null, academic_year: null, description: null },
+      { id: '00000000-0000-4000-9000-000000000002', name: 'Cohort B', institution: null, academic_year: null, description: null },
     ],
     members: [
-      { cohort_id: 'cohort-uuid-0000-0000-0000-000000000001', user_id: 'alice-uuid-0000-0000-0000-000000000002', role: 'teacher' },
-      { cohort_id: 'cohort-uuid-0000-0000-0000-000000000001', user_id: 'bob-uuid-0000-0000-0000-000000000004', role: 'student' },
-      { cohort_id: 'cohort-uuid-0000-0000-0000-000000000001', user_id: 'carol-uuid-0000-0000-0000-000000000005', role: 'student' },
-      { cohort_id: 'cohort-uuid-0000-0000-0000-000000000002', user_id: 'dave-uuid-0000-0000-0000-000000000003', role: 'teacher' },
+      { cohort_id: '00000000-0000-4000-9000-000000000001', user_id: '00000000-0000-4001-8001-000000000002', role: 'teacher' },
+      { cohort_id: '00000000-0000-4000-9000-000000000001', user_id: '00000000-0000-4003-8003-000000000004', role: 'student' },
+      { cohort_id: '00000000-0000-4000-9000-000000000001', user_id: '00000000-0000-4004-8004-000000000005', role: 'student' },
+      { cohort_id: '00000000-0000-4000-9000-000000000002', user_id: '00000000-0000-4002-8002-000000000003', role: 'teacher' },
     ],
   };
 }
 
 /** The exact IDs — exported so test cases don't typo them. */
 export const IDS = {
-  adminId: 'admin-uuid-0000-0000-0000-000000000001',
-  aliceId: 'alice-uuid-0000-0000-0000-000000000002',
-  daveId: 'dave-uuid-0000-0000-0000-000000000003',
-  bobId: 'bob-uuid-0000-0000-0000-000000000004',
-  carolId: 'carol-uuid-0000-0000-0000-000000000005',
-  cohortAId: 'cohort-uuid-0000-0000-0000-000000000001',
-  cohortBId: 'cohort-uuid-0000-0000-0000-000000000002',
+  adminId: '00000000-0000-4000-8000-000000000001',
+  aliceId: '00000000-0000-4001-8001-000000000002',
+  daveId: '00000000-0000-4002-8002-000000000003',
+  bobId: '00000000-0000-4003-8003-000000000004',
+  carolId: '00000000-0000-4004-8004-000000000005',
+  cohortAId: '00000000-0000-4000-9000-000000000001',
+  cohortBId: '00000000-0000-4000-9000-000000000002',
 } as const;

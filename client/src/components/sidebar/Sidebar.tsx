@@ -3,11 +3,14 @@ import type { Route } from '../../App';
 import type { Chat, UserPreferences } from '@shared/types';
 import { api } from '../../lib/api';
 import { Icons } from '../common/Icon';
-import { ConfirmDialog } from '@/components/ui';
+// Imported from the modules directly rather than the `@/components/ui`
+// barrel — a re-export makes the whole primitive set reachable from the
+// importer, which put thirteen of them in the entry chunk. See `App.tsx`.
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useSession } from '@/context/SessionContext';
 import { useNotifications } from '@/context/NotificationContext';
-import { Modal } from '@/components/ui';
-import { NavRow } from '@/components/ui';
+import { Modal } from '@/components/ui/Modal';
+import { NavRow } from '@/components/ui/NavRow';
 import { ChatListItem } from '@/components/layout/ChatListItem';
 import { useSidebarDensity } from '@/lib/useSidebarDensity';
 import { groupChatsByRecency } from '@/lib/chatGroups';
@@ -389,6 +392,29 @@ export function SidebarContents({ route, prefs, onNavigate }: ContentsProps) {
  * The mobile off-canvas drawer — uses the <Modal> primitive in drawer mode
  * to host the same SidebarContents. Replaces the always-rendered-then-CSS-hidden
  * pattern flagged in PUKU.md.
+ *
+ * ## Why this is not its own module
+ *
+ * It was, briefly. The drawer and the inline sidebar are the same
+ * navigation in different wrappers, and splitting them took about 15KB
+ * out of the entry chunk — which is the first thing every route waits
+ * for.
+ *
+ * It made the application **slower**, and the reason is worth
+ * recording. The split did not remove the sidebar's code from the
+ * page; it moved it into a chunk that had to be *fetched*, and the
+ * components it depends on — the modal, the nav rows, the cards and
+ * the fields — became shared chunks of their own. The entry chunk
+ * shrank, and the page gained half a dozen requests.
+ *
+ * On a throttled mobile connection a request is worth far more than
+ * the bytes it carries: the latency is the cost, not the size. The
+ * measured result was the chat route's largest contentful paint going
+ * from 1975ms to 4069ms.
+ *
+ * So the sidebar stays whole. The lesson is not "make the entry chunk
+ * small at any cost" — it is "make the entry chunk small *without
+ * adding requests*".
  */
 export function SidebarDrawer({
   open,

@@ -17,6 +17,7 @@ import {
 } from '../chat/repository';
 import { trackEvent } from '../analytics/service';
 import { requireOwnedChat } from '../middleware/chatOwnership';
+import { requireUuidParam } from '../utils/uuid';
 
 const router = asyncRouter();
 
@@ -47,7 +48,7 @@ router.delete(
   '/:id',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    const id = req.params.id;
+    const id = requireUuidParam(req.params.id, 'chat');
     await deleteChat(id, userId);
     return ok(res, { deleted: true });
   })
@@ -58,7 +59,7 @@ router.patch(
   '/:id',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    const id = req.params.id;
+    const id = requireUuidParam(req.params.id, 'chat');
     const { title, mode } = req.body ?? {};
     if (typeof title === 'string') await renameChat(id, userId, title);
     if (mode === 'study' || mode === 'practice') await updateChatMode(id, userId, mode);
@@ -72,8 +73,9 @@ router.get(
   '/:id/messages',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    await requireOwnedChat(userId, req.params.id);
-    const messages = await listMessages(req.params.id);
+    const id = requireUuidParam(req.params.id, 'chat');
+    await requireOwnedChat(userId, id);
+    const messages = await listMessages(id);
     return ok(res, messages);
   })
 );
@@ -83,12 +85,13 @@ router.post(
   '/:id/messages',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    await requireOwnedChat(userId, req.params.id);
+    const id = requireUuidParam(req.params.id, 'chat');
+    await requireOwnedChat(userId, id);
     const { role, content } = req.body ?? {};
     if (!role || !content) return fail(res, 'role and content are required');
     if (!['user', 'assistant', 'system'].includes(role))
       return fail(res, 'invalid role');
-    const msg = await addMessage(req.params.id, role, content);
+    const msg = await addMessage(id, role, content);
     return ok(res, msg);
   })
 );
@@ -98,8 +101,9 @@ router.get(
   '/:id/resources',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    await requireOwnedChat(userId, req.params.id);
-    const ids = await listChatResources(req.params.id);
+    const id = requireUuidParam(req.params.id, 'chat');
+    await requireOwnedChat(userId, id);
+    const ids = await listChatResources(id);
     return ok(res, ids);
   })
 );
@@ -109,9 +113,10 @@ router.put(
   '/:id/resources',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    await requireOwnedChat(userId, req.params.id);
+    const id = requireUuidParam(req.params.id, 'chat');
+    await requireOwnedChat(userId, id);
     const ids: string[] = req.body?.resource_ids ?? [];
-    await setChatResources(req.params.id, ids);
+    await setChatResources(id, ids);
     return ok(res, { resource_ids: ids });
   })
 );
@@ -121,10 +126,11 @@ router.post(
   '/:id/resources',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    await requireOwnedChat(userId, req.params.id);
+    const id = requireUuidParam(req.params.id, 'chat');
+    await requireOwnedChat(userId, id);
     const rid = req.body?.resource_id;
     if (!rid) return fail(res, 'resource_id is required');
-    await addChatResource(req.params.id, rid);
+    await addChatResource(id, requireUuidParam(rid, 'resource'));
     return ok(res, { added: true });
   })
 );
@@ -134,8 +140,9 @@ router.delete(
   '/:id/resources/:resource_id',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    await requireOwnedChat(userId, req.params.id);
-    await removeChatResource(req.params.id, req.params.resource_id);
+    const id = requireUuidParam(req.params.id, 'chat');
+    await requireOwnedChat(userId, id);
+    await removeChatResource(id, requireUuidParam(req.params.resource_id, 'resource'));
     return ok(res, { removed: true });
   })
 );

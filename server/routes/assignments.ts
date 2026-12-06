@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { asyncRouter, ok, fail, wrap } from '../utils/asyncHandler';
 import { requireUser } from '../middleware/currentUser';
+import { requireUuidParam } from '../utils/uuid';
 import {
   requireTeacher,
   requireAssignmentAccess,
@@ -132,7 +133,7 @@ router.post(
 router.get(
   '/:id',
   wrap(async (req, res) => {
-    const { assignment } = await requireAssignmentAccess(req, req.params.id);
+    const { assignment } = await requireAssignmentAccess(req, requireUuidParam(req.params.id, 'assignment'));
     return ok(res, assignment);
   })
 );
@@ -143,7 +144,7 @@ router.patch(
   wrap(async (req, res) => {
     const teacher = requireTeacher(req);
     const body = req.body ?? {};
-    const updated = await updateAssignmentForTeacher(teacher.id, req.params.id, {
+    const updated = await updateAssignmentForTeacher(teacher.id, requireUuidParam(req.params.id, 'assignment'), {
       title: body.title,
       description: body.description,
       topic: body.topic,
@@ -161,7 +162,7 @@ router.delete(
   '/:id',
   wrap(async (req, res) => {
     const teacher = requireTeacher(req);
-    await deleteAssignmentForTeacher(teacher.id, req.params.id);
+    await deleteAssignmentForTeacher(teacher.id, requireUuidParam(req.params.id, 'assignment'));
     return ok(res, { deleted: true });
   })
 );
@@ -178,7 +179,7 @@ router.post(
     // Adding a target reaches a student by name. Each named student must
     // be in a cohort the teacher belongs to.
     await requireStudentsWithinCohorts(req, ids as string[]);
-    await setTargets(teacher.id, req.params.id, ids as string[]);
+    await setTargets(teacher.id, requireUuidParam(req.params.id, 'assignment'), ids as string[]);
     return ok(res, { updated: ids.length });
   })
 );
@@ -187,7 +188,7 @@ router.post(
 router.get(
   '/cohort/:cohortId',
   wrap(async (req, res) => {
-    await requireCohortMember(req, req.params.cohortId);
+    await requireCohortMember(req, requireUuidParam(req.params.cohortId, 'cohort'));
     const list = await listForCohort(req.params.cohortId);
     return ok(res, list);
   })
@@ -201,7 +202,7 @@ router.get(
   '/cohort/:cohortId/stats',
   wrap(async (req, res) => {
     const teacher = requireTeacher(req);
-    await requireCohortMember(req, req.params.cohortId);
+    await requireCohortMember(req, requireUuidParam(req.params.cohortId, 'cohort'));
     const rows = await classStatsForCohort(teacher.id, req.params.cohortId);
     return ok(res, rows);
   })
@@ -236,9 +237,10 @@ router.get(
 router.get(
   '/:id/stats',
   wrap(async (req, res) => {
-    await requireAssignmentAccess(req, req.params.id);
+    const assignmentId = requireUuidParam(req.params.id, 'assignment');
+    await requireAssignmentAccess(req, assignmentId);
     const teacher = requireTeacher(req);
-    const stats = await classStatsForTeacher(req.params.id, teacher.id);
+    const stats = await classStatsForTeacher(assignmentId, teacher.id);
     return ok(res, stats);
   })
 );

@@ -269,7 +269,7 @@ test('the notification bus ends every subscriber on shutdown', () => {
     fakeRes.emit('close');
   };
 
-  const subId = notificationBus.subscribe('user-1', fakeRes as never);
+  const subId = notificationBus.subscribe('00000000-0000-4000-c000-000000000001', fakeRes as never);
   assertStrict.ok(notificationBus.size() >= 1, 'the subscriber was not attached');
 
   notificationBus.shutdown();

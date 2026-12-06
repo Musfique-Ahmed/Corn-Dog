@@ -88,6 +88,7 @@ function sessionState(overrides: Partial<SessionState> = {}): SessionState {
     role: null,
     cohorts: [],
     loading: false,
+    prefs: null,
     signIn: async () => {},
     signInWithPassword: (email, password) => api.auth.login(email, password),
     signUp: (input) => api.auth.signup(input),

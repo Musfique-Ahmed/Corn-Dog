@@ -65,13 +65,13 @@ test('loadAudiobookState: missing key → null', (t) => {
 test('saveAudiobookState → loadAudiobookState round-trip', (t) => {
   withLocalStorageShim(t);
   saveAudiobookState('chat-1', {
-    currentTrackMessageId: 'msg-7',
+    currentTrackMessageId: '00000000-0000-4000-f003-000000000007',
     positionSeconds: 42.5,
     playbackSpeed: 1.5,
   });
   const out = loadAudiobookState('chat-1');
   assertStrict.deepStrictEqual(out, {
-    currentTrackMessageId: 'msg-7',
+    currentTrackMessageId: '00000000-0000-4000-f003-000000000007',
     positionSeconds: 42.5,
     playbackSpeed: 1.5,
   });
@@ -148,7 +148,7 @@ test('loadAudiobookState: accepts null currentTrackMessageId', (t) => {
 test('clearAudiobookState: removes the entry', (t) => {
   const { store } = withLocalStorageShim(t);
   saveAudiobookState('chat-1', {
-    currentTrackMessageId: 'msg-7',
+    currentTrackMessageId: '00000000-0000-4000-f003-000000000007',
     positionSeconds: 1,
     playbackSpeed: 1,
   });

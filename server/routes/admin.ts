@@ -6,6 +6,7 @@ import { ai } from '../ai/ollama';
 import { pingDatabase } from '../db/pool';
 import { config } from '../config';
 import { HttpError } from '../utils/httpError';
+import { requireUuidParam } from '../utils/uuid';
 
 /**
  * Phase 8 — admin console.
@@ -114,7 +115,7 @@ router.patch(
   '/users/:id/role',
   wrap(async (req, res) => {
     const admin = requireAdmin(req);
-    const targetId = req.params.id;
+    const targetId = requireUuidParam(req.params.id, 'user');
     const newRole = String(req.body?.role ?? '');
     if (!['student', 'teacher', 'admin'].includes(newRole)) {
       throw HttpError.badRequest('role must be student|teacher|admin');

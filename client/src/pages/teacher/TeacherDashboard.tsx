@@ -25,6 +25,7 @@ import {
 } from '@/components/ui';
 import { Icons } from '@/components/common/Icon';
 import type { AtRiskAlert, AssignmentStatsRow } from '@shared/types';
+import { cohortsApi, assignmentsApi, reportsApi } from '@/lib/apiGroups';
 
 interface OverviewResponse {
   cohort_id: string;
@@ -72,9 +73,9 @@ export function TeacherDashboard() {
     try {
       const days = range.kind === 'days' ? range.days : 30;
       const [ov, al, st] = await Promise.all([
-        api.cohorts.overview(cohortId, days),
-        api.cohorts.alerts(cohortId),
-        api.assignments.cohortStats(cohortId).catch(() => [] as AssignmentStatsRow[]),
+        cohortsApi.overview(cohortId, days),
+        cohortsApi.alerts(cohortId),
+        assignmentsApi.cohortStats(cohortId).catch(() => [] as AssignmentStatsRow[]),
       ]);
       setOverview(ov);
       setAlerts(al);
@@ -92,7 +93,7 @@ export function TeacherDashboard() {
     if (!cohortId) return;
     setRecomputing(true);
     try {
-      const out = await api.cohorts.recomputeAlerts(cohortId);
+      const out = await cohortsApi.recomputeAlerts(cohortId);
       setAlerts(out.alerts);
       push('Alerts recomputed', 'success');
     } catch (e: any) {
@@ -193,7 +194,7 @@ export function TeacherDashboard() {
                 className="btn"
                 href={
                   cohortId
-                    ? `${api.reports.classPdfUrl(cohortId)}?${rangeQuery(range)}`
+                    ? `${reportsApi.classPdfUrl(cohortId)}?${rangeQuery(range)}`
                     : '#'
                 }
                 target="_blank"
@@ -203,7 +204,7 @@ export function TeacherDashboard() {
               </a>
               <a
                 className="btn"
-                href={cohortId ? api.reports.rosterCsvUrl(cohortId) : '#'}
+                href={cohortId ? reportsApi.rosterCsvUrl(cohortId) : '#'}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -211,7 +212,7 @@ export function TeacherDashboard() {
               </a>
               <a
                 className="btn"
-                href={cohortId ? api.reports.atRiskCsvUrl(cohortId) : '#'}
+                href={cohortId ? reportsApi.atRiskCsvUrl(cohortId) : '#'}
                 target="_blank"
                 rel="noreferrer"
               >

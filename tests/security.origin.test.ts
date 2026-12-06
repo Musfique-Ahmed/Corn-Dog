@@ -34,8 +34,8 @@ const QUERIES: QueryAnswer[] = [
     match: /INSERT INTO chats/i,
     rows: [
       {
-        id: 'chat-1',
-        user_id: 'user-1',
+        id: '00000000-0000-4000-d000-000000000001',
+        user_id: '00000000-0000-4000-c000-000000000001',
         title: 'New chat',
         mode: 'study',
         created_at: '2026-01-01T00:00:00Z',
@@ -50,7 +50,7 @@ const QUERIES: QueryAnswer[] = [
     match: /FROM users WHERE id = \$1/i,
     rows: [
       {
-        id: 'user-1',
+        id: '00000000-0000-4000-c000-000000000001',
         email: 'user-1@trustcal.local',
         name: 'User One',
         role: 'student',
@@ -115,7 +115,7 @@ function inserts(h: Harness): string[] {
 
 test('a state change carrying a foreign origin is refused', async () => {
   await withConfig({ origins: [] }, async (h) => {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const res = await h.post('/api/chats', { title: 'Cross-site' }, {
       headers: { Origin: FOREIGN_ORIGIN },
     });
@@ -125,7 +125,7 @@ test('a state change carrying a foreign origin is refused', async () => {
 
 test('a refused state change leaves the record unchanged', async () => {
   await withConfig({ origins: [] }, async (h) => {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     await h.post('/api/chats', { title: 'Cross-site' }, {
       headers: { Origin: FOREIGN_ORIGIN },
     });
@@ -139,7 +139,7 @@ test('a refused state change leaves the record unchanged', async () => {
 
 test('the refusal body says the request was refused', async () => {
   await withConfig({ origins: [] }, async (h) => {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const res = await h.post('/api/chats', { title: 'Cross-site' }, {
       headers: { Origin: FOREIGN_ORIGIN },
     });
@@ -151,13 +151,13 @@ test('the refusal body says the request was refused', async () => {
 
 test('a state change carrying a foreign origin is refused for every method', async () => {
   await withConfig({ origins: [] }, async (h) => {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const foreign = { headers: { Origin: FOREIGN_ORIGIN } };
     for (const [method, path, body] of [
       ['POST', '/api/chats', { title: 'x' }],
-      ['PATCH', '/api/chats/chat-1', { title: 'x' }],
-      ['PUT', '/api/chat/resources', { chat_id: 'chat-1', resource_ids: [] }],
-      ['DELETE', '/api/chats/chat-1', undefined],
+      ['PATCH', '/api/chats/00000000-0000-4000-d000-000000000001', { title: 'x' }],
+      ['PUT', '/api/chat/resources', { chat_id: '00000000-0000-4000-d000-000000000001', resource_ids: [] }],
+      ['DELETE', '/api/chats/00000000-0000-4000-d000-000000000001', undefined],
     ] as const) {
       const res = await h.request(method, path, { body, ...foreign });
       assertStrict.equal(
@@ -176,7 +176,7 @@ test('a state change carrying a foreign origin is refused for every method', asy
 
 test('a same-origin state change is applied', async () => {
   await withConfig({ origins: [] }, async (h) => {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     // The origin that names the host the request was addressed to is
     // the request's own origin.
     const res = await h.post(
@@ -194,7 +194,7 @@ test('a same-origin state change is applied', async () => {
 
 test('a state change from an origin on the allowlist is applied', async () => {
   await withConfig({ origins: ['https://app.example.com'] }, async (h) => {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const res = await h.post(
       '/api/chats',
       { title: 'Allowed' },
@@ -210,7 +210,7 @@ test('a state change from an origin on the allowlist is applied', async () => {
 
 test('a request with no origin and a same-origin referrer is permitted', async () => {
   await withConfig({ origins: [], env: 'production' }, async (h) => {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const res = await h.post(
       '/api/chats',
       { title: 'Referrer' },
@@ -223,7 +223,7 @@ test('a request with no origin and a same-origin referrer is permitted', async (
 
 test('a request with neither origin nor referrer is refused in production', async () => {
   await withConfig({ origins: [], env: 'production' }, async (h) => {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const res = await h.post('/api/chats', { title: 'No headers' });
     assertStrict.equal(res.status, 403);
     assertStrict.deepEqual(inserts(h), []);
@@ -234,7 +234,7 @@ test('a request with neither origin nor referrer is permitted in development', a
   // A script calling the API directly sends neither header. Outside
   // production that is a legitimate client.
   await withConfig({ origins: [], env: 'development' }, async (h) => {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const res = await h.post('/api/chats', { title: 'Script' });
     assertStrict.equal(res.status, 200);
   });
@@ -242,7 +242,7 @@ test('a request with neither origin nor referrer is permitted in development', a
 
 test('a request with a foreign referrer is refused in production', async () => {
   await withConfig({ origins: [], env: 'production' }, async (h) => {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const res = await h.post(
       '/api/chats',
       { title: 'Foreign referrer' },
@@ -259,7 +259,7 @@ test('a request with a foreign referrer is refused in production', async () => {
 
 test('a safe method is not refused whatever its origin', async () => {
   await withConfig({ origins: [], env: 'production' }, async (h) => {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const res = await h.get('/api/auth/whoami', {
       headers: { Origin: FOREIGN_ORIGIN },
     });
@@ -273,13 +273,21 @@ test('a safe method is not refused whatever its origin', async () => {
 
 test('the event stream connects and delivers events', async () => {
   await withConfig({ origins: [], env: 'production' }, async (h) => {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
 
     // The stream is opened by the browser's event-source API, which
     // cannot carry a custom header and sends no origin. If the check
     // touched safe methods, this would never open.
+    //
+    // The abort controller is what closes the connection at the end of
+    // the test. Cancelling the *reader* alone does not close the
+    // socket — the response stays open on the server, which keeps the
+    // harness's `server.close()` waiting for a connection that never
+    // ends, and the test file never finishes.
+    const ac = new AbortController();
     const res = await fetch(`${h.baseUrl}/api/notifications/stream`, {
       headers: { Accept: 'text/event-stream' },
+      signal: ac.signal,
     });
     assertStrict.equal(res.status, 200);
     assertStrict.match(
@@ -293,8 +301,12 @@ test('the event stream connects and delivers events', async () => {
     const chunk = await reader.read();
     const text = new TextDecoder().decode(chunk.value);
     assertStrict.match(text, /event: ready/);
-    assertStrict.match(text, /user-1/);
+    // The caller's id is echoed back. It is the canonical UUID the
+    // caller was created with.
+    assertStrict.match(text, /00000000-0000-4000-c000-000000000001/);
     await reader.cancel();
+    // Close the connection itself, so the server sees the client go.
+    ac.abort();
   });
 });
 

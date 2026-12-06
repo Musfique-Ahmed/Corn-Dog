@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api } from '@/lib/api';
+import { cohortsApi } from '@/lib/apiGroups';
 import { Segmented } from '@/components/ui';
 import type { LeaderboardEntry, LeaderboardMetric } from '@shared/leaderboard';
 
@@ -41,7 +41,7 @@ export function LeaderboardTile({ cohortId, days }: Props) {
     setEntries(null);
     (async () => {
       try {
-        const res = await api.cohorts.leaderboard(cohortId, { days, metric });
+        const res = await cohortsApi.leaderboard(cohortId, { days, metric });
         if (!cancelled) setEntries(res.entries);
       } catch (e: any) {
         if (!cancelled) setErr(e?.message ?? 'Failed to load leaderboard');

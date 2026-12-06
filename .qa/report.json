@@ -1,118 +1,20 @@
 {
   "base": "http://127.0.0.1:3060",
-  "ranAt": "2026-10-12T11:28:55.593Z",
-  "findings": [],
-  "consoleEntries": [
+  "ranAt": "2026-12-06T05:46:05.479Z",
+  "findings": [
     {
-      "label": "desktop",
-      "type": "debug",
-      "text": "[vite] connecting..."
-    },
-    {
-      "label": "desktop",
-      "type": "info",
-      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
-    },
-    {
-      "label": "desktop",
-      "type": "debug",
-      "text": "[vite] connected."
-    },
-    {
-      "label": "mobile",
-      "type": "debug",
-      "text": "[vite] connecting..."
-    },
-    {
-      "label": "mobile",
-      "type": "info",
-      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
-    },
-    {
-      "label": "mobile",
-      "type": "debug",
-      "text": "[vite] connected."
-    },
-    {
-      "label": "chat-flow",
-      "type": "debug",
-      "text": "[vite] connecting..."
-    },
-    {
-      "label": "chat-flow",
-      "type": "info",
-      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
-    },
-    {
-      "label": "chat-flow",
-      "type": "debug",
-      "text": "[vite] connected."
-    },
-    {
-      "label": "resources-flow",
-      "type": "debug",
-      "text": "[vite] connecting..."
-    },
-    {
-      "label": "resources-flow",
-      "type": "info",
-      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
-    },
-    {
-      "label": "resources-flow",
-      "type": "debug",
-      "text": "[vite] connected."
-    },
-    {
-      "label": "profile-flow",
-      "type": "debug",
-      "text": "[vite] connecting..."
-    },
-    {
-      "label": "profile-flow",
-      "type": "info",
-      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
-    },
-    {
-      "label": "profile-flow",
-      "type": "debug",
-      "text": "[vite] connected."
-    },
-    {
-      "label": "settings-flow",
-      "type": "debug",
-      "text": "[vite] connecting..."
-    },
-    {
-      "label": "settings-flow",
-      "type": "info",
-      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
-    },
-    {
-      "label": "settings-flow",
-      "type": "debug",
-      "text": "[vite] connected."
-    },
-    {
-      "label": "practice-flow",
-      "type": "debug",
-      "text": "[vite] connecting..."
-    },
-    {
-      "label": "practice-flow",
-      "type": "info",
-      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
-    },
-    {
-      "label": "practice-flow",
-      "type": "debug",
-      "text": "[vite] connected."
+      "severity": "medium",
+      "area": "practice",
+      "summary": "start click failed",
+      "detail": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button:has-text(\"Start\"), button:has-text(\"Generate\"), button:has-text(\"Begin\")').first()\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" class=\"btn btn--primary btn--md focus-ring\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <section class=\"card card--md intel-card\">…</section> from <aside tabindex=\"-1\" class=\"intelligence-panel\" aria-label=\"Intelligence panel\">…</aside> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <section class=\"card card--md intel-card\">…</section> from <aside tabindex=\"-1\" class=\"intelligence-panel\" aria-label=\"Intelligence panel\">…</aside> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    57 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <section class=\"card card--md intel-card\">…</section> from <aside tabindex=\"-1\" class=\"intelligence-panel\" aria-label=\"Intelligence panel\">…</aside> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+      "ts": "2026-12-06T05:45:57.411Z"
     }
   ],
+  "consoleEntries": [],
   "networkFailures": [],
   "counts": {
     "high": 0,
-    "medium": 0,
+    "medium": 1,
     "low": 0,
     "totalConsoleErrors": 0,
     "networkFailures": 0
