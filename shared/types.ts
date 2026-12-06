@@ -836,6 +836,26 @@ export interface AuthSession {
 }
 
 /**
+ * The bootstrap envelope returned by `/api/auth/bootstrap`.
+ *
+ * It carries the session **and** the profile **and** the preferences, so
+ * the client can render the application from a single round trip.
+ *
+ * The client used to assemble these from three requests made in series:
+ * `whoami` first, and only after it answered, the profile and the
+ * preferences. That put two round trips on the critical path of the first
+ * paint, before any of the application could be shown.
+ *
+ * The profile is the user row, which the session already carries — it is
+ * repeated here because the client reads it from a field of its own, and
+ * the two must not drift apart.
+ */
+export interface AuthBootstrap extends AuthSession {
+  profile: User & { role: Role };
+  preferences: UserPreferences;
+}
+
+/**
  * A cohort together with the caller's membership role in it.
  *
  * The session routes used to fetch the cohort list and then look up each

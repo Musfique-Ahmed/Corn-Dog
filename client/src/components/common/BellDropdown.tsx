@@ -2,7 +2,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { useToast } from '@/components/common/Toaster';
 import { Icons } from '@/components/common/Icon';
-import { useFocusTrap } from '@/components/ui';
+// Imported from the module directly rather than the `@/components/ui`
+// barrel — a re-export makes the whole primitive set reachable from the
+// importer, which put thirteen of them in the entry chunk. See `App.tsx`.
+import { useFocusTrap } from '@/components/ui/useFocusTrap';
 import type { AnnouncementInboxItem } from '@shared/types';
 
 /**

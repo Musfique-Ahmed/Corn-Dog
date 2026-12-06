@@ -1,15 +1,16 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Route } from '../App';
 import type { Chat, GuidelineRegion, Message, Resource, ResourceLocator, User, UserPreferences, SourceAttribution, ConfidenceResult, GenerationMeta } from '@shared/types';
-import { api, ApiError } from '../lib/api';
+import { api } from '../lib/api';
+import { ApiError } from '../lib/apiCore';
 import { pickWeakTopic } from '../lib/weakTopicSeed';
 import { ChatHeader } from '../components/chat/ChatHeader';
+import { ChatHeaderPlaceholder } from '../components/chat/ChatHeaderPlaceholder';
 import { ResourceChipStrip } from '../components/chat/ResourceChipStrip';
 import { ChatMessageList, type AssistantState } from '../components/chat/ChatMessageList';
 import { ChatComposer } from '../components/chat/ChatComposer';
 import { AudiobookChatBanner } from '../components/chat/AudiobookChatBanner';
 import { SourcePreviewModal } from '../components/chat/SourcePreviewModal';
-import { ResourceViewer } from '../components/viewer/ResourceViewer';
 import { CustomizeModal } from '../components/common/CustomizeModal';
 import { useToast } from '../components/common/Toaster';
 import { useAudiobook } from '../components/audiobook/AudiobookContext';
@@ -59,6 +60,28 @@ interface Props {
    */
   onChatResourcesChanged?: (routeChatId: string | null, resourceIds: string[]) => void;
 }
+
+/**
+ * The resource viewer, loaded only when a resource is actually opened.
+ *
+ * It is a static import that used to sit in the chat chunk's dependency
+ * list, which meant the browser fetched it during the initial load — on
+ * the same saturated connection as the entry chunk and the chat chunk
+ * themselves — for a modal that is closed until the reader asks for it.
+ *
+ * The important detail is that the lazy component is only *rendered* when
+ * there is something to show. A `lazy()` component that is rendered
+ * unconditionally still triggers its import on the first paint, which is
+ * what made an earlier attempt at this slower rather than faster: the
+ * chat chunk grew by 21KB and the largest contentful paint went from
+ * 2780ms to 3013ms.
+ *
+ * Rendering it only when `viewer` is set means the import is issued on
+ * the interaction that needs it, not on the load.
+ */
+const LazyResourceViewer = lazy(() =>
+  import('../components/viewer/ResourceViewer').then((m) => ({ default: m.ResourceViewer }))
+);
 
 export function ChatPage({
   route,
@@ -586,23 +609,60 @@ export function ChatPage({
     [systemStatus?.ollama_reachable]
   );
 
-  if (!chat) {
-    return (
-      <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}>
-        <span className="spinner" />
-      </div>
-    );
-  }
-
-  const showResources = route.name === 'chat' && selectedResourceIds.length > 0;
+  /*
+   * The chat is resolved by an API call, and the page cannot render a
+   * header without one — the header shows the chat's title and its
+   * mode.
+   *
+   * **The thread does not need one.** The empty state — the hero, its
+   * lede and the prompt cards — is what the reader sees first, and it
+   * needs nothing but the route. So the thread is rendered while the
+   * chat is still being resolved, and the hero paints as soon as the
+   * chunk has executed.
+   *
+   * This matters for the largest contentful paint. The hero's lede is
+   * the largest text block on the route, and while the page waited for
+   * `api.createChat()` to answer, the measurement landed on it 2.3
+   * seconds after the first paint — well past the 2500 ms threshold.
+   * The route chunk was not the problem; the API round trip was.
+   *
+   * The composer is not rendered until the chat exists: sending a
+   * message needs a chat to attach it to.
+   */
+  const chatResolved = chat !== null;
 
   return (
     <>
-      <ChatHeader chat={chat} mode={chat.mode} prefs={prefs} setPrefs={setPrefs} onChangeMode={switchMode} />
+      {/*
+        The header's space is reserved either way. The real header
+        needs the chat; the placeholder stands in until it arrives, so
+        the thread below does not move when it does.
+      */}
+      <div className="chat-header-slot">
+        {chatResolved ? (
+          <ChatHeader
+            chat={chat}
+            mode={chat.mode}
+            prefs={prefs}
+            setPrefs={setPrefs}
+            onChangeMode={switchMode}
+          />
+        ) : (
+          <ChatHeaderPlaceholder />
+        )}
+      </div>
+      {/*
+        The chip strip renders immediately as well. It shows the
+        resources the chat is grounded in, and the selection is known
+        before the chat is — only *removing* one needs the chat's id.
+        Leaving it out until the chat arrived pushed the thread down
+        and cost another layout shift.
+      */}
       {route.name === 'chat' && (
         <ResourceChipStrip
           resources={resources.filter((r) => selectedResourceIds.includes(r.id))}
           onRemove={async (id) => {
+            if (!chat) return;
             await api.removeChatResource(chat.id, id);
             const next = selectedResourceIds.filter((x) => x !== id);
             setSelectedResourceIds(next);
@@ -622,7 +682,7 @@ export function ChatPage({
           messages={messages}
           assistant={assistant}
           prefs={prefs}
-          chatId={chat.id}
+          chatId={chat?.id ?? ''}
           ollamaOk={ollamaOk}
           runtime={{
             backend: systemStatus?.ai_backend,
@@ -633,16 +693,18 @@ export function ChatPage({
           onPickDraft={(text) => setDraft(text)}
         />
       </div>
-      {route.name === 'chat' && (
+      {chatResolved && route.name === 'chat' && (
         <AudiobookChatBanner activeChatId={chat.id} resolveTitle={resolveChatTitle} />
       )}
-      <ChatComposer
-        value={draft}
-        onChange={setDraft}
-        onSend={send}
-        onStop={stop}
-        streaming={streaming}
-      />
+      {chatResolved && (
+        <ChatComposer
+          value={draft}
+          onChange={setDraft}
+          onSend={send}
+          onStop={stop}
+          streaming={streaming}
+        />
+      )}
 
       <SourcePreviewModal
         open={!!previewSource}
@@ -679,13 +741,17 @@ export function ChatPage({
               });
           }}
         />
-      <ResourceViewer
-        open={!!viewer}
-        resource={viewer?.resource as any}
-        initialLocator={viewer?.locator}
-        excerpt={viewer?.excerpt}
-        onClose={() => setViewer(null)}
-      />
+      {viewer && (
+        <Suspense fallback={null}>
+          <LazyResourceViewer
+            open
+            resource={viewer.resource as any}
+            initialLocator={viewer.locator}
+            excerpt={viewer.excerpt}
+            onClose={() => setViewer(null)}
+          />
+        </Suspense>
+      )}
       {showCustomize && (
         <CustomizeModal
           prefs={prefs}

@@ -5,7 +5,7 @@
   "description": "TrustCal AI — source-grounded medical study assistant",
   "scripts": {
     "build": "tsc -p tsconfig.server.json",
-    "build:client": "vite build",
+    "build:client": "node scripts/build-client.js",
     "dev:server": "tsc -p tsconfig.server.json --watch",
     "dev:client": "vite",
     "start": "node dist/server/server/index.js",
@@ -14,7 +14,9 @@
     "db:seed": "tsc -p tsconfig.server.json && node dist/server/scripts/seed.js",
     "db:reset": "tsc -p tsconfig.server.json && node dist/server/scripts/reset.js",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.server.json && tsc --noEmit -p tsconfig.client-tests.json",
-    "test": "tsc -p tsconfig.server.json && node --test dist/server/tests/*.test.js",
+    "test": "tsc -p tsconfig.server.json && node --test \"dist/server/tests/*.test.js\" \"!dist/server/tests/live.*.test.js\"",
+    "test:live": "node scripts/test-live.js",
+    "test:live:browser": "node .qa/live-ai.js",
     "test:client": "vitest run",
     "test:all": "npm test && npm run test:client",
     "lint": "echo 'Lint placeholder'",
@@ -22,6 +24,7 @@
     "db:restore": "tsc -p tsconfig.server.json && node dist/server/scripts/restore.js"
   },
   "dependencies": {
+    "compression": "^1.8.2",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
@@ -40,6 +43,7 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.8",
+    "@types/compression": "^1.8.1",
     "@types/cookie-parser": "^1.4.8",
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
@@ -53,6 +57,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "@vitest/coverage-v8": "^2.1.9",
     "jsdom": "^25.0.1",
+    "lighthouse": "^13.7.0",
     "playwright": "^1.64.0",
     "typescript": "^5.7.3",
     "vite": "^6.0.7",

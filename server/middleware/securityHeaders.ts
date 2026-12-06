@@ -1,5 +1,7 @@
 import helmet from 'helmet';
-import type { RequestHandler } from 'express';
+import crypto from 'node:crypto';
+import type { IncomingMessage } from 'node:http';
+import type { Request, RequestHandler, Response } from 'express';
 
 /**
  * F2-T4 — the protective response headers and the origin allowlist.
@@ -51,17 +53,46 @@ export const FONT_FILE_HOST = 'https://fonts.gstatic.com';
 export const VIDEO_FRAME_HOST = 'https://www.youtube.com';
 
 /**
+ * The name of the request property that carries the per-response nonce.
+ *
+ * The build writes two small inline scripts into `index.html`: one that
+ * preloads the current route's chunk, and one that switches the deferred
+ * stylesheets back on. Both are inline, and `script-src 'self'` blocks
+ * inline scripts outright — the browser refuses to run them and reports
+ * it only in the console.
+ *
+ * The alternative, `'unsafe-inline'`, would re-open the whole policy: it
+ * would allow any injected script to run. A **nonce** keeps the policy
+ * strict while permitting exactly the scripts the server itself put in
+ * the document. The nonce is fresh per response, so a value that leaks
+ * from one response is useless in the next.
+ */
+export const CSP_NONCE_PROPERTY = 'cspNonce';
+
+/**
+ * Generates a nonce for one response.
+ *
+ * `crypto.randomBytes` is used rather than a counter or a timestamp so
+ * that the value cannot be guessed from the response itself.
+ */
+export function createCspNonce(): string {
+  return crypto.randomBytes(16).toString('base64');
+}
+
+/**
  * Builds the content security policy.
  *
  * Exported so the test can assert on the policy the server actually
  * sends, rather than on a re-implementation of it.
  */
-export function buildContentSecurityPolicy(): string {
+export function buildContentSecurityPolicy(nonce?: string): string {
   return [
     "default-src 'self'",
     // The application's own bundles. No 'unsafe-inline' and no
-    // 'unsafe-eval': the client never injects script as a string.
-    "script-src 'self'",
+    // 'unsafe-eval': the client never injects script as a string. The
+    // nonce permits the two inline scripts the build places in the
+    // document, and only those.
+    nonce ? `script-src 'self' 'nonce-${nonce}'` : "script-src 'self'",
     // The client styles elements inline, so inline styles must be
     // permitted. External stylesheets are restricted to the app's own
     // origin plus the font stylesheet host.
@@ -88,15 +119,45 @@ export function buildContentSecurityPolicy(): string {
 }
 
 /**
+ * The request, with the nonce attached.
+ */
+export type RequestWithNonce = Request & { [CSP_NONCE_PROPERTY]?: string };
+
+/**
  * The protective headers, as a middleware.
+ *
+ * The content security policy is built **per request**, because the nonce
+ * has to be fresh for each response. Helmet supports that: an entry in a
+ * directive's list may be a function, and Helmet calls it with the
+ * request and the response when it writes the header. The function
+ * generates the nonce, records it on the request, and returns the
+ * `'nonce-…'` source expression.
  */
 export function securityHeaders(): RequestHandler {
   return helmet({
     contentSecurityPolicy: {
       useDefaults: false,
+      /*
+       * The nonce has to be in the same policy that the document's inline
+       * scripts carry, and it has to be generated exactly once per
+       * request, so it is generated here and recorded on the request for
+       * the HTML renderer to read back.
+       */
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
+        scriptSrc: [
+          "'self'",
+          /*
+           * Helmet calls this with the raw Node request, not an Express
+           * request, so the type is the Node one widened with the nonce
+           * property.
+           */
+          (req: IncomingMessage & { [CSP_NONCE_PROPERTY]?: string }): string => {
+            const nonce = createCspNonce();
+            req[CSP_NONCE_PROPERTY] = nonce;
+            return `'nonce-${nonce}'`;
+          },
+        ],
         styleSrc: ["'self'", "'unsafe-inline'", FONT_STYLE_HOST],
         fontSrc: ["'self'", FONT_FILE_HOST, 'data:'],
         frameSrc: ["'self'", VIDEO_FRAME_HOST],
@@ -127,4 +188,11 @@ export function securityHeaders(): RequestHandler {
     xXssProtection: false,
     hsts: false,
   });
+}
+
+/**
+ * The nonce for this response, if the security headers have already run.
+ */
+export function nonceFor(req: Request, res: Response): string | undefined {
+  return (req as RequestWithNonce)[CSP_NONCE_PROPERTY] || res.locals?.[CSP_NONCE_PROPERTY];
 }

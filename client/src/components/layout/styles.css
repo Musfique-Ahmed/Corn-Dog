@@ -11,6 +11,16 @@
   position: sticky;
   top: 0;
   z-index: 20;
+  /*
+   * The height is pinned so the webfont swap cannot move the bar.
+   *
+   * The bar's height used to come from its content, and the title's line
+   * box changed when the webfont replaced the fallback. The bar is
+   * sticky, so a change in its height moves everything below it. The
+   * padding already fixes the vertical space; this fixes the line box
+   * the title sits in.
+   */
+  line-height: 20px;
 }
 
 .mobile-top-bar__hamburger {

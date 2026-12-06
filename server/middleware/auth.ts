@@ -4,6 +4,7 @@ import { HttpError } from '../utils/httpError';
 import { getCohort, getMember } from '../cohorts/repository';
 import { getAssignment, studentIsTargeted } from '../assignments/repository';
 import { listSharedStudentIds } from '../cohorts/repository';
+import { requireUuidParam } from '../utils/uuid';
 import type { User, Role, Cohort, Assignment } from '../../shared/types';
 
 /**
@@ -45,6 +46,10 @@ export async function requireCohortMember(
   cohortId: string
 ): Promise<{ user: User; cohort: Cohort }> {
   const user = requireUser(req);
+  // A malformed cohort id cannot name a row, and Postgres would answer
+  // that with a *query* error — which the error handler turns into a
+  // 500. A cohort that does not exist is a 404.
+  cohortId = requireUuidParam(cohortId, 'cohort');
   const cohort = await getCohort(cohortId);
   if (!cohort) throw HttpError.notFound('cohort not found');
   if ((user.role ?? 'student') === 'admin') return { user, cohort };
@@ -65,6 +70,7 @@ export async function requireAssignmentAccess(
   assignmentId: string
 ): Promise<{ user: User; assignment: Assignment }> {
   const user = requireUser(req);
+  assignmentId = requireUuidParam(assignmentId, 'assignment');
   const assignment = await getAssignment(assignmentId);
   if (!assignment) throw HttpError.notFound('assignment not found');
   const role = (user.role ?? 'student') as Role;
@@ -100,6 +106,7 @@ export async function requireStudentVisibleToTeacher(
   studentId: string
 ): Promise<{ teacher: User; student: User }> {
   const teacher = requireUser(teacherReq);
+  studentId = requireUuidParam(studentId, 'student');
   const role = (teacher.role ?? 'student') as Role;
   if (role === 'admin') {
     // Admin: load the student without visibility check.

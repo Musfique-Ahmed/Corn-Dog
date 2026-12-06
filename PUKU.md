@@ -75,6 +75,80 @@ Inside the container the services address each other by service name (`postgres:
 | Restore from a backup | `npm run db:restore -- <path>` (names the target before it writes) |
 | Typecheck (both) | `npm run typecheck` |
 | Tests | `npm run test` (builds server, runs `node --test dist/server/tests/*.test.js`) |
+| Live tests (real API, real DB) | `npm run test:live` — **spends real quota**, see "The live test suite" below |
+
+## The live test suite
+
+`npm test` is hermetic: it stubs the SQL and the model runtime, so it
+never spends a request against a real account's quota and never needs a
+network. But a hermetic suite cannot tell you that the **deployment**
+is correctly configured — only that the **client** is. A fake Puku
+server that answers `200` to everything passes the hermetic suite
+while the real deployment answers `401` to every chat request.
+
+So there is a second suite that talks to the real thing.
+
+```
+npm run test:live
+```
+
+That is the only entry point. It builds the server, sets the gate, and
+runs the live files. It is the only way to run them.
+
+### The gate
+
+The live files are **opt-in**, through `TRUSTCAL_LIVE_AI=1`:
+
+- **Gate off** (the default, and what `npm test` does): the live files
+  are **skipped**, not failed, and no network call is made. A
+  developer without a key, a network or a quota must still be able to
+  run `npm test` and have it pass.
+- **Gate on, environment ready**: the live files run.
+- **Gate on, environment NOT ready**: the live files **fail loudly**.
+  A skip in that state would hide the exact misconfiguration the suite
+  exists to catch — a deployment with no key, or one whose
+  `AI_BACKEND` is not `puku`, would report "all green" while every real
+  chat request failed with a `401`. So the gate is a *precondition*,
+  not an assertion.
+
+`scripts/test-live.js` is the runner. It sets `process.env` in Node and
+spawns the child, rather than using `TRUSTCAL_LIVE_AI=1 cmd` — the
+bash form does not work in PowerShell or `cmd.exe`, and this repository
+is developed on Windows.
+
+### What it asserts
+
+Two layers, in two files:
+
+| File | Layer | What it proves |
+|---|---|---|
+| `tests/live.puku.test.ts` | L1 — the provider, against the real endpoint | `ping()` is `true` (a **real one-token completion** — the `/models` endpoint does *not* validate the key, so only a completion proves the key works); `listModels()` is non-empty and names the configured model; `generate()` returns text; `generateStream()` yields deltas **and** ends on `message_stop`; a `format: 'json'` call returns **parseable** JSON (fence-stripping works against the real model) |
+| `tests/live.chatPath.test.ts` | L2 — the assembled Express app, over in-process HTTP, against the real DB and the real model | `POST /api/chats` returns a chat id; `POST /api/chat/stream` answers NDJSON in the order `plan` → `retrieval` → `answer_start` → `answer_delta` → `sources` → `confidence` → `done`; the answer text is non-empty; **no `error` event** appears; the assistant message is **persisted** (`GET /api/chats/:id/messages` contains the answer) |
+
+L2 uses its own harness rather than `tests/helpers/httpHarness.ts`,
+because that harness **stubs the SQL** and **stubs `ai.ping`** — the
+two things L2 must not do. The hermetic harness is left untouched.
+
+L2 does **not** assert on the quality of the retrieved sources. With
+`EMBED_BACKEND=ollama` and no local runtime installed, retrieval falls
+back to the deterministic lexical-hash vectors, so an empty retrieval
+set is a valid outcome. What it asserts is "the answer was produced and
+persisted", not "the answer was well-grounded".
+
+### The cost
+
+**It spends real quota.** Every `ping()` is a completion. The live
+suite makes a handful of completions per run against whatever key is
+in the environment — and it reads that key through the server-side
+config path (`config.puku.apiKey`), exactly as the server does, so the
+test cannot drift from the deployment it is checking. The key is
+never printed: where an identity has to be shown, only the masked form
+(first 6 and last 4 characters) is.
+
+The timeouts are generous (90s) and there are **no retries** — a retry
+would mask a transient fault behind a lucky second attempt, and a
+failure prints the upstream error body so a transient fault stays
+distinguishable from a real defect.
 
 ## Where things live
 
@@ -188,7 +262,7 @@ Inside the container the services address each other by service name (`postgres:
 - **Puku's system prompt is a top-level `system` field, not a message.** A `role: "system"` message left in the message list is a malformed request, so `buildBody` lifts it out. When `format: 'json'` is set the JSON instruction is *appended* to the system prompt rather than replacing it — the grounding instructions matter as much as the format.
 - **`AI_BACKEND=puku` sends data off the machine.** Prompts, questions and the **excerpts of uploaded resources** go to the Puku API. The key stays in the server's environment — never a `VITE_` prefix, because Vite inlines every `VITE_` variable into the client bundle.
 - **The vision fallback fires on any HTTP failure, not on 4xx alone.** When Puku answers an error for an image — a refusal (4xx) *or* its own failure (5xx) — the local vision model is asked instead. A 5xx is Puku being unwell, and the image is perfectly readable; the alternative is a resource with no extracted text. A timeout or a connection failure is *not* handed over: the network is down, so the local call would fail for the same reason, and trying it would turn one failure into two.
-- **The test suite never calls the model runtime.** A test that uploads an image would otherwise reach whatever runtime the deployment has configured — a live request against a real account's quota for a Puku deployment — and would then fail for a reason that has nothing to do with the code under test. `server/resources/vision.ts` carries a `setVisionDescriber` seam, and the upload test installs a stub through it. The seam follows the pattern `server/resources/urlSafety.ts` already uses for its address connector.
+- **The *default* test suite never calls the model runtime.** A test that uploads an image would otherwise reach whatever runtime the deployment has configured — a live request against a real account's quota for a Puku deployment — and would then fail for a reason that has nothing to do with the code under test. `server/resources/vision.ts` carries a `setVisionDescriber` seam, and the upload test installs a stub through it. The seam follows the pattern `server/resources/urlSafety.ts` already uses for its address connector. `npm test` is that suite, and it stays hermetic — the live suite is a separate, opt-in thing (see "The live test suite" above), so a run of the default suite spends no quota.
 - **Switching `AI_BACKEND` changes the embedding space, and the old resources stop being retrievable.** A vector is only comparable with vectors from the same model, so chunks ingested under Ollama are not compared with a query embedded by LM Studio. This is the `embedding_model` column's whole purpose — the mismatch is *correctly* excluded rather than scored against a partial overlap. Re-ingest resources after switching the **embedding** model (see `EMBED_BACKEND`).
 - **LM Studio's streaming sentinel is `data: [DONE]`, and it is not JSON.** The OpenAI-compatible endpoint answers with Server-Sent Events; each event is a `data:` line carrying one JSON chunk, and the stream ends with `data: [DONE]`. The sentinel has to be recognised **before** the JSON parse — a parser that tried to read it as JSON would throw on every stream, including the ones that worked.
 - **LM Studio's embedding rows come back with an `index`, and the rows are ordered by it.** A server is free to answer out of order, and an embedding attached to the wrong chunk is worse than a missing one — it silently attaches the wrong meaning to a passage.

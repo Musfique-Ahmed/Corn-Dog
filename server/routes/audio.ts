@@ -11,6 +11,7 @@ import { generateVisualAltText } from '../ai/visualAltText';
 import { ai } from '../ai/ollama';
 import { getPreferences } from '../users/repository';
 import { trackEvent } from '../analytics/service';
+import { requireUuidParam } from '../utils/uuid';
 
 /**
  * Phase 3 Audiobook Mode — persistent TTS player backend.
@@ -88,6 +89,12 @@ router.post(
     if (!messageId || typeof messageId !== 'string') {
       return fail(res, 'messageId is required');
     }
+    // Both ids name `uuid` columns. A malformed one cannot name a row,
+    // and Postgres would answer that with a *query* error — which the
+    // error handler turns into a 500. A message that does not exist is
+    // a 404.
+    requireUuidParam(chatId, 'chat');
+    requireUuidParam(messageId, 'message');
     const effectiveVoice =
       typeof voice === 'string' && voice.trim().length > 0
         ? voice.trim().slice(0, 64)
@@ -211,7 +218,7 @@ router.get(
   '/file/:cacheId',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    const cacheId = req.params.cacheId;
+    const cacheId = requireUuidParam(req.params.cacheId, 'audio');
     if (!cacheId) return fail(res, 'cacheId required', 400);
 
     const rows = await query<AudioCacheRow & { user_id: string }>(
@@ -275,7 +282,7 @@ router.delete(
   '/cache/:messageId',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    const messageId = req.params.messageId;
+    const messageId = requireUuidParam(req.params.messageId, 'message');
     if (!messageId) return fail(res, 'messageId required', 400);
 
     const rows = await query<AudioCacheRow & { file_path: string }>(

@@ -32,9 +32,27 @@ router.get(
     // Send a hello event so the client confirms the stream is open.
     res.write(`event: ready\ndata: {"user_id":"${user.id}"}\n\n`);
 
-    notificationBus.subscribe(user.id, res);
-    // The connection stays open until the client closes it; do NOT call
-    // res.end() here.
+    const subId = notificationBus.subscribe(user.id, res);
+
+    /**
+     * Release the subscription when the client goes away.
+     *
+     * `req.on('close')` is the authoritative signal that the connection
+     * is finished — it fires when the socket closes, whether the client
+     * closed it or the network dropped it. Without it a subscriber that
+     * lost its client keeps its keep-alive interval running and its
+     * emitter listener attached, so the subscriber is never released and
+     * the socket is never ended.
+     *
+     * The response is ended as well, so the socket does not linger in
+     * the keep-alive pool waiting for a request that will never come.
+     */
+    const release = () => {
+      notificationBus.unsubscribe(subId);
+      if (!res.writableEnded) res.end();
+    };
+    req.on('close', release);
+    res.on('close', release);
   })
 );
 

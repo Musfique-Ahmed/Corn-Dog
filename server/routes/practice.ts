@@ -22,6 +22,7 @@ import { trackEvent } from '../analytics/service';
 import { recommendForStudent } from '../recommendations/service';
 import type { PoolSort } from '../practice/types';
 import type { PracticePool } from '../../shared/types';
+import { requireUuidParam } from '../utils/uuid';
 
 const router = asyncRouter();
 
@@ -159,7 +160,7 @@ router.get(
   '/questions/:id',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    const q = await fetchQuestionDetail(userId, req.params.id);
+    const q = await fetchQuestionDetail(userId, requireUuidParam(req.params.id, 'question'));
     if (!q) return fail(res, 'Question not found', 404);
     return ok(res, q);
   })
@@ -296,7 +297,7 @@ router.delete(
   '/flashcards/:id',
   wrap(async (req, res) => {
     const userId = requireUserId(req);
-    await deleteFlashcard(userId, req.params.id);
+    await deleteFlashcard(userId, requireUuidParam(req.params.id, 'flashcard'));
     return ok(res, { deleted: true });
   })
 );

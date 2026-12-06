@@ -107,7 +107,7 @@ function multipart(filename: string, bytes: number): {
 
 test('an upload above the size allowance is refused with 413', async () => {
   const h = await startHarness({ queries: [] });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
     const { body, contentType } = multipart('paper.pdf', 2 * 1024 * 1024);
     const res = await h.request('POST', '/api/resources/upload', {
@@ -126,7 +126,7 @@ test('an upload above the size allowance is refused with 413', async () => {
 
 test('the refusal names the file as too large and states the limit', async () => {
   const h = await startHarness({ queries: [] });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
     const { body, contentType } = multipart('paper.pdf', 2 * 1024 * 1024);
     const res = await h.request('POST', '/api/resources/upload', {
@@ -152,7 +152,7 @@ test('the refusal names the file as too large and states the limit', async () =>
 
 test('the refusal does not report a server fault', async () => {
   const h = await startHarness({ queries: [] });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
     const { body, contentType } = multipart('paper.pdf', 2 * 1024 * 1024);
     const res = await h.request('POST', '/api/resources/upload', {
@@ -173,7 +173,7 @@ test('the refusal does not report a server fault', async () => {
 
 test('an upload with an unexpected field name is a client error', async () => {
   const h = await startHarness({ queries: [] });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
     const boundary = '----trustcalunexpectedfield';
     const body =
@@ -198,7 +198,7 @@ test('an upload with an unexpected field name is a client error', async () => {
 
 test('the server keeps answering after an upload is refused', async () => {
   const h = await startHarness({ queries: [] });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
     const { body, contentType } = multipart('paper.pdf', 2 * 1024 * 1024);
     const refused = await h.request('POST', '/api/resources/upload', {
@@ -223,7 +223,7 @@ test('a refused oversized upload does not leave its file on disk', async () => {
   const before = new Set(fs.readdirSync(uploadsDir));
 
   const h = await startHarness({ queries: [] });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
     const { body, contentType } = multipart('paper.pdf', 2 * 1024 * 1024);
     const res = await h.request('POST', '/api/resources/upload', {

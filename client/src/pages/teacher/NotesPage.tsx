@@ -18,6 +18,7 @@ import {
   type TableColumn,
 } from '@/components/ui';
 import type { StudentCard, TeacherNote } from '@shared/types';
+import { notesApi, studentsApi } from '@/lib/apiGroups';
 
 /**
  * Phase H — Teacher's private notes.
@@ -39,7 +40,7 @@ export function NotesPage() {
 
   const refresh = async () => {
     try {
-      const list = await api.notes.list();
+      const list = await notesApi.list();
       setNotes(list);
     } catch (e: any) {
       setErr(e?.message ?? 'Failed to load notes');
@@ -48,7 +49,7 @@ export function NotesPage() {
 
   useEffect(() => {
     refresh();
-    api.students
+    studentsApi
       .cards()
       .then(setStudents)
       .catch(() => {
@@ -71,7 +72,7 @@ export function NotesPage() {
     if (!n) return;
     setDeletingId(n.id);
     try {
-      await api.notes.remove(n.id);
+      await notesApi.remove(n.id);
       push('Note deleted', 'success');
       refresh();
     } catch (e: any) {
@@ -236,7 +237,7 @@ function NoteFormModal({
     }
     setSaving(true);
     try {
-      await api.notes.create({ student_id: studentId, body: body.trim() });
+      await notesApi.create({ student_id: studentId, body: body.trim() });
       await onSaved();
     } catch (e: any) {
       push(e?.message ?? 'Save failed', 'error');

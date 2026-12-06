@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { api } from '@/lib/api';
+import { recommendedApi } from '@/lib/apiGroups';
 import { Icons } from '@/components/common/Icon';
 import type { RecommendedPractice, RecommendedReason } from '@shared/types';
 
@@ -18,7 +18,7 @@ export function RecommendedSection() {
 
   useEffect(() => {
     let cancelled = false;
-    api.recommended(10)
+    recommendedApi.list(10)
       .then((rows) => {
         if (!cancelled) setItems(rows);
       })

@@ -3,29 +3,125 @@ import { api } from './lib/api';
 import type { User, UserPreferences, Resource } from '@shared/types';
 import { AppShell } from './components/layout/AppShell';
 import { LoadingGate } from './components/layout/LoadingGate';
-import { ChatPage } from './pages/ChatPage';
-import { PracticePage } from './pages/PracticePage';
-import { ResourcesPage } from './pages/ResourcesPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { SettingsPage } from './pages/SettingsPage';
-import { SignInPage } from './pages/SignInPage';
+import { ChatHero } from './components/chat/ChatHero';
+
 import { Toaster, ToastProvider } from './components/common/Toaster';
 import { Icons } from './components/common/Icon';
 import { AudiobookProvider } from './components/audiobook/AudiobookContext';
-import { AudiobookPlayer } from './components/audiobook/AudiobookPlayer';
+import { DeferredAudiobookPlayer } from './components/audiobook/DeferredAudiobookPlayer';
 import { SessionProvider, useSession } from './context/SessionContext';
 import { CohortProvider } from './context/CohortContext';
 import { NotificationProvider } from './context/NotificationContext';
-import { TeacherDashboard } from './pages/teacher/TeacherDashboard';
-import { StudentsPage } from './pages/teacher/StudentsPage';
-import { StudentDetailPage } from './pages/teacher/StudentDetailPage';
-import { AssignmentsPage } from './pages/teacher/AssignmentsPage';
-import { AnnouncementsPage } from './pages/teacher/AnnouncementsPage';
-import { NotesPage } from './pages/teacher/NotesPage';
-import { StudentHomePage } from './pages/student/StudentHomePage';
-import { InboxPage } from './pages/InboxPage';
-import { Skeleton, Banner } from '@/components/ui';
+/*
+ * The primitives are imported from their own modules rather than from the
+ * `@/components/ui` barrel.
+ *
+ * The barrel re-exports every primitive, and a re-export makes the whole
+ * set reachable from the importer. Rollup could not tree-shake them away:
+ * thirteen of the eighteen primitives were ending up in the entry chunk
+ * even though this file uses two of them. That is 30KB of JavaScript that
+ * every route — mobile and desktop alike — had to download and parse
+ * before it could paint.
+ *
+ * Importing from the module directly leaves the barrel free to stay a
+ * convenience for the route chunks, which are loaded one at a time and
+ * can afford it.
+ */
+import { Banner } from '@/components/ui/Banner';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { EagerRouteHeader } from './components/layout/EagerRouteHeader';
+import { titleForRoute } from './lib/routeTitles';
+/*
+ * The audiobook player is loaded on demand.
+ *
+ * It is a fixed bar along the bottom of the screen, and it is only shown
+ * when the reader has turned the audiobook preference on. Importing it
+ * statically put it — and the queue list and the audio cache it drags in
+ * with it — in the entry chunk, which every route waits for, including
+ * the routes of readers who will never hear a word of it.
+ *
+ * The player itself is deferred past the first paint: see
+ * `DeferredAudiobookPlayer`.
+ */
 
+/**
+ * Every page is route-scoped, and a visitor only ever sees one of them.
+ * They used to be imported statically, which put all of them into the
+ * initial chunk: the entry JavaScript was 452KB with 286KB of it unused on
+ * any given page, and all of it had to be parsed before the first render.
+ *
+ * They are lazy now, so a page's code is fetched only when its route is
+ * actually visited.
+ *
+ * `SignInPage` is lazy too, and the earlier decision to keep it static
+ * no longer holds. It was kept static because it is "the first thing an
+ * anonymous visitor sees", and a lazy chunk would put a network round
+ * trip in front of the sign-in form.
+ *
+ * But the sign-in page is only rendered once the application knows there
+ * is no session — which it learns from `/api/auth/bootstrap`, a request
+ * the inline script in the document head issues while the entry chunk
+ * is still downloading. By the time the answer arrives, the entry chunk
+ * has landed and executed, so the sign-in chunk's request is not
+ * actually in front of anything: the reader is waiting for the answer
+ * regardless, and the form appears a fraction of a second after it.
+ *
+ * Meanwhile the sign-in page was costing every *signed-in* reader
+ * 13KB of the entry chunk — bytes on the critical path of every route,
+ * for a page none of them will ever see.
+ */
+const SignInPage = lazy(() =>
+  import('./pages/SignInPage').then((m) => ({ default: m.SignInPage }))
+);
+const ChatPage = lazy(() =>
+  import('./pages/ChatPage').then((m) => ({ default: m.ChatPage }))
+);
+const PracticePage = lazy(() =>
+  import('./pages/PracticePage').then((m) => ({ default: m.PracticePage }))
+);
+const ResourcesPage = lazy(() =>
+  import('./pages/ResourcesPage').then((m) => ({ default: m.ResourcesPage }))
+);
+const ProfilePage = lazy(() =>
+  import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
+);
+const SettingsPage = lazy(() =>
+  import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
+);
+const StudentHomePage = lazy(() =>
+  import('./pages/student/StudentHomePage').then((m) => ({
+    default: m.StudentHomePage,
+  }))
+);
+const InboxPage = lazy(() =>
+  import('./pages/InboxPage').then((m) => ({ default: m.InboxPage }))
+);
+const TeacherDashboard = lazy(() =>
+  import('./pages/teacher/TeacherDashboard').then((m) => ({
+    default: m.TeacherDashboard,
+  }))
+);
+const StudentsPage = lazy(() =>
+  import('./pages/teacher/StudentsPage').then((m) => ({ default: m.StudentsPage }))
+);
+const StudentDetailPage = lazy(() =>
+  import('./pages/teacher/StudentDetailPage').then((m) => ({
+    default: m.StudentDetailPage,
+  }))
+);
+const AssignmentsPage = lazy(() =>
+  import('./pages/teacher/AssignmentsPage').then((m) => ({
+    default: m.AssignmentsPage,
+  }))
+);
+const AnnouncementsPage = lazy(() =>
+  import('./pages/teacher/AnnouncementsPage').then((m) => ({
+    default: m.AnnouncementsPage,
+  }))
+);
+const NotesPage = lazy(() =>
+  import('./pages/teacher/NotesPage').then((m) => ({ default: m.NotesPage }))
+);
 // Phase 5 PR 15 — admin console is route-scoped and only used by admins
 // (single role, single persona). Lazy-load it so its chunk (~50KB of
 // tables, role-promotion, and admin endpoints) only lands on `#/admin`.
@@ -119,6 +215,7 @@ export function AppInner() {
     role,
     loading: sessionLoading,
     sessionError,
+    prefs: sessionPrefs,
   } = useSession();
   const [route, setRoute] = useState<Route>(parseHash());
   const [user, setUser] = useState<User | null>(null);
@@ -133,6 +230,21 @@ export function AppInner() {
     ai_runtime?: string;
   } | null>(null);
   const [resources, setResources] = useState<Resource[]>([]);
+  /**
+   * Whether the resource list has actually been fetched.
+   *
+   * `resources` starts empty, and "empty" means two different things: the
+   * user has no resources, or the list has not arrived yet. The practice
+   * page used to read the first as the second and said "No processed
+   * resources yet" before it had looked — a claim about the user's data
+   * made from a request that had not returned.
+   *
+   * It also cost the page its largest contentful paint. The banner was the
+   * largest text block on the screen, so the measurement landed on it, at
+   * the moment the page happened to paint — which was behind the resource
+   * request rather than in front of it.
+   */
+  const [resourcesLoaded, setResourcesLoaded] = useState(false);
   const [initError, setInitError] = useState<string | null>(null);
   /**
    * F4-T18 — the chat the chat page actually resolved.
@@ -281,34 +393,70 @@ export function AppInner() {
       return;
     }
     let cancelled = false;
-    (async () => {
-      try {
-        const [u, p, s, r] = await Promise.all([
-          api.getProfile(),
-          api.getPreferences(),
-          api.systemStatus().catch(() => null),
-          api.listResources().catch(() => [] as Resource[]),
-        ]);
+
+    /*
+     * The blocking part: the profile and the preferences.
+     *
+     * The application cannot render without these two — the profile is
+     * the user, and the preferences carry the theme, the audiobook flag
+     * and the rest of the shell's settings.
+     *
+     * Both arrive with the **session**. `SessionContext` asks
+     * `/api/auth/bootstrap`, which answers with the session, the profile
+     * and the preferences in one response, so there is nothing left to
+     * wait for here — the values are already in hand by the time the
+     * session id appears.
+     *
+     * The client used to assemble these from three requests made in
+     * series: `whoami`, and only after it answered, the profile and the
+     * preferences. Two round trips sat on the critical path of the first
+     * paint, and the second pair could not even be *requested* until the
+     * first had answered. On a throttled mobile connection the session
+     * landed at 4.4s and the profile pair at 5.0s.
+     */
+    setUser(sessionUser);
+    setPrefs(sessionPrefs);
+    setInitError(null);
+
+    /*
+     * The non-blocking part: the status indicator and the resources.
+     *
+     * These run alongside the session rather than after it, and they
+     * update their own state when they arrive. A failure is not fatal —
+     * the status indicator simply does not appear, and the resource list
+     * stays empty until a route fetches it.
+     *
+     * `/api/system-status` used to be part of a `Promise.all` that gated
+     * the whole application. It reports whether the model runtime is
+     * reachable, which is a slow question to answer, and the entire first
+     * paint waited for it — about two seconds, measured. The status
+     * indicator it feeds is decorative: the shell renders perfectly well
+     * without it, and the prop is nullable for exactly that reason.
+     */
+    api
+      .systemStatus()
+      .then((s) => {
+        if (!cancelled) setSystemStatus(s);
+      })
+      .catch(() => undefined);
+
+    api
+      .listResources()
+      .then((r) => {
         if (cancelled) return;
-        setUser(u);
-        setPrefs(p);
-        if (s) setSystemStatus(s);
         setResources(r);
-        setInitError(null);
-      } catch (err) {
-        console.error('init failed', err);
-        // The gate below renders a spinner while `user`/`prefs` are
-        // null. If the init request FAILED, those two stay null
-        // forever and the spinner spins forever — the app looks like
-        // it is loading, with no error and no way forward. Record the
-        // failure so the gate can show it instead.
-        if (!cancelled) setInitError(err instanceof Error ? err.message : String(err));
-      }
-    })();
+        setResourcesLoaded(true);
+      })
+      .catch(() => {
+        // The list could not be fetched. It is still "not known" rather
+        // than "known to be empty", so the page says so rather than
+        // claiming the user has no resources.
+        if (!cancelled) setResourcesLoaded(true);
+      });
     return () => {
       cancelled = true;
     };
-  }, [sessionUserId]);
+  }, [sessionUserId, sessionUser, sessionPrefs]);
 
   useEffect(() => {
     if (!prefs) return;
@@ -342,12 +490,26 @@ export function AppInner() {
   // the sign-in form; only a signed-in user reaches the init gate,
   // where a genuine init failure is reported.
   if (sessionLoading) {
-    return <LoadingGate loading user={null} prefs={null} error={null} />;
+    return <LoadingGate loading user={null} prefs={null} error={null} routeName={route.name} />;
   }
 
   // No signed-in session → SignInPage.
+  //
+  // The page is a lazy chunk, so it needs a boundary of its own here:
+  // the route's boundary is further down and only wraps the rendered
+  // route, not this early return. The fallback is the loading gate, so
+  // the reader sees the same thing they would see while the session
+  // was being looked up.
   if (!sessionUser) {
-    return <SignInPage />;
+    return (
+      <Suspense
+        fallback={
+          <LoadingGate loading user={null} prefs={null} error={null} routeName={route.name} />
+        }
+      >
+        <SignInPage />
+      </Suspense>
+    );
   }
 
   // The session exists, so the session-scoped init fetch is expected
@@ -359,6 +521,7 @@ export function AppInner() {
         user={user}
         prefs={prefs}
         error={initError}
+        routeName={route.name}
       />
     );
   }
@@ -408,7 +571,13 @@ export function AppInner() {
       case 'chat':
         return <ChatPage route={route} prefs={prefs!} setPrefs={setPrefs} user={user!} resources={resources} setResources={setResources} systemStatus={systemStatus} onResolvedChatId={handleResolvedChatId} onChatResourcesChanged={handleChatResourcesChanged} />;
       case 'practice':
-        return <PracticePage resources={resources} questionId={route.questionId} />;
+        return (
+          <PracticePage
+            resources={resources}
+            resourcesLoaded={resourcesLoaded}
+            questionId={route.questionId}
+          />
+        );
       case 'resources':
         return <ResourcesPage user={user!} resources={resources} setResources={setResources} />;
       case 'profile':
@@ -456,11 +625,58 @@ export function AppInner() {
       <AppShell route={route} prefs={prefs} systemStatus={systemStatus} activeChatId={activeChatId} activeChatResourceIds={activeChatResourceIds}>
         <Suspense
           fallback={
-            <div style={{ padding: 24 }}>
-              <Skeleton w="40%" h={20} />
-              <div style={{ height: 12 }} />
-              <Skeleton w="100%" h={120} />
-            </div>
+            route.name === 'chat' ? (
+              /*
+               * The chat hero, painted while the chat chunk downloads.
+               *
+               * The hero is the chat route's largest contentful paint
+               * element and it is static text — no data, no session, no
+               * chat. It used to arrive inside the lazy chat chunk, which
+               * put seven hundred milliseconds between the chunk landing
+               * and the hero painting.
+               *
+               * The markup here is the same markup the chat page renders,
+               * so when the chunk arrives and takes over, the swap is
+               * invisible and costs no layout shift.
+               *
+               * The buttons are inert in this copy: the actions they
+               * perform — filling the composer and sending a suggestion —
+               * need the chat page's own state, which does not exist yet.
+               * They are still real buttons, so they are announced and
+               * focusable, and the chat page replaces them a moment
+               * later.
+               */
+              <ChatHero onSuggestedAction={() => {}} onPickDraft={() => {}} />
+            ) : (
+              <>
+                {/*
+                 * The route's header, painted while the route chunk
+                 * downloads. See `EagerRouteHeader` for why only some
+                 * routes paint one.
+                 */}
+                <EagerRouteHeader routeName={route.name} />
+                {/*
+                 * A route with no title of its own gets a placeholder
+                 * instead. The skeleton renders nothing for such a route,
+                 * and an entirely empty fallback would show the reader a
+                 * blank page while the chunk downloads.
+                 *
+                 * The `Skeleton` import here is also what keeps the
+                 * primitive in the entry chunk rather than in a shared
+                 * chunk of its own: a shared chunk would be added to every
+                 * route's dependency list, and the practice route's
+                 * largest contentful paint went from 2462ms to 2861ms
+                 * when that happened.
+                 */}
+                {!titleForRoute(route.name) && (
+                  <div style={{ padding: 24 }}>
+                    <Skeleton w="40%" h={20} />
+                    <div style={{ height: 12 }} />
+                    <Skeleton w="100%" h={120} />
+                  </div>
+                )}
+              </>
+            )
           }
         >
           {renderRoute()}
@@ -472,7 +688,27 @@ export function AppInner() {
         it survives route changes — playback persists when navigating
         from /chat to /practice and back.
       */}
-      <AudiobookPlayer enabled={Boolean(prefs.audiobook_enabled)} />
+      {/*
+        The player is mounted only when the audiobook preference is on,
+        and it is mounted after the page has painted.
+
+        `lazy()` defers the chunk's *download* until the component is
+        first rendered — but it is still rendered, because it was mounted
+        unconditionally with an `enabled` flag. A lazy component that is
+        mounted at all is a lazy component that is requested, so the
+        chunk was fetched on every route, by every reader, whether or
+        not they ever turn the audiobook on.
+
+        It landed on the critical path: the chunk was requested as soon
+        as the entry chunk had executed and finished downloading after
+        the route chunk, adding a request to the paint path of a route
+        that most readers will never hear a word of.
+
+        `DeferredAudiobookPlayer` waits for the browser to be idle
+        before rendering it, so the request happens after the page has
+        painted. The reader sees the chat first.
+      */}
+      <DeferredAudiobookPlayer enabled={Boolean(prefs.audiobook_enabled)} />
     </>
   );
 }

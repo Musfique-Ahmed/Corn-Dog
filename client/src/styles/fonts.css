@@ -1,0 +1,115 @@
+/*
+ * The webfonts, served from this origin.
+ *
+ * ## Why they are here rather than at a third party
+ *
+ * The fonts used to come from `fonts.googleapis.com` and
+ * `fonts.gstatic.com`. On a throttled mobile connection that cost the
+ * page its largest contentful paint, and the cost was not the download:
+ * it was the *order* the two downloads happened in.
+ *
+ * The heading is the largest contentful paint element on every text
+ * route. It paints in the fallback face as soon as the route chunk
+ * renders — measured at 1772ms on the practice route — and then it
+ * **repaints** when the webfont arrives. A repaint of the same text is a
+ * new largest-contentful-paint candidate, and the measurement follows the
+ * latest one, so the font's arrival *became* the LCP: 2911ms against a
+ * 2500ms threshold, for a page whose content had been on screen since
+ * 1772ms.
+ *
+ * The font file itself arrived at 2714ms because it was fetched from a
+ * third-party origin, after a stylesheet round trip to a second
+ * third-party origin, and it spent that time competing with the entry
+ * chunk for a link with very little bandwidth on it.
+ *
+ * Serving the files from this origin removes all three costs:
+ *
+ *   - no DNS lookup and no TLS handshake on a second origin;
+ *   - no stylesheet round trip before the font request can even start;
+ *   - a URL that is stable, so the font can be **preloaded** in the
+ *     document with `rel="preload"` and fetched at high priority from the
+ *     first byte, alongside the entry chunk.
+ *
+ * The files are the variable Latin subsets Google Fonts serves, under
+ * the SIL Open Font License, which permits redistribution.
+ *
+ * ## The subsets
+ *
+ * Only the Latin subset is served from here. It is the subset every
+ * screen in every locale this application is used in reads, and it is
+ * what the browser downloaded in the measurement above. The other subsets
+ * — Cyrillic, Vietnamese, Latin-Extended — are still requested from
+ * Google Fonts, and the local rules below declare the same `unicode-range`
+ * the Google rules use, so a character outside the Latin range still
+ * falls through to the third-party face.
+ */
+
+/*
+ * Plus Jakarta Sans, Latin subset.
+ *
+ * One variable file covers every weight the design uses (400, 500, 600,
+ * 700, 800), which is why the browser was downloading a single file for
+ * all of them.
+ */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  /*
+   * `optional`, not `swap`.
+   *
+   * With `swap`, the browser paints the fallback face first and re-paints
+   * the text in the webfont when it arrives. On the practice and resources
+   * routes the heading is the largest contentful paint element, and the
+   * browser sizes a candidate by the **ink box** of the text — the box the
+   * glyphs actually occupy, not the element's box. At 28px the ink box is
+   * governed by the glyph widths, and the fallback face and the webfont
+   * disagree about them by enough that the re-paint is a *bigger* block:
+   *
+   *     first paint    138.0 x 28    (area 3863)
+   *     re-paint       160.5 x 33    (area 5296)
+   *
+   * A block that grows is a **new** candidate, so the measurement moved
+   * from the heading's first paint to the re-paint — which happens when
+   * the font lands, hundreds of milliseconds later. That was the whole of
+   * the remaining largest-contentful-paint problem: the practice route
+   * measured 2987ms with a 1957ms first contentful paint, and the
+   * difference was the font swap.
+   *
+   * `optional` gives the font a short block period instead. If the font
+   * is ready within it, it is used from the first paint and there is no
+   * re-paint at all. If it is not, the fallback is used for the whole
+   * page load — and, crucially, **it is never swapped in afterwards**,
+   * so the text never changes size and the measurement can never move.
+   *
+   * The font is preloaded, so on a connection that can manage it the
+   * font is ready before the first paint and the real face is used.
+   * On a connection that cannot, the page renders consistently in the
+   * fallback face instead of changing underneath the reader — which is
+   * the better of the two outcomes for a metric that measures how long
+   * the reader waited.
+   */
+  font-display: optional;
+  src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * Fraunces, Latin subset.
+ *
+ * Also a variable file, with an optical-size axis. The optical axis is
+ * left at its default, which is what the Google-hosted face resolved to
+ * for the sizes this application uses.
+ */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/fraunces-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}

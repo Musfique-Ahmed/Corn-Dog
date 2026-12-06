@@ -56,7 +56,7 @@ const QUERIES = [
     match: /FROM users WHERE email = \$1/i,
     rowsByUser: (_u: string, params: unknown[]) => [
       {
-        id: 'user-1',
+        id: '00000000-0000-4000-c000-000000000001',
         email: String(params[0]),
         name: 'Test',
         role: 'student',
@@ -170,10 +170,10 @@ test('the generation allowance is exhausted and the next attempt is refused', as
   const restore = withTierLimit('generation', 2);
   try {
     await withHarness(async (h) => {
-      h.setCaller(harnessUser('user-1', 'student'));
+      h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
       for (let i = 0; i < 2; i++) {
         const res = await h.post('/api/chat/stream', {
-          chat_id: 'chat-1',
+          chat_id: '00000000-0000-4000-d000-000000000001',
           message: 'hello',
         });
         assertStrict.notEqual(
@@ -183,7 +183,7 @@ test('the generation allowance is exhausted and the next attempt is refused', as
         );
       }
       const refused = await h.post('/api/chat/stream', {
-        chat_id: 'chat-1',
+        chat_id: '00000000-0000-4000-d000-000000000001',
         message: 'hello',
       });
       assertStrict.equal(refused.status, 429);
@@ -201,7 +201,7 @@ test('the ingestion allowance is exhausted and the next attempt is refused', asy
   const restore = withTierLimit('ingestion', 2);
   try {
     await withHarness(async (h) => {
-      h.setCaller(harnessUser('user-1', 'student'));
+      h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
       for (let i = 0; i < 2; i++) {
         const res = await h.post('/api/resources/url', {
           url: 'https://example.org/guideline.pdf',
@@ -230,20 +230,20 @@ test("one user's exhaustion does not refuse a second user", async () => {
   const restore = withTierLimit('generation', 2);
   try {
     await withHarness(async (h) => {
-      h.setCaller(harnessUser('user-1', 'student'));
+      h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
       for (let i = 0; i < 2; i++) {
-        await h.post('/api/chat/stream', { chat_id: 'chat-1', message: 'hi' });
+        await h.post('/api/chat/stream', { chat_id: '00000000-0000-4000-d000-000000000001', message: 'hi' });
       }
       const refused = await h.post('/api/chat/stream', {
-        chat_id: 'chat-1',
+        chat_id: '00000000-0000-4000-d000-000000000001',
         message: 'hi',
       });
       assertStrict.equal(refused.status, 429);
 
       // A different signed-in user has their own allowance.
-      h.setCaller(harnessUser('user-2', 'student'));
+      h.setCaller(harnessUser('00000000-0000-4000-c000-000000000002', 'student'));
       const allowed = await h.post('/api/chat/stream', {
-        chat_id: 'chat-2',
+        chat_id: '00000000-0000-4000-d000-000000000002',
         message: 'hi',
       });
       assertStrict.notEqual(
@@ -262,7 +262,7 @@ test('an exhausted tier does not refuse a different tier', async () => {
   const restoreGeneration = withTierLimit('generation', 50);
   try {
     await withHarness(async (h) => {
-      h.setCaller(harnessUser('user-1', 'student'));
+      h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
       await h.post('/api/auth/login', { email: 'a@b.co', password: 'wrong' });
       const refused = await h.post('/api/auth/login', {
         email: 'a@b.co',
@@ -272,7 +272,7 @@ test('an exhausted tier does not refuse a different tier', async () => {
 
       // The generation allowance is untouched.
       const allowed = await h.post('/api/chat/stream', {
-        chat_id: 'chat-1',
+        chat_id: '00000000-0000-4000-d000-000000000001',
         message: 'hi',
       });
       assertStrict.notEqual(allowed.status, 429);
@@ -341,7 +341,7 @@ test('the general allowance is exhausted and the next request is refused', async
   const restore = withTierLimit('general', 3);
   try {
     await withHarness(async (h) => {
-      h.setCaller(harnessUser('user-1', 'student'));
+      h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
       for (let i = 0; i < 3; i++) {
         const res = await h.get('/api/cohorts');
         assertStrict.notEqual(res.status, 429, `attempt ${i + 1} was refused`);
@@ -382,13 +382,13 @@ test('the limiter keys on the signed-in user, not the address', async () => {
     await withHarness(async (h) => {
       // Two different users from the same address each get their own
       // allowance.
-      h.setCaller(harnessUser('user-1', 'student'));
+      h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
       await h.get('/api/cohorts');
       await h.get('/api/cohorts');
       const refused = await h.get('/api/cohorts');
       assertStrict.equal(refused.status, 429, 'the first user was not refused');
 
-      h.setCaller(harnessUser('user-2', 'student'));
+      h.setCaller(harnessUser('00000000-0000-4000-c000-000000000002', 'student'));
       const allowed = await h.get('/api/cohorts');
       assertStrict.notEqual(
         allowed.status,

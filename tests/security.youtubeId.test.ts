@@ -61,8 +61,8 @@ const QUERIES: QueryAnswer[] = [
     match: /INSERT INTO resources/i,
     rows: [
       {
-        id: 'resource-1',
-        user_id: 'user-1',
+        id: '00000000-0000-4000-b000-000000000001',
+        user_id: '00000000-0000-4000-c000-000000000001',
         name: 'YouTube resource',
         type: 'youtube',
         subject: null,
@@ -98,7 +98,7 @@ const QUERIES: QueryAnswer[] = [
     match: /FROM users WHERE id = \$1/i,
     rows: [
       {
-        id: 'user-1',
+        id: '00000000-0000-4000-c000-000000000001',
         email: 'user-1@trustcal.local',
         name: 'User One',
         role: 'student',
@@ -197,7 +197,7 @@ async function withStubbedFetch(fn: () => Promise<void>): Promise<void> {
 async function withHarness(fn: (h: Harness) => Promise<void>): Promise<void> {
   await withStubbedFetch(async () => {
     const h = await startHarness({
-      caller: harnessUser('user-1', 'student'),
+      caller: harnessUser('00000000-0000-4000-c000-000000000001', 'student'),
       queries: QUERIES,
     });
     try {

@@ -1,0 +1,898 @@
+/**
+ * Critical CSS — GENERATED FILE. DO NOT EDIT BY HAND.
+ *
+ * Regenerate with: `node scripts/gen-critical-css.cjs`
+ *
+ * ## Why this file exists
+ *
+ * The full stylesheet was 114KB and was linked as a plain
+ * `<link rel="stylesheet">`. That is a **render-blocking** resource: the
+ * browser will not paint until it has been fetched and parsed. On a
+ * throttled mobile connection that cost ~1.6s of first contentful paint
+ * before a single pixel appeared.
+ *
+ * The fix is the standard two-part split:
+ *
+ * 1. The rules needed to paint the first screen are **inlined** into the
+ *    HTML by `scripts/inline-critical-css.mjs`, so they are available the
+ *    instant the document parses — no extra round trip.
+ * 2. The full stylesheet is still linked, but **non-render-blocking**, so it
+ *    downloads in parallel and applies when it arrives.
+ *
+ * ## What belongs in here
+ *
+ * Only the rules that affect the first screen's geometry and colour:
+ *
+ * - the design tokens (`:root` and `[data-theme="dark"]`)
+ * - the base reset and the root's height
+ * - the app-shell grid and the sidebar/panel visibility rules
+ *
+ * ## What must NOT go in here
+ *
+ * Component styles. The full sheet loads asynchronously, and a rule that is
+ * not in this file is not applied at first paint. That is fine for a
+ * component (it appears a moment later, fully styled) but not for the
+ * shell — its absence would show as a layout jump.
+ *
+ * ## Why it is generated
+ *
+ * Every declaration here is copied **verbatim** from `global.css` by the
+ * generator. A token copied by hand drifts by one digit eventually, and a
+ * drifted token repaints the page when the full sheet arrives.
+ * `global.css` remains the source of truth and still contains these rules,
+ * so the full sheet alone renders the application correctly — this file only
+ * makes the first paint earlier.
+ *
+ * `tests/client/criticalCss.test.ts` asserts that the two stay in sync.
+ */
+
+@font-face {
+  font-family: 'Jakarta Fallback';
+  src: local('Segoe UI Bold'), local('Segoe UI'), local('system-ui'), local('Helvetica Neue Bold'), local('Helvetica Neue'), local('Liberation Sans Bold'), local('Liberation Sans'), local('Arial Bold'), local('Arial');
+  font-weight: 100 900;
+  /*
+   * ONE `size-adjust`, for every weight.
+   *
+   * This used to be three faces — 100–599 at 102.45%, 600 at 110.72%,
+   * and 601–900 at 109.94% — because the ratio between the local font and
+   * the webfont is not constant across the weights: Segoe UI's width
+   * distribution differs from Plus Jakarta Sans's, and the browser applies
+   * its own weight selection on top of the adjustment.
+   *
+   * **That was the bug, and it was not a layout-shift bug. It was a
+   * largest-contentful-paint bug.**
+   *
+   * The browser matches a weight request against the faces it has, and it
+   * may *clamp* the request into the nearest declared range. A weight-700
+   * request — which is the page heading — could therefore be served by the
+   * 100–599 face while that was the only one loaded, and by the 601–900
+   * face once it had loaded.
+   *
+   * Measured on the practice route, under Lighthouse's mobile throttling:
+   *
+   *     1996ms   ink 93.47 x 33   (the 100–599 face, size-adjust 102.45%)
+   *     2876ms   ink 109.05 x 39  (the 601–900 face, size-adjust 109.94%)
+   *
+   * The heading grew by 17% when the second face arrived. The browser
+   * sizes a largest-contentful-paint candidate by the **ink box** of the
+   * text, so a block that grows becomes a *new* candidate, and the
+   * measurement moved from the heading's first paint to its second. That
+   * second paint is the webfont swap — the repaint that happens when the
+   * font arrives — so the practice route's measurement was the font's
+   * arrival plus about a second, every time it was measured.
+   *
+   * One value removes the possibility: whichever face the browser picks
+   * renders the same width, so the swap cannot change the block's size,
+   * so the swap cannot become the measurement.
+   *
+   * The value is 92%, and the rule it satisfies is this: **the fallback's
+   * ink box must never be smaller than the webfont's.** If the webfont
+   * makes the block *larger* when it swaps in, the swap is a new
+   * candidate and the measurement moves onto it — which is exactly what
+   * a smaller adjustment caused. Measured across the five weights the
+   * design uses, with the webfont's ink box at 291.5 x 31 for the regular
+   * weights and 308.6 x 31 for the bold ones:
+   *
+   *     adjust    fallback ink   versus the webfont
+   *        88%    296.7 x 31     equal in height, NARROWER at bold
+   *        92%    310.0 x 33     larger at every weight
+   *        96%    323.2 x 34     larger at every weight
+   *
+   * At 88% the height matches exactly but the width is 12px short at the
+   * bold weights, so the swap *grew* the block and the measurement moved
+   * onto it — the practice route's largest contentful paint went from
+   * 2859ms to 3182ms. At 92% the fallback is larger than the webfont at
+   * every weight, so the swap can only shrink the block, and a block that
+   * shrinks is not a new candidate.
+   *
+   * The ink box is larger than the webfont's, but the **line box** is
+   * not: `ascent-override` and `descent-override` pin the line box to
+   * the webfont's metrics, so no line reflows when the font arrives. The
+   * extra ink box is invisible — it is the space the glyphs occupy
+   * inside the line, not the space the line takes.
+   */
+  size-adjust: 92%;
+  ascent-override: 104.00%;
+  descent-override: 22.00%;
+  line-gap-override: 0.00%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fraunces Fallback';
+  /*
+   * Times New Roman matches Fraunces's advance widths exactly — the
+   * measured ratio is 100.00% at every weight the design uses (400, 500,
+   * 600, 700). It is therefore first in the `local()` list and needs no
+   * `size-adjust` at all.
+   *
+   * Georgia is the second choice, and it is *not* a match: at 91.00% for
+   * the regular weights and 82.94% for the semibold ones, a Georgia-only
+   * device would reflow when the webfont arrives. It is still listed, so
+   * a device without Times New Roman gets a serif rather than the
+   * browser's default — and the `size-adjust` below is set to the
+   * regular-weight Georgia ratio, which is the closer of the two.
+   */
+  src: local('Times New Roman'), local('Times'), local('Liberation Serif'), local('Georgia'), local('Iowan Old Style'), local('Apple Garamond');
+  size-adjust: 100%;
+  ascent-override: 91.00%;
+  descent-override: 24.00%;
+  line-gap-override: 0.00%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  
+  font-display: optional;
+  src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/fraunces-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Light theme — fully neutral grayscale. No warm cream, no teal.
+     Surfaces use cool grays; brand primary is near-black; accent is a
+     single neutral-leaning indigo-slate. Same hue family across light
+     and dark so the only thing that changes is luminance. */
+  --bg: #F7F7F8;
+  --surface: #FFFFFF;
+  --surface-secondary: #F1F2F4;
+  --surface-elevated: #FFFFFF;
+  --primary: #0F1115;
+  --primary-hover: #262931;
+  --primary-text: #FFFFFF;
+  --accent: #3D4E6B;
+  --accent-hover: #2E3D58;
+  --accent-soft: rgba(61, 78, 107, .12);
+  --text-primary: #0F1115;
+  --text-secondary: #525866;
+  /* F4-T6 — `#6B7280` measured 4.32:1 against `--surface-secondary`,
+     which is the surface the sidebar labels, the placeholder text and
+     the low-emphasis captions all sit on. Darkened to `#6A6C80`, which
+     measures 4.61:1 there and 4.82:1 on `--bg`. */
+  --text-tertiary: #6A6C80;
+  --border: rgba(15, 17, 21, .10);
+  --border-strong: rgba(15, 17, 21, .20);
+  --success: #1F754D;
+  --warning: #9D541B;
+  --danger: #B0344A;
+  /* Phase M.G.8 — subtle backgrounds for tonal toast surfaces. Picked
+     to be readable on the neutral `--bg` while still tinting clearly. */
+  --accent-subtle: rgba(61, 78, 107, 0.10);
+  --success-subtle: #E6F4ED;
+  --danger-subtle: #FAEAE3;
+  --warning-subtle: #F6EEDC;
+  --info-subtle: #E7EEFB;
+  --chip-bg: #F1F2F4;
+  --input-bg: #FFFFFF;
+
+  /* Inner highlight + shadow color extracted from inline literals so
+     card top-edges, brand-mark inner glow, and shadow tints all share
+     one source. */
+  --inner-highlight: rgba(255, 255, 255, 0.4);
+  --shadow-color: rgba(15, 17, 21, 0.08);
+
+  --shadow-sm: 0 1px 2px var(--shadow-color);
+  --shadow-md: 0 6px 20px rgba(15, 17, 21, 0.14);
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  /* Phase B — radius scale (additive, does not break existing consumers) */
+  --radius-xs: 4px;
+  --radius-pill: 999px;
+
+  /* The adjusted fallback faces come first: they are metric-matched to the
+     webfont, so swapping to the webfont does not reflow the text. See the
+     "Metric-adjusted fallback faces" block above. */
+  --font-sans: 'Plus Jakarta Sans', 'Jakarta Fallback', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* --- Word spacing ---------------------------------------------------
+     Plus Jakarta Sans has an unusually narrow space: 0.143em, against
+     0.26em for system-ui and 0.278em for Arial. The design system's
+     negative tracking (-0.015em on the body, -0.025em on an h1) is
+     applied to *every* glyph advance, the space included, so the
+     effective word space fell to 2.19px at 13px — narrower than the
+     3px gap between two letters. Multi-word labels therefore read as
+     one word: "My Resources" rendered as "MyResources", "Add Resources"
+     as "AddResources".
+
+     This correction restores the word boundary without loosening the
+     letter tracking, which is what the negative tracking is there for.
+     The value is measured, not guessed: at 13px it lifts the word space
+     from 2.19px to 4.53px, which is 1.5x the letter gap — the point at
+     which a reader sees two words rather than one. At 24px it gives
+     6.93px, against the 6.24px system-ui would give. */
+  --word-space: 0.18em;
+
+  /* The tracking scale. Kept as tokens because the values are load-
+     bearing: the negative values are what make a large heading feel
+     set rather than typed, and they are the reason the word-space
+     correction above is needed. */
+  --tracking-tight: -0.025em;   /* h1 */
+  --tracking-snug: -0.02em;     /* h2 */
+  --tracking-normal: -0.015em;  /* headings, body */
+  --tracking-wide: 0.06em;      /* uppercase labels */
+  --tracking-wider: 0.08em;     /* eyebrows, brand tagline */
+
+  /* Phase V.A — display serif (assistant headings, stat values, page h1). Variable Fraunces
+     with the opsz axis — large uses opsz 144, small uses opsz 9. */
+  --font-display: 'Fraunces', 'Fraunces Fallback', 'Iowan Old Style', 'Apple Garamond', Georgia, 'Times New Roman', serif;
+
+  --sidebar-width: 264px;
+  /* Phase 3.5 — intelligence panel width now scales gently with the
+     viewport: 280px on smaller desktops, 22vw on wide ones, capped at
+     360px so the right rail never crowds the main column. */
+  --intelligence-width: clamp(280px, 22vw, 360px);
+
+  /* Phase B — semantic aliases bridge warm + cool and let primitives swap
+     without rewriting every rule. */
+  --surface-1: var(--bg);
+  --surface-2: var(--surface);
+  --surface-3: var(--surface-secondary);
+  --surface-inverse: #14161c;
+  --border-1: var(--border);
+  --border-2: var(--border-strong);
+  --text-1: var(--text-primary);
+  --text-2: var(--text-secondary);
+  --text-3: var(--text-tertiary);
+  --text-inverse: #F6FBF7;
+  --info: #2563eb;
+  --shadow-lg: 0 18px 48px rgba(15, 17, 21, 0.22);
+
+  /* Phase B — control hit-targets (mobile-first ≥ 36px; ≥ 44px for primary actions). */
+  --control-sm: 28px;
+  --control-md: 36px;
+  --control-lg: 44px;
+  --control-touch: 44px; /* mobile minimum */
+
+  /* Phase B — typography scale (used by primitives; not yet enforced globally). */
+  --font-xs: 12px;
+  --font-sm: 13px;
+  --font-md: 14px;
+  --font-lg: 16px;
+  --font-xl: 20px;
+  --font-2xl: 24px;
+  --font-3xl: 32px;
+  --lh-tight: 1.25;
+  --lh-normal: 1.5;
+  --lh-loose: 1.7;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Phase B — spacing rhythm (4px base). */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* Phase B — motion. */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Phase V.A — AI in-flight accent. Reserved for streaming, correct-celebration,
+     and weak-topic signals. A separate axis from --accent so the surprise stays.
+
+     F4-T6 — `#B8863B` measured 2.74:1 as the paraphrase chip's text against
+     the chip's own background, and only 3.01:1 against `--bg`. The amber is
+     darkened to `#9A5538`, which measures 4.60:1 against its own tint and
+     5.26:1 against `--bg`. `--accent` itself already met the threshold and
+     was left alone. */
+  --accent-ai:        #9A5538;
+  --accent-ai-hover:  #80442D;
+  --accent-ai-soft:   rgba(154, 85, 56, 0.14);
+  --accent-ai-subtle: rgba(154, 85, 56, 0.10);
+
+  /* Phase V.A — Scite-style evidence classification chips.
+     direct=teal (verbatim); paraphrase=amber (model rewrote);
+     synthesis=violet (composed from multiple sources); secondary=warm (background).
+
+     F4-T6 — each chip's text was measured against the chip's own background,
+     which is a 10%-alpha tint of the chip's own colour composited over `--bg`.
+     All four failed the 4.5:1 threshold for body text in this theme. The
+     four colours were darkened and their tints re-based on the new values;
+     each chip now measures at least 4.60:1 against its own background. */
+  --evidence-direct:            var(--success);
+  --evidence-direct-subtle:     rgba(31, 117, 77, 0.10);
+  --evidence-paraphrase:        var(--accent-ai);
+  --evidence-paraphrase-subtle: rgba(154, 85, 56, 0.10);
+  --evidence-synthesis:         #6B50D4;
+  --evidence-synthesis-subtle:  rgba(107, 80, 212, 0.10);
+  --evidence-secondary:         var(--warning);
+  --evidence-secondary-subtle:  rgba(157, 84, 27, 0.10);
+
+  /* Phase V.A — dot-grid background for empty states. Pure CSS, no asset. */
+  --dot-grid-color: rgba(15, 17, 21, 0.16);
+  --dot-grid-size:  24px;
+
+  /* Phase V.A — three-step warm-cream ladder (V.F). The cream ladder has been
+     collapsed onto the neutral surface tokens. The variable names are kept
+     (aliased) so every existing `var(--surface-cream*)` consumer continues to
+     work without rewrite. --surface-cream-deep now serves as a deeper neutral
+     (border tone) for cream-on-cream compositions. */
+  --surface-cream-deep: var(--border-strong);
+  --surface-cream:      var(--surface-secondary);
+  --surface-cream-soft: var(--bg);
+  --surface-pure:       var(--surface-elevated);
+}
+
+[data-theme="dark"] {
+  /* Phase V.B — dark mode mirrors the light palette but at lower luminance.
+     Same neutral hue family; --surface-elevated is intentionally distinct
+     from --bg so cards lift off the page. --primary inverts to a near-white
+     so "user message" bubbles stay visually distinct from the page bg. */
+  --bg: #0E1014;
+  --surface: #181B21;
+  --surface-secondary: #20242C;
+  --surface-elevated: #1C1F26;
+  --primary: #F4F5F7;
+  --primary-hover: #D8DBE2;
+  --primary-text: #0E1014;
+  --accent: #8AA0C0;
+  --accent-hover: #A4B6D2;
+  --accent-soft: rgba(138, 160, 192, .16);
+  --text-primary: #E7E9EE;
+  --text-secondary: #A4A9B5;
+  /* F4-T6 — `#7A8190` measured 3.98:1 against `--surface-secondary`,
+     the surface the sidebar labels and the low-emphasis captions sit on.
+     Here the correction is to LIGHTEN, not darken: the theme is dark,
+     so the muted token has to move away from the background. `#7D8F92`
+     measures 4.60:1 against `--surface-secondary` and 5.64:1 against
+     `--bg`. */
+  --text-tertiary: #7D8F92;
+  --border: rgba(231, 233, 238, .12);
+  --border-strong: rgba(231, 233, 238, .22);
+  --success: #5BB585;
+  --warning: #E0B36B;
+  --danger: #E3927E;
+  --chip-bg: #20242C;
+  --input-bg: #20242C;
+
+  --inner-highlight: rgba(255, 255, 255, 0.04);
+  --shadow-color: rgba(0, 0, 0, 0.45);
+
+  --shadow-sm: 0 1px 2px var(--shadow-color);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.45);
+
+  /* Phase B — dark theme tokens for the primitive library. */
+  --surface-inverse: #14161c;
+  --text-inverse: #F6FBF7;
+  --info: #5b8def;
+
+  /* Phase V.A — dark theme parity for amber/evidence/cream-ladder tokens. */
+  --accent-ai:        #F0C76A;
+  --accent-ai-hover:  #FFDB8C;
+  --accent-ai-soft:   rgba(240, 199, 106, 0.18);
+  --accent-ai-subtle: rgba(240, 199, 106, 0.12);
+
+  --evidence-direct:            #5BB585;
+  --evidence-direct-subtle:     rgba(91, 181, 133, 0.14);
+  --evidence-paraphrase:        #F0C76A;
+  --evidence-paraphrase-subtle: rgba(240, 199, 106, 0.14);
+  --evidence-synthesis:         #B8A8FF;
+  --evidence-synthesis-subtle:  rgba(184, 168, 255, 0.14);
+  --evidence-secondary:         #E0B36B;
+  --evidence-secondary-subtle:  rgba(224, 179, 107, 0.14);
+
+  --dot-grid-color: rgba(231, 233, 238, 0.10);
+
+  /* Cream ladder aliases — point at the dark-mode neutral surfaces so
+     existing consumers see the dark palette without further rewrites.
+     --surface-cream-deep → --border-strong gives a sharper neutral edge. */
+  --surface-cream-deep: var(--border-strong);
+  --surface-cream:      var(--surface-secondary);
+  --surface-cream-soft: var(--bg);
+  --surface-pure:       var(--surface-elevated);
+
+  /* Subtle tonal surfaces (Phase M.G.8) — darker tinted backgrounds that
+     still read on the neutral `--bg` #0E1014. */
+  --accent-subtle: rgba(138, 160, 192, 0.14);
+  --success-subtle: rgba(91, 181, 133, 0.14);
+  --danger-subtle: rgba(227, 146, 126, 0.14);
+  --warning-subtle: rgba(224, 179, 107, 0.14);
+  --info-subtle: rgba(91, 141, 239, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01", "cv11";
+  /* The word-space correction. Applied on the root so every element
+     inherits it, including the ones that set their own tracking. */
+  word-spacing: var(--word-space);
+}
+
+/* The form controls need the correction restored by hand.
+
+   The user-agent stylesheet resets `word-spacing` (and
+   `letter-spacing`) to `normal` on `<button>`, `<select>`, `<input>`
+   and `<textarea>`. Those are *author-level* defaults in the UA sheet,
+   so they beat the inherited value — the root's correction never
+   reaches a button.
+
+   The consequence was that every button and every dropdown in the
+   application rendered its label with the font's bare space advance:
+   Plus Jakarta Sans's space is 0.143em, less than half what a
+   standard UI font provides, so "Add Resources" read as
+   "AddResources" and "All types" read as "Alltypes". The prose
+   around them was fine, which is why the defect was easy to miss —
+   the label looked correct until the two were put side by side.
+
+   `inherit` restores the root's value. It is applied to the elements
+   rather than to a class, because a class would miss the controls
+   that are not built from a primitive — a bare `<button>` in a
+   feature, a native `<select>` in a form nobody touched. */
+button,
+select,
+input,
+textarea,
+option,
+optgroup {
+  word-spacing: inherit;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  color: var(--text-1);
+  letter-spacing: var(--tracking-normal);
+  line-height: 1.25;
+  margin: 0 0 12px;
+}
+
+h1 { font-size: var(--font-3xl, 32px); letter-spacing: var(--tracking-tight); }
+h2 { font-size: var(--font-2xl, 24px); letter-spacing: var(--tracking-snug); }
+h3 { font-size: var(--font-lg, 16px); }
+h4 { font-size: var(--font-md, 14px); }
+
+p { margin: 0 0 12px; }
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+
+a:hover { color: color-mix(in srgb, var(--accent) 75%, var(--bg)); }
+
+::selection {
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+
+#root {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--intelligence-width);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.app-shell.no-intel {
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+}
+
+.app-shell.no-sidebar {
+  grid-template-columns: minmax(0, 1fr) var(--intelligence-width);
+}
+
+.app-shell.solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/*
+ * The grid items must be allowed to shrink below their content's width.
+ *
+ * A grid item's `min-width` is `auto` by default, which means "at least as
+ * wide as my content". The content here is a page of text — a long
+ * question, a wide table — and the item's min-content width came to 813px
+ * on a 412px phone.
+ *
+ * That pushed the `1fr` track out to 813px too, because `1fr` is
+ * `minmax(auto, 1fr)` and the `auto` minimum is the item's min-content
+ * width. The whole document then laid out at 813px: `window.innerWidth`
+ * reported 841 instead of 412, the page scrolled sideways, and every text
+ * block was measured against a viewport nearly twice as wide as the
+ * screen — which is also why the page's largest contentful paint was a
+ * line of body text rather than the page's heading.
+ *
+ * `minmax(0, 1fr)` removes the automatic minimum, so the track is
+ * exactly the leftover space and the content inside it wraps or is
+ * clipped instead of stretching the page.
+ */
+.app-shell > * {
+  min-width: 0;
+}
+
+/* Mobile-first: hide sidebar & intelligence on small screens by default. */
+.sidebar { display: none; }
+.intelligence-panel { display: none; }
+
+@media (min-width: 760px) {
+  /* Tablet: show sidebar OR intelligence, depending on shell variant. */
+  .app-shell, .app-shell.no-intel {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--intelligence-width);
+  }
+  .app-shell.no-sidebar { grid-template-columns: minmax(0, 1fr) var(--intelligence-width); }
+  .app-shell.solo { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { display: flex; }
+  .intelligence-panel { display: flex; }
+}
+
+@media (min-width: 1120px) {
+  /* Desktop: same layout as tablet, but intelligence is fully visible too. */
+  .app-shell, .app-shell.no-intel {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--intelligence-width);
+  }
+  .app-shell.no-sidebar { grid-template-columns: minmax(0, 1fr) var(--intelligence-width); }
+  .app-shell.solo { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { display: flex; }
+  .intelligence-panel { display: flex; }
+}
+
+/* At medium widths (760–1119), the intelligence panel would crowd the chat.
+   Hide the right column, keep the sidebar + main. */
+@media (min-width: 760px) and (max-width: 1119px) {
+  .app-shell, .app-shell.no-intel {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  }
+  .app-shell.no-sidebar { grid-template-columns: minmax(0, 1fr); }
+  .intelligence-panel { display: none; }
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  background: var(--bg);
+}
+
+@media (max-width: 759px) {
+  .bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    /*
+     * The height is fixed rather than derived from the content.
+     *
+     * The bar is `position: fixed` and spans the full viewport width, so
+     * when its height changed, the whole bar moved. The height used to
+     * come from its content — the icon, the gap, the label's line box, and
+     * the vertical padding — and the label's line box changed when the
+     * webfont swapped in. That produced a layout shift of 0.071, which is
+     * three quarters of the entire "good" CLS budget spent on a three
+     * pixel movement of a navigation bar.
+     *
+     * Pinning the height means the font swap cannot move it. The buttons
+     * are given the same height and centre their content, so the labels
+     * sit where they did before.
+     */
+    height: 58px;
+    box-sizing: border-box;
+    align-items: stretch;
+  }
+  .bottom-nav button {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 10px 4px;
+    height: 100%;
+    justify-content: center;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-secondary);
+  }
+  .bottom-nav button.active { color: var(--accent); }
+  /* Clears the fixed bottom nav, whose height is pinned at 58px. */
+  .main { padding-bottom: 64px; }
+}
+
+@media (max-width: 759px) {
+  /* The structural mobile-hide rules live here as a single consolidated
+     block. Where a class is already styled in a top-of-file mobile query,
+     the bottom block WINS by cascade order (same specificity). */
+  .app-shell { grid-template-columns: minmax(0, 1fr); }
+  .mode-toggle button { font-size: 12px; padding: 6px 10px; }
+  .mcq-option { font-size: 14px; padding: 10px 12px; }
+  .page { padding: 18px 14px; }
+  .date-range-filter .mode-toggle button { padding: 6px 10px; font-size: 12px; }
+
+  /* Bottom-nav visibility & safe-area pad on the chat composer.
+     Phase 8 — composer: add bottom padding so the textarea doesn't slide
+     under the bottom nav + iOS home indicator. Nav is 56px + safe-area. */
+  .composer {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 8px);
+  }
+
+  /* Phase J.2 — bump composer send/stop buttons to 44px hit targets on mobile. */
+  .composer .btn--md,
+  .composer .btn--sm {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Mobile chat header: title shrinks + mode toggle compact, prevents
+     the row from exceeding 759px and pushing the page horizontally. */
+  .chat-header {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .chat-header .title { min-width: 0; flex: 1 1 100%; }
+  .chat-header > .mode-toggle,
+  .chat-header > .audiobook-toggle { flex: 0 1 auto; }
+  .mode-toggle button { padding: 6px 10px; font-size: 12px; }
+
+  /* Practice page header on mobile: same shrink/wrap treatment. */
+  .page-header { flex-wrap: wrap; gap: 8px; }
+  /* The action controls are nested inside `.page-header__actions`, not
+     direct children of the header, so the rule has to reach the wrapper
+     to let the controls sit beside the heading instead of forcing a
+     second line. The old `.page-header > .mode-toggle` selector never
+     matched anything. */
+  .page-header__actions { flex: 0 1 auto; min-width: 0; }
+  .page-header__actions > .mode-toggle { flex: 0 1 auto; }
+
+  /* Resource chip strip on mobile: keep chips from forcing horizontal
+     scroll on the page. flex-wrap already set, but cap min-width so
+     "Add Resource" button doesn't expand to fit its label. */
+  .resource-chip-strip { padding: 10px 14px; }
+  .resource-chip-strip .chip { max-width: 160px; }
+
+  /* Chat composer on mobile: prevent textarea from forcing hScroll. */
+  .composer-inner { max-width: 100%; }
+  .composer textarea { max-width: 100%; }
+
+  /* Settings shell collapses to a single column on mobile so the
+     left nav doesn't squeeze the form into a horizontal overflow. */
+  .settings-shell {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 18px 14px;
+  }
+  .settings-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+  .settings-nav .row { white-space: nowrap; }
+
+  /* Practice: chips inside the "ground in resources" picker wrap;
+     the input + select widths also need to stay within the viewport. */
+  .page input,
+  .page select,
+  .page textarea { max-width: 100%; }
+
+  /* The structural fix for every page-level hScroll on mobile: pages
+     and their long content must respect their parent's width. Without
+     `min-width: 0` the flex/grid child's intrinsic width is `auto` (the
+     widest child's width) so it overflows; with `width: 100%` the page
+     can never exceed its grid cell. */
+  .app-shell, .app-shell.no-intel, .app-shell.no-sidebar, .app-shell.solo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intelligence-panel, .sidebar { display: none; }
+  .page,
+  .page-body,
+  .page-header,
+  .card { min-width: 0; max-width: 100%; }
+  .page { width: 100%; box-sizing: border-box; }
+  .settings-section .row { flex-wrap: wrap; gap: 8px; }
+  .settings-section .row > .input,
+  .settings-section .row > .select { min-width: 0; flex: 1 1 200px; }
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-5);
+  flex-wrap: wrap;
+}
+.page-header__main { min-width: 0; }
+
+.page-header__right {
+  margin-top: 10px;
+}
+.page-header__eyebrow {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.page .page-header__title,
+.route-title-skeleton .page-header__title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.2;
+}
+.page-header__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.page-body {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.page-body--narrow { max-width: 720px; }
+.page-body--wide { max-width: 1280px; }
+.page-body--full { max-width: 100%; }
+
+@media (max-width: 759px) {
+  .page-header__actions { flex: 0 1 auto; min-width: 0; }
+  .page-header__actions > .mode-toggle { flex: 0 1 auto; }
+}
+
+@media (max-width: 759px) {
+  
+  .page-header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: var(--sp-3) 0; margin-bottom: var(--sp-3); }
+  
+  .page .page-header__title,
+  .route-title-skeleton .page-header__title { font-size: 28px; }
+}
+
+/* Layout-level styles for the top bar, bottom nav, and any
+   single-purpose layout chrome that doesn't fit the global system. */
+
+.mobile-top-bar {
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  /*
+   * The height is pinned so the webfont swap cannot move the bar.
+   *
+   * The bar's height used to come from its content, and the title's line
+   * box changed when the webfont replaced the fallback. The bar is
+   * sticky, so a change in its height moves everything below it. The
+   * padding already fixes the vertical space; this fixes the line box
+   * the title sits in.
+   */
+  line-height: 20px;
+}
+
+.mobile-top-bar__hamburger {
+  background: transparent;
+  border: none;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mobile-top-bar__hamburger:hover {
+  background: var(--surface-secondary);
+}
+
+.mobile-top-bar__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.mobile-top-bar__brand-mark {
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--primary-text);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}

@@ -12,6 +12,15 @@ import { FocusedQuestionTab } from './practice/FocusedQuestionTab';
 interface Props {
   resources: Resource[];
   /**
+   * Whether the resource list has been fetched.
+   *
+   * The list is empty until the request returns, and "empty" is not the
+   * same as "there are none". The tab that offers the resource chips
+   * needs to tell those apart, so that it does not claim the user has no
+   * resources before it has looked.
+   */
+  resourcesLoaded: boolean;
+  /**
    * `#/practice/<questionId>` — a deep link into one assigned
    * question. When it is present the page shows that question alone,
    * instead of the tabbed shell.
@@ -57,7 +66,7 @@ function persistTab(tab: Tab) {
   }
 }
 
-export function PracticePage({ resources, questionId }: Props) {
+export function PracticePage({ resources, resourcesLoaded, questionId }: Props) {
   const [tab, setTab] = useState<Tab>(readPersistedTab);
   // Generator state (General tab). Lifted up so tab-switches preserve the form.
   const [topic, setTopic] = useState<string>('');
@@ -148,6 +157,7 @@ export function PracticePage({ resources, questionId }: Props) {
       <PageBody width="normal">
         <PageHeader
           title="Practice"
+          eyebrow="Answer questions from your own resources"
           actions={
             <div className="mode-toggle" role="group" aria-label="Study or Practice mode">
               <button
@@ -192,6 +202,7 @@ export function PracticePage({ resources, questionId }: Props) {
             {tab === 'general' && (
               <GeneralTab
                 resources={resources}
+                resourcesLoaded={resourcesLoaded}
                 resourceIds={resourceIds}
                 setResourceIds={setResourceIds}
                 topic={topic}

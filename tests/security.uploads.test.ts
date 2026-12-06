@@ -259,8 +259,8 @@ const QUERIES: QueryAnswer[] = [
     match: /INSERT INTO resources/i,
     rows: [
       {
-        id: 'resource-1',
-        user_id: 'user-1',
+        id: '00000000-0000-4000-b000-000000000001',
+        user_id: '00000000-0000-4000-c000-000000000001',
         name: 'upload',
         type: 'notes',
         subject: null,
@@ -283,8 +283,8 @@ const QUERIES: QueryAnswer[] = [
     match: /FROM resources WHERE id = \$1 AND user_id = \$2/i,
     rows: [
       {
-        id: 'resource-1',
-        user_id: 'user-1',
+        id: '00000000-0000-4000-b000-000000000001',
+        user_id: '00000000-0000-4000-c000-000000000001',
         name: 'upload',
         type: 'notes',
         subject: null,
@@ -307,7 +307,7 @@ const QUERIES: QueryAnswer[] = [
     match: /FROM users WHERE id = \$1/i,
     rows: [
       {
-        id: 'user-1',
+        id: '00000000-0000-4000-c000-000000000001',
         email: 'user-1@trustcal.local',
         name: 'User One',
         role: 'student',
@@ -364,7 +364,7 @@ function insertParams(h: Harness): unknown[] {
 
 async function withHarness(fn: (h: Harness) => Promise<void>): Promise<void> {
   const h = await startHarness({ queries: QUERIES });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
     await fn(h);
   } finally {
@@ -479,8 +479,8 @@ test('a permitted upload is accepted', async () => {
  */
 function storedResource(overrides: Record<string, unknown> = {}) {
   return {
-    id: 'resource-1',
-    user_id: 'user-1',
+    id: '00000000-0000-4000-b000-000000000001',
+    user_id: '00000000-0000-4000-c000-000000000001',
     name: 'paper.pdf',
     type: 'pdf',
     subject: null,
@@ -522,9 +522,9 @@ function writeStoredFile(name: string, bytes: Buffer): string {
 test('a stored file is served under the stored type', async () => {
   writeStoredFile('served-fixture.pdf', PDF_BYTES);
   const h = await startHarness({ queries: fileQueries(storedResource()) });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
-    const res = await h.request('GET', '/api/resources/resource-1/file');
+    const res = await h.request('GET', '/api/resources/00000000-0000-4000-b000-000000000001/file');
     assertStrict.equal(res.status, 200);
     assertStrict.equal(res.headers.get('content-type'), 'application/pdf');
   } finally {
@@ -535,9 +535,9 @@ test('a stored file is served under the stored type', async () => {
 test('a stored file is not served as an inline document', async () => {
   writeStoredFile('served-fixture.pdf', PDF_BYTES);
   const h = await startHarness({ queries: fileQueries(storedResource()) });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
-    const res = await h.request('GET', '/api/resources/resource-1/file');
+    const res = await h.request('GET', '/api/resources/00000000-0000-4000-b000-000000000001/file');
     assertStrict.equal(res.status, 200);
     // The browser must not be told to interpret the bytes as a document
     // in this origin. `nosniff` stops it second-guessing the type, and
@@ -563,9 +563,9 @@ test('a stored file is served under a name that matches its type', async () => {
   const h = await startHarness({
     queries: fileQueries(storedResource({ name: 'notes.txt' })),
   });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
-    const res = await h.request('GET', '/api/resources/resource-1/file');
+    const res = await h.request('GET', '/api/resources/00000000-0000-4000-b000-000000000001/file');
     assertStrict.equal(res.status, 200);
     const disposition = res.headers.get('content-disposition') ?? '';
     // The name the uploader gave is not the type the file is. The
@@ -627,9 +627,9 @@ test('a served text file keeps its charset', async () => {
       })
     ),
   });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
-    const res = await h.request('GET', '/api/resources/resource-1/file');
+    const res = await h.request('GET', '/api/resources/00000000-0000-4000-b000-000000000001/file');
     assertStrict.equal(res.status, 200);
     assertStrict.equal(
       res.headers.get('content-type'),
@@ -663,7 +663,7 @@ async function withBareResourcesRouter(
 
   const app = express();
   app.use((req, _res, next) => {
-    (req as Request & { user?: unknown }).user = harnessUser('user-1', 'student');
+    (req as Request & { user?: unknown }).user = harnessUser('00000000-0000-4000-c000-000000000001', 'student');
     next();
   });
   app.use('/api/resources', resourcesRouter);
@@ -686,11 +686,11 @@ async function withBareResourcesRouter(
 test('the file route sets nosniff itself, not only the global middleware', async () => {
   writeStoredFile('served-fixture.pdf', PDF_BYTES);
   const h = await startHarness({ queries: fileQueries(storedResource()) });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
     // The bare router answers from the same stubbed pool.
     await withBareResourcesRouter(async (request) => {
-      const res = await request('/api/resources/resource-1/file');
+      const res = await request('/api/resources/00000000-0000-4000-b000-000000000001/file');
       assertStrict.equal(res.status, 200);
       assertStrict.equal(
         res.headers.get('x-content-type-options'),

@@ -15,6 +15,7 @@ import {
   Textarea,
 } from '@/components/ui';
 import type { PerformanceSnapshot, TeacherNote, User } from '@shared/types';
+import { studentsApi, notesApi, reportsApi } from '@/lib/apiGroups';
 
 interface Props {
   studentId: string;
@@ -61,10 +62,10 @@ export function StudentDetailPage({ studentId }: Props) {
     (async () => {
       try {
         const [s, snap, lb, ns] = await Promise.all([
-          api.students.get(studentId),
-          api.students.performance(studentId, 30),
-          api.students.learningBalance(studentId, 30),
-          api.students.notes(studentId),
+          studentsApi.get(studentId),
+          studentsApi.performance(studentId, 30),
+          studentsApi.learningBalance(studentId, 30),
+          studentsApi.notes(studentId),
         ]);
         if (cancelled) return;
         setStudent(s);
@@ -84,7 +85,7 @@ export function StudentDetailPage({ studentId }: Props) {
     if (!noteDraft.trim()) return;
     setPosting(true);
     try {
-      const n = await api.notes.create({ student_id: studentId, body: noteDraft.trim() });
+      const n = await notesApi.create({ student_id: studentId, body: noteDraft.trim() });
       setNotes((curr) => [n, ...curr]);
       setNoteDraft('');
       push('Note added', 'success');
@@ -103,7 +104,7 @@ export function StudentDetailPage({ studentId }: Props) {
     if (!id) return;
     setDeletingNoteId(id);
     try {
-      await api.notes.remove(id);
+      await notesApi.remove(id);
       setNotes((curr) => curr.filter((n) => n.id !== id));
       push('Note deleted', 'success');
     } catch (e: any) {
@@ -144,7 +145,7 @@ export function StudentDetailPage({ studentId }: Props) {
             student ? (
               <a
                 className="btn"
-                href={api.reports.studentPdfUrl(student.id)}
+                href={reportsApi.studentPdfUrl(student.id)}
                 target="_blank"
                 rel="noreferrer"
               >

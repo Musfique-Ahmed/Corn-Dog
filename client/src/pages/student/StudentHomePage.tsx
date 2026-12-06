@@ -18,6 +18,7 @@ import type {
   Chat,
   PracticeAttempt,
 } from '@shared/types';
+import { assignmentsApi } from '@/lib/apiGroups';
 
 /**
  * Phase 6 + Phase D + Phase 4 (PR 10) — Student home (landing page).
@@ -44,7 +45,7 @@ export function StudentHomePage() {
   } | null>(null);
 
   useEffect(() => {
-    api.assignments
+    assignmentsApi
       .list()
       .then(setAssignments)
       .catch(() => setAssignments([]));

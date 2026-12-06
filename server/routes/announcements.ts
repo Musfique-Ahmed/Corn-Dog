@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { asyncRouter, ok, fail, wrap } from '../utils/asyncHandler';
 import { requireUser } from '../middleware/currentUser';
 import { requireTeacher, requireCohortMember } from '../middleware/auth';
+import { requireUuidParam } from '../utils/uuid';
 import {
   createForTeacher,
   listForUser,
@@ -71,7 +72,7 @@ router.post(
   '/:id/read',
   wrap(async (req, res) => {
     const user = requireUser(req);
-    await markAsRead(user.id, req.params.id);
+    await markAsRead(user.id, requireUuidParam(req.params.id, 'announcement'));
     return ok(res, { read: true });
   })
 );

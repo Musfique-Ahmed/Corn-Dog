@@ -14,7 +14,12 @@ import {
   Tabs,
   type TableColumn,
 } from '@/components/ui';
-import { api, type AdminCohort, type AdminHealth, type AdminUser } from '@/lib/api';
+import {
+  adminApi,
+  type AdminCohort,
+  type AdminHealth,
+  type AdminUser,
+} from '@/lib/apiGroups';
 import type { Role } from '@shared/types';
 
 /**
@@ -58,13 +63,13 @@ export function AdminPage() {
       setErr(null);
       try {
         if (tab === 'health') {
-          const h = await api.admin.health();
+          const h = await adminApi.health();
           if (!cancelled) setHealth(h);
         } else if (tab === 'users') {
-          const u = await api.admin.users();
+          const u = await adminApi.users();
           if (!cancelled) setUsers(u);
         } else {
-          const c = await api.admin.cohorts();
+          const c = await adminApi.cohorts();
           if (!cancelled) setCohorts(c);
         }
       } catch (e: any) {
@@ -78,7 +83,7 @@ export function AdminPage() {
 
   const updateRole = async (userId: string, role: Role) => {
     try {
-      await api.admin.setRole(userId, role);
+      await adminApi.setRole(userId, role);
       push('Role updated', 'success');
       setUsers((prev) =>
         prev ? prev.map((u) => (u.id === userId ? { ...u, role } : u)) : prev

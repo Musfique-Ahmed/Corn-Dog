@@ -2,6 +2,7 @@ import { query } from '../db/pool';
 import { getWeakTopicsRanked } from '../practice/service';
 import { listResources } from '../resources/repository';
 import type { Difficulty, QuestionType, RecommendedPractice } from '../../shared/types';
+import { isoTimestamp } from '../utils/timestamps';
 
 /**
  * Phase 7 — Recommended practice for a student (no teacher assigned).
@@ -35,9 +36,7 @@ export async function recommendForStudent(
   const recentReady = resources
     .filter((r) => r.status === 'ready')
     .sort((a, b) => {
-      const ad = (a as { ingested_at?: string | null }).ingested_at ?? a.updated_at ?? '';
-      const bd = (b as { ingested_at?: string | null }).ingested_at ?? b.updated_at ?? '';
-      return bd.localeCompare(ad);
+      return sortKey(b).localeCompare(sortKey(a));
     })
     .slice(0, 5);
 
@@ -117,6 +116,25 @@ function inferDifficulty(accuracy: number | null): Difficulty {
   if (accuracy < 0.5) return 'easy';
   if (accuracy > 0.8) return 'hard';
   return 'medium';
+}
+
+/**
+ * The timestamp a resource is ordered by, as a comparable string.
+ *
+ * `pg` parses a `timestamptz` column into a JavaScript `Date`, so the
+ * value behind `uploaded_at` / `updated_at` is a `Date` and not the
+ * `string` the shared `Resource` type declares. Calling `localeCompare`
+ * on that `Date` threw `bd.localeCompare is not a function`, and the
+ * whole route answered 500 for any student who owned a ready resource.
+ *
+ * The conversion itself lives in `server/utils/timestamps.ts`, which
+ * every caller shares.
+ */
+function sortKey(resource: {
+  uploaded_at?: string | Date | null;
+  updated_at?: string | Date | null;
+}): string {
+  return isoTimestamp(resource.uploaded_at ?? resource.updated_at);
 }
 
 function todayIso(): string {

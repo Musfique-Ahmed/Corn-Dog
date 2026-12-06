@@ -110,6 +110,22 @@ class NotificationBus {
     return subId;
   }
 
+  /**
+   * Releases one subscriber.
+   *
+   * The route calls this when the client disconnects. The bus's own
+   * `res.on('close')` handler covers the response going away, but the
+   * request-level signal is the authoritative one — a client that
+   * disconnects without the response emitting `close` would otherwise
+   * keep the keep-alive interval running and the emitter listener
+   * attached for the lifetime of the process.
+   *
+   * Releasing an unknown id is a no-op, so this is safe to call twice.
+   */
+  unsubscribe(subId: string): void {
+    this.subs.get(subId)?.cleanup();
+  }
+
   /** For tests: how many subscribers are currently attached. */
   size(): number {
     return this.subs.size;

@@ -45,7 +45,7 @@ const QUERIES = [
     match: /SELECT c\.id, c\.name/i,
     rows: [
       {
-        id: 'cohort-uuid-0000-0000-0000-000000000001',
+        id: '00000000-0000-4000-9000-000000000001',
         name: 'Cohort A',
         institution: null,
         academic_year: null,

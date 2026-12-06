@@ -1,4 +1,5 @@
 import React from 'react';
+import { RouteTitleSkeleton } from './RouteTitleSkeleton';
 
 /**
  * The gate the application sits behind until it knows who the user is.
@@ -28,9 +29,23 @@ export interface LoadingGateProps {
   prefs: unknown;
   /** The failure message, if the init request failed. */
   error?: string | null;
+  /**
+   * The route being loaded.
+   *
+   * The gate paints the route's heading while it waits, because the
+   * heading is what the reader came for and it does not depend on a
+   * single API response. See `RouteTitleSkeleton` for the reasoning.
+   */
+  routeName?: string;
 }
 
-export function LoadingGate({ loading, user, prefs, error }: LoadingGateProps) {
+export function LoadingGate({
+  loading,
+  user,
+  prefs,
+  error,
+  routeName,
+}: LoadingGateProps) {
   // A failure is only reported once the session lookup has settled.
   // While it is still in flight, a failure cannot yet be distinguished
   // from "not loaded yet" — reporting it early would flash an error
@@ -54,10 +69,21 @@ export function LoadingGate({ loading, user, prefs, error }: LoadingGateProps) {
 
   if (loading || !user || !prefs) {
     return (
-      <div style={{ display: 'grid', placeItems: 'center', height: '100vh' }}>
-        <div className="card" style={{ padding: 32, display: 'flex', gap: 12, alignItems: 'center' }}>
+      <div className="loading-gate">
+        {/*
+          The heading is painted here rather than a spinner label.
+
+          The largest contentful paint is the *largest* text block that
+          painted, so a small "Loading TrustCal..." label was never the
+          LCP — the measurement landed on whatever body text arrived
+          next, several seconds later, behind an API response. The
+          heading is both larger and the thing the reader actually came
+          for.
+        */}
+        <RouteTitleSkeleton routeName={routeName ?? ''} />
+        <div className="loading-gate__indicator" role="status" aria-live="polite">
           <span className="spinner" />
-          <span>Loading TrustCal...</span>
+          <span className="muted">Loading TrustCal...</span>
         </div>
       </div>
     );

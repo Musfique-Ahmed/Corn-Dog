@@ -67,6 +67,14 @@ function quoteField(value: unknown): string {
   let s: string;
   if (typeof value === 'string') s = value;
   else if (typeof value === 'number' || typeof value === 'boolean') s = String(value);
+  // A `timestamptz` column comes back from `pg` as a `Date`, and a
+  // `Date` is not a string. Left to the `JSON.stringify` branch below
+  // it would be written as `"2025-12-08T12:00:00.000Z"` — a cell with
+  // the quote characters *inside* it, which a spreadsheet reads as one
+  // literal value including the quotes. Normalising to the ISO form
+  // first keeps the cell the same as the string form of the same
+  // timestamp.
+  else if (value instanceof Date) s = isoTimestamp(value);
   else s = JSON.stringify(value);
   // F2-T8 — the neutralisation comes *before* the quoting, so a value
   // that needs quoting is quoted after it has been prefixed. The order
@@ -95,6 +103,7 @@ export function toCsv(
 }
 
 import type { AtRiskAlert, CohortMember } from '../../shared/types';
+import { isoTimestamp } from '../utils/timestamps';
 
 /**
  * At-risk CSV columns mirror the dashboard table exactly. The teacher

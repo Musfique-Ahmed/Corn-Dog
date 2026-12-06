@@ -52,7 +52,7 @@ function queries() {
       match: /INSERT INTO announcements/i,
       rowsByUser: (_u: string, params: unknown[]) => [
         {
-          id: 'announcement-1',
+          id: '00000000-0000-4000-f000-000000000001',
           cohort_id: String(params[0]),
           teacher_id: String(params[1]),
           title: String(params[2]),
@@ -65,7 +65,7 @@ function queries() {
       match: /INSERT INTO teacher_notes/i,
       rowsByUser: (_u: string, params: unknown[]) => [
         {
-          id: 'note-1',
+          id: '00000000-0000-4000-e000-000000000001',
           teacher_id: String(params[0]),
           student_id: String(params[1]),
           body: String(params[2]),
@@ -81,7 +81,7 @@ function queries() {
       match: /INSERT INTO assignments/i,
       rowsByUser: (_u: string, params: unknown[]) => [
         {
-          id: 'assignment-1',
+          id: '00000000-0000-4000-e002-000000000001',
           cohort_id: String(params[0]),
           teacher_id: String(params[1]),
           title: String(params[2]),
@@ -218,9 +218,9 @@ test('teacher CAN call teacher-only routes for their own cohort', async () => {
       question_type: 'sba',
       // The generated-question path needs a model and the question pools.
       // Naming an existing question keeps the test about authorization.
-      practice_question_id: 'question-1',
+      practice_question_id: '00000000-0000-4000-e001-000000000001',
       // An AI-generated assignment must name the resources it draws on.
-      resource_ids: ['resource-1'],
+      resource_ids: ['00000000-0000-4000-b000-000000000001'],
     });
     assertStrict.equal(asn.status, 200);
   } finally {
