@@ -14,7 +14,7 @@
     "db:seed": "tsc -p tsconfig.server.json && node dist/server/scripts/seed.js",
     "db:reset": "tsc -p tsconfig.server.json && node dist/server/scripts/reset.js",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.server.json && tsc --noEmit -p tsconfig.client-tests.json",
-    "test": "tsc -p tsconfig.server.json && node --test \"dist/server/tests/*.test.js\" \"!dist/server/tests/live.*.test.js\"",
+    "test": "tsc -p tsconfig.server.json && node scripts/test-hermetic.js",
     "test:live": "node scripts/test-live.js",
     "test:live:browser": "node .qa/live-ai.js",
     "test:client": "vitest run",
