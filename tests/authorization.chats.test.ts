@@ -41,14 +41,14 @@ const MESSAGES: Record<string, { id: string; chat_id: string; role: string; cont
 
 /** The resources attached to each conversation. */
 const CHAT_RESOURCES: Record<string, string[]> = {
-  [OWN_CHAT]: ['res-own-1'],
-  [FOREIGN_CHAT]: ['res-theirs-1'],
+  [OWN_CHAT]: ['00000000-0000-4000-f001-000000000001'],
+  [FOREIGN_CHAT]: ['00000000-0000-4000-f002-000000000001'],
 };
 
 /** The owner of each resource. */
 const RESOURCE_OWNER: Record<string, string> = {
-  'res-own-1': OWNER.id,
-  'res-theirs-1': STRANGER.id,
+  '00000000-0000-4000-f001-000000000001': OWNER.id,
+  '00000000-0000-4000-f002-000000000001': STRANGER.id,
 };
 
 const QUERIES = [
@@ -229,7 +229,7 @@ test('a non-owner cannot attach a resource to another user conversation', async 
   const h = await harness(STRANGER);
   try {
     const res = await h.post(`/api/chats/${FOREIGN_CHAT}/resources`, {
-      resource_id: 'res-theirs-1',
+      resource_id: '00000000-0000-4000-f002-000000000001',
     });
     assertStrict.equal(res.status, 404);
     const inserts = h.queries.filter((q) => /INSERT INTO chat_resources/i.test(q.text));
@@ -243,7 +243,7 @@ test('a non-owner cannot replace the resources attached to another user conversa
   const h = await harness(STRANGER);
   try {
     const res = await h.put(`/api/chats/${FOREIGN_CHAT}/resources`, {
-      resource_ids: ['res-theirs-1'],
+      resource_ids: ['00000000-0000-4000-f002-000000000001'],
     });
     assertStrict.equal(res.status, 404);
     const deletes = h.queries.filter((q) => /DELETE FROM chat_resources/i.test(q.text));
@@ -256,7 +256,7 @@ test('a non-owner cannot replace the resources attached to another user conversa
 test('a non-owner cannot detach a resource from another user conversation', async () => {
   const h = await harness(STRANGER);
   try {
-    const res = await h.delete(`/api/chats/${FOREIGN_CHAT}/resources/res-theirs-1`);
+    const res = await h.delete(`/api/chats/${FOREIGN_CHAT}/resources/00000000-0000-4000-f002-000000000001`);
     assertStrict.equal(res.status, 404);
     const deletes = h.queries.filter((q) => /DELETE FROM chat_resources/i.test(q.text));
     assertStrict.equal(deletes.length, 0);
@@ -272,7 +272,7 @@ test('the owner still reads and writes their own conversation resources', async 
     assertStrict.equal(list.status, 200);
     assertStrict.deepEqual(okData<string[]>(list.body), CHAT_RESOURCES[OWN_CHAT]);
 
-    const add = await h.post(`/api/chats/${OWN_CHAT}/resources`, { resource_id: 'res-own-2' });
+    const add = await h.post(`/api/chats/${OWN_CHAT}/resources`, { resource_id: '00000000-0000-4000-f001-000000000002' });
     assertStrict.equal(add.status, 200);
   } finally {
     await h.close();
@@ -329,11 +329,11 @@ test('retrieval over a conversation attached to a foreign resource returns no ch
     // The conversation holds the stranger's resource as well as the
     // caller's own.
     const attached = CHAT_RESOURCES[OWN_CHAT] ?? [];
-    CHAT_RESOURCES[OWN_CHAT] = [...attached, 'res-theirs-1'];
+    CHAT_RESOURCES[OWN_CHAT] = [...attached, '00000000-0000-4000-f002-000000000001'];
 
     const chunks = await retrieveRelevantChunks('question', OWN_CHAT, OWNER.id, 6, null);
     assertStrict.ok(
-      !chunks.some((c) => c.resource_id === 'res-theirs-1'),
+      !chunks.some((c) => c.resource_id === '00000000-0000-4000-f002-000000000001'),
       'the stranger resource must contribute no chunk'
     );
     assertStrict.ok(
@@ -341,7 +341,7 @@ test('retrieval over a conversation attached to a foreign resource returns no ch
       'every returned chunk must belong to a resource the caller owns'
     );
   } finally {
-    CHAT_RESOURCES[OWN_CHAT] = CHAT_RESOURCES[OWN_CHAT]?.filter((r) => r !== 'res-theirs-1');
+    CHAT_RESOURCES[OWN_CHAT] = CHAT_RESOURCES[OWN_CHAT]?.filter((r) => r !== '00000000-0000-4000-f002-000000000001');
     stub.restore();
   }
 });
@@ -362,25 +362,25 @@ test('a caller gains no chunk from a foreign resource by naming it in the reques
     // The caller's own conversation has only their own resource attached.
     const chunks = await retrieveRelevantChunks('question', OWN_CHAT, OWNER.id, 6, null);
     assertStrict.ok(
-      chunks.every((c) => c.resource_id === 'res-own-1'),
+      chunks.every((c) => c.resource_id === '00000000-0000-4000-f001-000000000001'),
       'only chunks from the caller own resource may be returned'
     );
     assertStrict.ok(
-      !chunks.some((c) => c.resource_id === 'res-theirs-1'),
+      !chunks.some((c) => c.resource_id === '00000000-0000-4000-f002-000000000001'),
       'a chunk from a resource the caller does not own must not be returned'
     );
 
     // And when the conversation does have the foreign resource attached,
     // the foreign chunk still does not come back.
     const attached = CHAT_RESOURCES[OWN_CHAT] ?? [];
-    CHAT_RESOURCES[OWN_CHAT] = [...attached, 'res-theirs-1'];
+    CHAT_RESOURCES[OWN_CHAT] = [...attached, '00000000-0000-4000-f002-000000000001'];
     const both = await retrieveRelevantChunks('question', OWN_CHAT, OWNER.id, 6, null);
     assertStrict.ok(
       both.every((c) => RESOURCE_OWNER[c.resource_id] === OWNER.id),
       'every returned chunk must belong to a resource the caller owns'
     );
   } finally {
-    CHAT_RESOURCES[OWN_CHAT] = CHAT_RESOURCES[OWN_CHAT]?.filter((r) => r !== 'res-theirs-1');
+    CHAT_RESOURCES[OWN_CHAT] = CHAT_RESOURCES[OWN_CHAT]?.filter((r) => r !== '00000000-0000-4000-f002-000000000001');
     stub.restore();
   }
 });

@@ -148,7 +148,7 @@ function filterRows(rows: QRow[], userId: string, f: NonNullable<ParseResult['fi
 
 // ---------- Fixtures ----------
 
-const USER = 'user-1';
+const USER = '00000000-0000-4000-c000-000000000001';
 
 const examWithR1: QRow = {
   id: 'q-exam-r1',

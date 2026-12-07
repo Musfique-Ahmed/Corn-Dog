@@ -1,5 +1,9 @@
 import React from 'react';
-import { Skeleton, Chip } from '@/components/ui';
+// Imported from the modules directly rather than the `@/components/ui`
+// barrel — a re-export makes the whole primitive set reachable from the
+// importer, which put thirteen of them in the entry chunk. See `App.tsx`.
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Chip } from '@/components/ui/Chip';
 import { Icons } from '../common/Icon';
 
 interface Balance {

@@ -66,7 +66,7 @@ interface WeakTopic { topic: string; attempts: number; accuracy: number; }
 
 interface PerfRange { from: string; to: string; }
 
-const USER = 'user-1';
+const USER = '00000000-0000-4000-c000-000000000001';
 
 const NON_AUTO_GRADED: ReadonlySet<QuestionType> = new Set([
   'short_answer',

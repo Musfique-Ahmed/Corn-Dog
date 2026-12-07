@@ -1,9 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import type { Resource, User } from '@shared/types';
 import { api } from '../lib/api';
 import { Icons } from '../components/common/Icon';
 import { UploadModal } from '../components/upload/UploadModal';
-import { ResourceViewer } from '../components/viewer/ResourceViewer';
 import { useToast } from '../components/common/Toaster';
 import { useSession } from '@/context/SessionContext';
 import {
@@ -21,6 +20,18 @@ import {
   Table,
   type TableColumn,
 } from '@/components/ui';
+
+/**
+ * The document viewer, loaded on demand.
+ *
+ * It is a modal: it opens when a resource is clicked, and it is closed
+ * otherwise. It was a static import, which put it — and the PDF engine
+ * behind it — into this route's dependency chain, so the resources
+ * page could not render until the viewer's chunk had arrived.
+ */
+const ResourceViewer = lazy(() =>
+  import('@/components/viewer/ResourceViewer').then((m) => ({ default: m.ResourceViewer }))
+);
 
 interface Props {
   user: User;
@@ -346,6 +357,7 @@ export function ResourcesPage({ resources, setResources }: Props) {
       <PageBody width="wide">
         <PageHeader
           title="My Resources"
+          eyebrow="Everything you have uploaded, in one place"
           breadcrumbs={
             <a
               href={dashboardHash}
@@ -521,11 +533,22 @@ export function ResourcesPage({ resources, setResources }: Props) {
           setShowUpload(false);
         }}
       />
-      <ResourceViewer
-        open={!!viewerResource}
-        resource={viewerResource as any}
-        onClose={() => setViewerResource(null)}
-      />
+      {/*
+        The viewer is behind a lazy boundary. It is a modal: it opens
+        when a resource is clicked, and it is closed otherwise. As a
+        static import it put the viewer's chunk — and the PDF engine
+        behind it — into this route's dependency chain, so the page
+        could not render until the viewer's chunk had arrived.
+      */}
+      {viewerResource && (
+        <Suspense fallback={null}>
+          <ResourceViewer
+            open={!!viewerResource}
+            resource={viewerResource as any}
+            onClose={() => setViewerResource(null)}
+          />
+        </Suspense>
+      )}
       <ConfirmDialog
         open={!!pendingDelete}
         onClose={() => setPendingDelete(null)}

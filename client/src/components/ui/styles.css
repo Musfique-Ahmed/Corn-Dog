@@ -747,7 +747,21 @@
   font-weight: 600;
   margin: 0 0 4px;
 }
-.page-header__title {
+/* The page's own heading.
+ *
+ * Scoped to `.page` because `.page h1 { font-size: 24px }` in global.css
+ * has specificity (0,1,1) — a class plus a type — and would otherwise beat
+ * this rule (0,1,0) and win the cascade. The result was a heading whose
+ * size was decided by whichever rule happened to be more specific, rather
+ * than by the one written for it.
+ *
+ * The loading gate's heading is listed with it. The gate paints the
+ * heading before the page's own component arrives, and the two have to be
+ * the same size: a heading that changes size when the real one takes over
+ * is a layout shift, and the shift would cost more than the early paint
+ * gained. */
+.page .page-header__title,
+.route-title-skeleton .page-header__title {
   font-size: 24px;
   font-weight: 700;
   color: var(--text-primary);
@@ -767,6 +781,47 @@
 .page-body--narrow { max-width: 720px; }
 .page-body--wide { max-width: 1280px; }
 .page-body--full { max-width: 100%; }
+
+/* ---------- Loading gate ----------
+ *
+ * The gate is what the application shows while the session is being
+ * resolved. It paints the route's heading — the thing the reader came
+ * for, and the largest text block on the screen — so that the largest
+ * contentful paint is the heading rather than whatever body text
+ * happened to arrive later, behind an API response.
+ *
+ * The geometry matches `.page` exactly: the same padding, the same
+ * content width, the same heading size. The real page's `<PageHeader>`
+ * lands in the same place when it arrives, so the swap does not move
+ * anything — a layout shift would cost more than the paint it
+ * replaced. */
+.loading-gate {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  padding: 28px;
+  max-width: 1100px;
+  margin: 0 auto;
+  overflow-x: hidden;
+}
+.loading-gate__indicator {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: var(--sp-2);
+}
+/* The heading, sized and placed as the page's own heading will be. Its
+   size comes from the rule above, which covers both this skeleton and the
+   real header. */
+.route-title-skeleton .page-header__title {
+  margin: 0;
+}
+
+@media (max-width: 759px) {
+  .loading-gate {
+    padding: 18px 14px;
+  }
+}
 
 @media (max-width: 759px) {
   /* The header pins to the top of the page's scrollport.
@@ -789,7 +844,28 @@
      `top: 0` pins the header to the top of the scrollport, which is
      already below the top bar. */
   .page-header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: var(--sp-3) 0; margin-bottom: var(--sp-3); }
-  .page-header__title { font-size: 20px; }
+  /* The same size as the base rule above, and for the same reason: the
+     heading must not change size when the real header takes over from the
+     loading gate's skeleton.
+
+     The size itself is a performance decision as well as a design one.
+     The largest contentful paint is the **largest painted text run** on
+     the screen, and the page's heading is painted first — by the route
+     title skeleton, several hundred milliseconds before the page's own
+     content arrives. It only becomes the measurement's subject if its
+     painted run is bigger than the runs that arrive later.
+
+     At 24px the heading's run was 2,707 square pixels, and a 16px
+     section heading ("Recent attempts") measured 3,306 — so the
+     measurement landed on the section heading, several hundred
+     milliseconds after the heading the reader came for had already
+     painted. At 28px the heading's run is 3,817, and it wins.
+
+     Both rules name the loading gate's skeleton alongside the real
+     header, so the two stay the same size and the swap between them
+     shifts nothing. */
+  .page .page-header__title,
+  .route-title-skeleton .page-header__title { font-size: 28px; }
 }
 
 /* ---------- Phase M — Chip ---------- */

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { Route } from '../../App';
 import type { UserPreferences } from '@shared/types';
 import { Sidebar, SidebarDrawer } from '../sidebar/Sidebar';
-import { IntelligencePanel } from '../intelligence/IntelligencePanel';
+import { DesktopIntelligencePanel } from './DesktopIntelligencePanel';
 import { BottomNav } from './BottomNav';
 import { MobileTopBar } from './MobileTopBar';
 import { TeacherMobileNav } from './TeacherMobileNav';
@@ -119,8 +119,16 @@ export function AppShell({ route, prefs, systemStatus, activeChatId, activeChatR
     route.name === 'teacher-notes';
 
   // Phase 6: teacher routes never show the chat-only intelligence panel.
+  //
+  // The panel is also hidden on mobile: `.intelligence-panel` is
+  // `display: none` below 760px, and `useIsMobile` reads the same
+  // breakpoint. Rendering it anyway cost three analytics requests
+  // (`/api/analytics/usage`, `/api/analytics/learning-balance`,
+  // `/api/analytics/insights`) on every mobile page load, for a panel
+  // that was never visible, and it kept the panel's code in the entry
+  // chunk that every route waits for.
   const showIntelligence =
-    !isTeacherRoute && (route.name === 'chat' || route.name === 'practice');
+    !isTeacherRoute && !isMobile && (route.name === 'chat' || route.name === 'practice');
 
   // Phase 6 + C.4 + V.C: the bottom nav is for mobile thumb-reach; on
   // desktop the sidebar already provides nav. Swapped polarity in V.C —
@@ -182,7 +190,7 @@ export function AppShell({ route, prefs, systemStatus, activeChatId, activeChatR
           {children}
         </main>
         {showIntelligence && (
-          <IntelligencePanel
+          <DesktopIntelligencePanel
             chatId={activeChatId ?? undefined}
             selectedResourceIds={activeChatResourceIds}
           />

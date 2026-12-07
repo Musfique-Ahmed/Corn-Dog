@@ -533,8 +533,8 @@ const QUERIES: QueryAnswer[] = [
     match: /INSERT INTO resources/i,
     rows: [
       {
-        id: 'resource-1',
-        user_id: 'user-1',
+        id: '00000000-0000-4000-b000-000000000001',
+        user_id: '00000000-0000-4000-c000-000000000001',
         name: 'example.com',
         type: 'url',
         subject: null,
@@ -556,8 +556,8 @@ const QUERIES: QueryAnswer[] = [
     match: /FROM resources WHERE id = \$1 AND user_id = \$2/i,
     rows: [
       {
-        id: 'resource-1',
-        user_id: 'user-1',
+        id: '00000000-0000-4000-b000-000000000001',
+        user_id: '00000000-0000-4000-c000-000000000001',
         name: 'Public Page',
         type: 'url',
         subject: null,
@@ -588,7 +588,7 @@ const QUERIES: QueryAnswer[] = [
     match: /FROM users WHERE id = \$1/i,
     rows: [
       {
-        id: 'user-1',
+        id: '00000000-0000-4000-c000-000000000001',
         email: 'user-1@trustcal.local',
         name: 'User One',
         role: 'student',
@@ -618,7 +618,7 @@ function inserts(h: Harness): string[] {
 
 async function withHarness(fn: (h: Harness) => Promise<void>): Promise<void> {
   const h = await startHarness({ queries: QUERIES });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
     await fn(h);
   } finally {

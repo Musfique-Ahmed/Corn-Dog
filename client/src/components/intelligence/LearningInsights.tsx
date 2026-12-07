@@ -1,5 +1,8 @@
 import React from 'react';
-import { EmptyState } from '@/components/ui';
+// Imported from the module directly rather than the `@/components/ui`
+// barrel — a re-export makes the whole primitive set reachable from the
+// importer, which put thirteen of them in the entry chunk. See `App.tsx`.
+import { EmptyState } from '@/components/ui/EmptyState';
 import { Icons } from '../common/Icon';
 
 interface Props {

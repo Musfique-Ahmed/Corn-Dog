@@ -88,15 +88,24 @@ describe('the built client', () => {
     // Build the client so the assertions are about the current
     // source, not about whatever happens to be in `dist/`.
     //
-    // `NODE_ENV=production` is set explicitly, and it matters. Vite
-    // honours an inherited `NODE_ENV`, and the test runner sets it
-    // to `test` — which makes the build bundle React's
-    // *development* build. That initial chunk is 903.88 kB against
-    // the production build's 449.52 kB, so a size assertion made
-    // against a `NODE_ENV=test` build is measuring the wrong
-    // artifact. The marker assertions below are the same either
-    // way; only the size one is build-mode-dependent.
-    execFileSync('npm', ['run', 'build:client'], {
+    // The build script is run directly, through `process.execPath`,
+    // rather than through `npm run`. Two reasons:
+    //
+    //   1. `npm` is a shell script on POSIX and `npm.cmd` on Windows.
+    //      Spawning the bare name `npm` from Node fails with `ENOENT`
+    //      on a Windows host — and this repository is developed on
+    //      one. `process.execPath` is the running Node binary on every
+    //      platform, so there is nothing to resolve.
+    //   2. The script sets `NODE_ENV=production` for the build itself,
+    //      which is the property this test needs to assert against.
+    //      Vite honours an inherited `NODE_ENV`, and the test runner
+    //      sets it to `test` — which makes the build bundle React's
+    //      *development* build. That initial chunk is 903.88 kB against
+    //      the production build's 449.52 kB, so a size assertion made
+    //      against a `NODE_ENV=test` build is measuring the wrong
+    //      artifact. The marker assertions below are the same either
+    //      way; only the size one is build-mode-dependent.
+    execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build-client.js')], {
       cwd: ROOT,
       stdio: 'pipe',
       encoding: 'utf-8',
@@ -155,17 +164,41 @@ describe('the built client', () => {
     // absence of the engine's own identifiers, which a static
     // import would inline — and that check is the first test.
     //
-    // What this test adds is the positive half: the initial chunk
-    // *does* name the PDF chunk, so the engine is reachable on
-    // demand rather than having been dropped from the build.
+    // **The reference is not in the initial chunk any more, and must
+    // not be.** The engine sits behind two lazy hops: the initial
+    // chunk names `ResourceViewer`, and `ResourceViewer` names
+    // `PDFViewer`. A viewer that names the engine chunk directly —
+    // that is, a chunk whose *own* import of the viewer is static —
+    // would inline the engine again.
+    //
+    // What this test adds is the positive half: the engine is
+    // reachable on demand rather than having been dropped from the
+    // build, and it is reached through a lazily-loaded chunk rather
+    // than from the initial one.
     const pdfChunk = chunkFileNamed(/^PDFViewer-.*\.js$/);
     expect(pdfChunk, 'the build produced no PDF viewer chunk').not.toBeNull();
 
     const pdfChunkName = path.basename(pdfChunk as string);
     expect(
       contents.includes(pdfChunkName),
-      `the initial chunk does not reference ${pdfChunkName}`
-    ).toBe(true);
+      `the initial chunk references ${pdfChunkName} directly; the engine must be behind a lazy hop`
+    ).toBe(false);
+
+    // The engine must still be reachable: some chunk has to name it,
+    // and that chunk must not be the initial one.
+    const namingChunks = fs
+      .readdirSync(ASSETS)
+      .filter((f) => f.endsWith('.js'))
+      .filter((f) => {
+        const body = fs.readFileSync(path.join(ASSETS, f), 'utf-8');
+        return body.includes(pdfChunkName);
+      });
+
+    expect(
+      namingChunks.length,
+      `no chunk references ${pdfChunkName}; the PDF engine was dropped from the build`
+    ).toBeGreaterThanOrEqual(1);
+    expect(namingChunks).not.toContain(path.basename(entry));
   });
 
   it('is materially smaller than the pre-fix initial chunk', () => {

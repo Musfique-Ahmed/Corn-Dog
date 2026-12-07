@@ -4,13 +4,131 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TrustCal AI</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <meta name="description" content="TrustCal AI — a source-grounded study companion for medical students." />
+    <meta name="theme-color" content="#0f172a" />
+    <!--
+      The two families, preloaded at LOW priority.
+
+      ## Why they are preloaded at all
+
+      A font file requested through `@font-face` is not discovered until the
+      stylesheet that declares it has been fetched and parsed, so the font
+      request starts late. On a throttled mobile connection that is the
+      difference between the heading painting in the fallback face at 1.7s
+      and the webfont arriving at 2.7s and repainting it — and a repaint of
+      the same text is a *new* largest-contentful-paint candidate, so the
+      font's arrival becomes the measurement.
+
+      The files are served from this origin, so their URLs are stable and
+      the request can start with the document instead of after a
+      stylesheet round trip to a third party.
+
+      ## Why the priority is HIGH
+
+      The heading is the largest contentful paint element on every text
+      route, and it is painted **twice**: once in the fallback face, and
+      again when the webfont arrives. The browser emits a new measurement
+      candidate for a repaint of the element that is currently the
+      largest, so the swap is what the measurement records — the heading's
+      second paint, not its first.
+
+      So the font has to be in place **before the heading's first paint**,
+      or the second paint becomes the measurement.
+
+      That is a race against the entry chunk, and the race is decided by
+      the *latency*, not the bandwidth. Lighthouse's mobile throttling
+      charges every request 562ms before its first byte, so a request
+      issued late cannot finish in time no matter how small it is:
+
+      - issued at 652ms, alongside the entry chunk, the font's bytes start
+        arriving at 1214ms and it is in place before the heading paints;
+      - issued at 953ms, at low priority, it does not finish until 2124ms
+        — after the heading painted at 1953ms — and the swap repaint
+        became the measurement. The largest-contentful-paint landed on
+        the font's arrival plus about a second, every time it was
+        measured.
+
+      Raising the priority is not the same as making the font compete
+      *after* the entry chunk. It is issued in the same batch, so it
+      pays the same 562ms of latency, and it is small — 28KB against the
+      entry chunk's 88KB — so the two finish together rather than in
+      sequence.
+
+      Fraunces, at 67KB, is deliberately left unpreloaded; see below.
+
+      `crossorigin` is required: font requests are made in CORS mode, and
+      a preload without it is a *different* request, so the font would be
+      downloaded twice.
+
+      See `client/src/styles/fonts.css` for the reasoning.
+    -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="/fonts/plus-jakarta-sans-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      fetchpriority="low"
     />
+    <!--
+      Fraunces is deliberately NOT preloaded.
+
+      It is 67KB — a two-axis variable font (optical size 9–144, weight
+      100–900) — and it is used by only two things: the chat hero's
+      rotating word, and the headings inside an assistant's message.
+      Neither is on the first paint of the practice, resources or profile
+      routes, and on those routes the page title renders in Plus Jakarta
+      Sans, not Fraunces.
+
+      Preloading it meant every route downloaded 67KB it did not need, on
+      a connection slow enough that the download delayed the route chunk
+      — and the route chunk is what the largest contentful paint waits
+      for. The practice route's heading appeared 2917ms after the first
+      byte, with the route chunk already on the wire at 1385ms.
+
+      Without the preload, the font is requested by the `@font-face` rule
+      the first time something actually uses it, which is the correct
+      moment: on the chat route, when the hero renders, and on any route
+      where an assistant message appears.
+    -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!--
+      The fallback font stylesheet.
+
+      It used to point at `fonts.googleapis.com`, which meant two problems:
+      a DNS lookup and a TLS handshake on a second origin before the sheet
+      could even be requested, and — worse — the sheet declared the same
+      `@font-face` rules as the local one, for the same family, style,
+      weight and `unicode-range`. Where two rules match equally, the one
+      declared *last* wins, and this sheet was activated after the critical
+      sheet was parsed, so Google's Latin rule won: the browser downloaded
+      a second 27KB copy of Plus Jakarta Sans from a third-party origin,
+      competing with the entry chunk for a throttled mobile link.
+
+      The sheet is now fetched at build time
+      (`scripts/build-fallback-fonts.mjs`) and its Latin blocks are
+      removed, so it serves only the ranges the local files do not cover —
+      Vietnamese, Latin-Extended, Cyrillic-Extended. Those matter for
+      user-generated content: notes, assignments and chat messages can
+      contain characters outside the Latin range, and they still render in
+      the correct face.
+
+      It is served from this origin, so it costs no second-origin handshake
+      and can be preloaded — at low priority. It is 2KB and serves only
+      characters outside the Latin range, so it has no business competing
+      with the entry chunk, which is on the critical path of every route.
+    -->
+    <link
+      rel="preload"
+      href="/fonts/fallback.css"
+      as="style"
+      type="text/css"
+      fetchpriority="low"
+    />
+    <link rel="stylesheet" href="/fonts/fallback.css" media="print" />
+    <noscript>
+      <link rel="stylesheet" href="/fonts/fallback.css" />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>

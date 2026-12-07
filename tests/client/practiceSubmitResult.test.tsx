@@ -88,6 +88,7 @@ function renderTab() {
   return render(
     <GeneralTab
       resources={RESOURCES}
+      resourcesLoaded
       resourceIds={[]}
       setResourceIds={() => {}}
       topic="Cardiac cycle phases"

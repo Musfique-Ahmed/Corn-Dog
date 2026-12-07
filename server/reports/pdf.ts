@@ -6,6 +6,7 @@ import type {
   AtRiskAlert,
 } from '../../shared/types';
 import type { AnalyticsRange } from '../analytics/service';
+import { datePart } from '../utils/timestamps';
 
 type PDFDoc = PDFKit.PDFDocument;
 
@@ -186,7 +187,7 @@ export async function generateClassReport(opts: {
           a.reason,
           fmtNum(a.metric_value),
           fmtNum(a.threshold),
-          a.computed_at.slice(0, 10),
+          datePart(a.computed_at),
         ])
       );
     }

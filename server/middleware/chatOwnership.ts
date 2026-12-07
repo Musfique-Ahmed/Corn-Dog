@@ -1,5 +1,6 @@
 import { getChat } from '../chat/repository';
 import { HttpError } from '../utils/httpError';
+import { requireUuidParam } from '../utils/uuid';
 import type { Chat } from '../../shared/types';
 
 /**
@@ -17,7 +18,11 @@ import type { Chat } from '../../shared/types';
  * chats router already avoids.
  */
 export async function requireOwnedChat(userId: string, chatId: string): Promise<Chat> {
-  const chat = await getChat(chatId, userId);
+  // A malformed chat id cannot name a row, and Postgres would answer
+  // that with a *query* error — which the error handler turns into a
+  // 500. A chat that does not exist is a 404, like a chat the caller
+  // does not own.
+  const chat = await getChat(requireUuidParam(chatId, 'chat'), userId);
   if (!chat) throw HttpError.notFound('Chat not found');
   return chat;
 }

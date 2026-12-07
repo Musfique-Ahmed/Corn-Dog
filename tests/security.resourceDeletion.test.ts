@@ -184,9 +184,9 @@ test('deleting a resource removes its file from disk', async () => {
       },
     ],
   });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
-    const res = await h.delete('/api/resources/resource-1');
+    const res = await h.delete('/api/resources/00000000-0000-4000-b000-000000000001');
     assertStrict.equal(res.status, 200, JSON.stringify(res.body));
     assertStrict.equal(
       existsInRoot(rel),
@@ -216,9 +216,9 @@ test('the path is read before the row is deleted', async () => {
       },
     ],
   });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
-    await h.delete('/api/resources/resource-1');
+    await h.delete('/api/resources/00000000-0000-4000-b000-000000000001');
 
     const selectIndex = h.queries.findIndex((q) => /SELECT file_path/i.test(q.text));
     const deleteIndex = h.queries.findIndex((q) => /DELETE FROM resources/i.test(q.text));
@@ -236,9 +236,9 @@ test('the path is read before the row is deleted', async () => {
 
 test('deleting a resource whose file is already gone still succeeds', async () => {
   const h = await startHarness({ queries: DELETE_RESOURCE_QUERIES });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
-    const res = await h.delete('/api/resources/resource-1');
+    const res = await h.delete('/api/resources/00000000-0000-4000-b000-000000000001');
     assertStrict.equal(res.status, 200, JSON.stringify(res.body));
   } finally {
     await h.close();
@@ -280,7 +280,7 @@ test('delete-all-my-data removes the files as well as the rows', async () => {
   const two = writeInRoot(path.join('processed', 'delete-data-b.txt'), 'b');
 
   const h = await startHarness({ queries: deleteDataQueries([one, two]) });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
     const res = await h.post('/api/delete-data', { confirm: 'DELETE_ALL_MY_DATA' });
     assertStrict.equal(res.status, 200, JSON.stringify(res.body));
@@ -314,7 +314,7 @@ test('delete-all-my-data reads the paths before deleting the rows', async () => 
   const rel = writeInRoot(path.join('uploads', 'delete-data-order.pdf'), 'a');
 
   const h = await startHarness({ queries: deleteDataQueries([rel]) });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
     await h.post('/api/delete-data', { confirm: 'DELETE_ALL_MY_DATA' });
 
@@ -336,7 +336,7 @@ test('delete-all-my-data still requires the confirmation', async () => {
   const rel = writeInRoot(path.join('uploads', 'delete-data-unconfirmed.pdf'), 'a');
 
   const h = await startHarness({ queries: deleteDataQueries([rel]) });
-  h.setCaller(harnessUser('user-1', 'student'));
+  h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
   try {
     const res = await h.post('/api/delete-data', {});
     assertStrict.ok(

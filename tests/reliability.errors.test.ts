@@ -194,8 +194,8 @@ const OWNED_CHAT: QueryAnswer = {
   match: /SELECT \* FROM chats WHERE id = \$1 AND user_id = \$2/i,
   rows: [
     {
-      id: 'chat-1',
-      user_id: 'user-1',
+      id: '00000000-0000-4000-d000-000000000001',
+      user_id: '00000000-0000-4000-c000-000000000001',
       title: 'A conversation',
       mode: 'study',
       created_at: '2026-01-01T00:00:00Z',
@@ -212,7 +212,7 @@ test('an unexpected fault answers a generic message', async () => {
     queries: [throwingRule(/FROM chats/i, INTERNAL_DETAIL)],
   });
   try {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const res = await h.get('/api/chats');
     assertStrict.equal(res.status, GENERIC_SERVER_ERROR_STATUS);
     const body = res.body as { ok?: boolean; error?: string };
@@ -228,7 +228,7 @@ test('the generic message names no statement, no path, and no upstream error bod
     queries: [throwingRule(/FROM chats/i, INTERNAL_DETAIL)],
   });
   try {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const res = await h.get('/api/chats');
     const body = res.body as { error?: string };
     assertNoInternalDetail(body.error ?? '', 'the response body');
@@ -242,7 +242,7 @@ test('the whole response body carries no internal detail', async () => {
     queries: [throwingRule(/FROM chats/i, INTERNAL_DETAIL)],
   });
   try {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const res = await h.get('/api/chats');
     // The whole body, not just the `error` field — a leak in any other
     // field would reach the browser just as surely.
@@ -266,7 +266,7 @@ test('a fault on a write answers a generic message too', async () => {
     queries: [throwingRule(/INSERT INTO chats/i, INTERNAL_DETAIL)],
   });
   try {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const res = await h.post('/api/chats', { title: 'New' });
     assertStrict.equal(res.status, GENERIC_SERVER_ERROR_STATUS);
     const body = res.body as { error?: string };
@@ -286,7 +286,7 @@ test('the internal detail of the fault is written to the log', async () => {
     queries: [throwingRule(/FROM chats/i, INTERNAL_DETAIL)],
   });
   try {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const { output } = await captureLog(async () => {
       await h.get('/api/chats');
     });
@@ -312,7 +312,7 @@ test('the detail is logged with the stack when the fault carries one', async () 
     queries: [throwingRule(/FROM chats/i, INTERNAL_DETAIL)],
   });
   try {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const { output } = await captureLog(async () => {
       await h.get('/api/chats');
     });
@@ -398,11 +398,11 @@ test('a streamed failure names the failure but not the upstream error body', asy
     queries: [OWNED_CHAT, throwingRule(/INSERT INTO messages/i, INTERNAL_DETAIL)],
   });
   try {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const res = await fetch(`${h.baseUrl}/api/chat/stream`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: 'chat-1', message: 'hello' }),
+      body: JSON.stringify({ chat_id: '00000000-0000-4000-d000-000000000001', message: 'hello' }),
     });
     const text = await res.text();
 
@@ -424,11 +424,11 @@ test('the streamed failure still names the failure', async () => {
     queries: [OWNED_CHAT, throwingRule(/INSERT INTO messages/i, INTERNAL_DETAIL)],
   });
   try {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const res = await fetch(`${h.baseUrl}/api/chat/stream`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: 'chat-1', message: 'hello' }),
+      body: JSON.stringify({ chat_id: '00000000-0000-4000-d000-000000000001', message: 'hello' }),
     });
     const text = await res.text();
     const lines = text.split('\n').filter((l) => l.trim().length > 0);
@@ -452,12 +452,12 @@ test('the streamed failure does not carry the detail into the log either', async
     queries: [OWNED_CHAT, throwingRule(/INSERT INTO messages/i, INTERNAL_DETAIL)],
   });
   try {
-    h.setCaller(harnessUser('user-1', 'student'));
+    h.setCaller(harnessUser('00000000-0000-4000-c000-000000000001', 'student'));
     const { output } = await captureLog(async () => {
       const res = await fetch(`${h.baseUrl}/api/chat/stream`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: 'chat-1', message: 'hello' }),
+        body: JSON.stringify({ chat_id: '00000000-0000-4000-d000-000000000001', message: 'hello' }),
       });
       await res.text();
     });
@@ -485,8 +485,8 @@ test('a recorded ingestion failure names the failure but not the upstream error 
       match: /FROM resources WHERE id = \$1 AND user_id = \$2/i,
       rows: [
         {
-          id: 'resource-1',
-          user_id: 'user-1',
+          id: '00000000-0000-4000-b000-000000000001',
+          user_id: '00000000-0000-4000-c000-000000000001',
           name: 'A resource',
           type: 'text',
           status: 'processing',
@@ -512,7 +512,7 @@ test('a recorded ingestion failure names the failure but not the upstream error 
     // The repository function is the shipped one; the harness supplies
     // the database.
     await assertStrict.rejects(
-      () => processResource('resource-1', 'user-1'),
+      () => processResource('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-c000-000000000001'),
       (err: unknown) => {
         assertStrict.ok(err instanceof Error);
         return true;
@@ -547,8 +547,8 @@ test('the recorded ingestion failure carries no upstream error body', async () =
       match: /FROM resources WHERE id = \$1 AND user_id = \$2/i,
       rows: [
         {
-          id: 'resource-1',
-          user_id: 'user-1',
+          id: '00000000-0000-4000-b000-000000000001',
+          user_id: '00000000-0000-4000-c000-000000000001',
           name: 'A resource',
           type: 'text',
           status: 'processing',
@@ -584,7 +584,7 @@ test('the recorded ingestion failure carries no upstream error body', async () =
     fs.writeFileSync(missing, 'a note that cannot be embedded', 'utf-8');
 
     await assertStrict.rejects(
-      () => processResource('resource-1', 'user-1'),
+      () => processResource('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-c000-000000000001'),
       (err: unknown) => {
         assertStrict.ok(err instanceof Error);
         return true;

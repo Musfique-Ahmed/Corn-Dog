@@ -11,6 +11,7 @@ import {
 } from '../teacher/service';
 import { listNotes } from '../teacherNotes/repository';
 import { HttpError } from '../utils/httpError';
+import { requireUuidParam } from '../utils/uuid';
 import type { AnalyticsRange } from '../analytics/service';
 
 const router = asyncRouter();

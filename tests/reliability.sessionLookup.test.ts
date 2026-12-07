@@ -63,12 +63,12 @@ import { config } from '../server/config';
 // ---------------------------------------------------------------------------
 
 const SOLO = harnessUser(
-  'solo-uuid-0000-0000-0000-00000000000a',
+  '00000000-0000-4000-a000-00000000000a',
   'student',
   'Solo'
 );
 const MULTI = harnessUser(
-  'multi-uuid-0000-0000-0000-00000000000b',
+  '00000000-0000-4000-a00b-00000000000b',
   'teacher',
   'Multi'
 );
@@ -77,14 +77,14 @@ const MULTI = harnessUser(
  * see `MEMBERS` below.
  */
 const NEW_USER = harnessUser(
-  'new-uuid-0000-0000-0000-00000000000c',
+  '00000000-0000-4000-a00c-00000000000c',
   'student',
   'Newcomer'
 );
 
-const COHORT_ALPHA = 'cohort-uuid-0000-0000-0000-0000000000a1';
-const COHORT_BETA = 'cohort-uuid-0000-0000-0000-0000000000b1';
-const COHORT_GAMMA = 'cohort-uuid-0000-0000-0000-0000000000g1';
+const COHORT_ALPHA = '00000000-0000-4000-9000-0000000000a1';
+const COHORT_BETA = '00000000-0000-4000-9000-0000000000b1';
+const COHORT_GAMMA = '00000000-0000-4000-9000-0000000000g1';
 
 const COHORTS = [
   {

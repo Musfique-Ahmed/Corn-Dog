@@ -412,7 +412,31 @@ export async function startHarness(opts: HarnessOptions = {}): Promise<Harness> 
       // The model runtime's reachability goes back to the real one, so
       // a later harness does not inherit this one's answer.
       aiModule.ai.ping = originalAiPing;
-      await new Promise<void>((resolve) => server.close(() => resolve()));
+      await new Promise<void>((resolve) => {
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          resolve();
+        };
+        try {
+          // `close` stops the listener and waits for the existing
+          // connections to end.
+          server.close(() => done());
+          // `closeAllConnections` tears down the sockets that are still
+          // open. Without it a long-lived response — the SSE
+          // notification stream, whose whole purpose is to never end —
+          // holds the close open forever and the test file hangs
+          // instead of finishing. The production shutdown path does
+          // the same thing (`server/shutdown.ts`).
+          (server as { closeAllConnections?: () => void }).closeAllConnections?.();
+          // A server that was never listening reports an error rather
+          // than closing; that is not a shutdown failure.
+          server.on('error', done);
+        } catch {
+          done();
+        }
+      });
     },
   };
 }

@@ -94,6 +94,38 @@ export async function generatePracticeQuestion(
   const prefs = await getPreferences(input.userId);
   const pool = input.pool_type ?? 'ai';
 
+  // The prompt has to describe the same shape the validator accepts and
+  // the client renders.
+  //
+  // `mcq`, `sba` and `case_based` are all answered by picking one of the
+  // options — the client renders all three with the same letter-based
+  // picker (`PracticeAnswerCard`), and `validate()` requires an options
+  // array for exactly those three. The prompt used to treat `sba` and
+  // `case_based` as free-text types and told the model to answer with
+  // `"options": null`, which the validator then rejected — so every
+  // single-best-answer question failed to generate, and the route
+  // answered 500.
+  const isOptionPick = input.question_type === 'mcq'
+    || input.question_type === 'sba'
+    || input.question_type === 'case_based';
+  const isTrueFalse = input.question_type === 'true_false';
+
+  const optionsShape = isOptionPick
+    ? '["A. ...", "B. ...", "C. ...", "D. ..."]'
+    : isTrueFalse
+      ? '["True", "False"]'
+      : 'null';
+  const correctAnswerShape = isOptionPick
+    ? '"A"'
+    : isTrueFalse
+      ? 'true'
+      : '"<expected answer>"';
+  const optionsInstruction = isOptionPick
+    ? 'Give exactly four options and set "correct_answer" to the letter of the single best option ("A", "B", "C" or "D").'
+    : isTrueFalse
+      ? 'Set "correct_answer" to the boolean true or false.'
+      : 'Set "options" to null and provide a free-text correct_answer. For short_answer, the correct_answer is a model answer; the UI reveals it instead of auto-grading.';
+
   const sys = `You are TrustCal AI, generating a ${input.difficulty} ${input.question_type.toUpperCase()} question on "${input.topic}" for a ${prefs.study_level} medical student.
 
 This is an AI-Generated practice question. Do NOT claim it is a verified historical exam item. Do NOT mention any year, exam name, or frequency in your output.
@@ -105,15 +137,15 @@ Return STRICT JSON only (no prose), with this exact shape:
 {
   "question_type": "${input.question_type}",
   "question": "<the question prompt>",
-  "options": ${input.question_type === 'mcq' ? '["A. ...", "B. ...", "C. ...", "D. ..."]' : input.question_type === 'true_false' ? '["True", "False"]' : 'null'},
-  "correct_answer": ${input.question_type === 'mcq' ? '"A"' : input.question_type === 'true_false' ? 'true' : '"<expected answer>"'},
+  "options": ${optionsShape},
+  "correct_answer": ${correctAnswerShape},
   "explanation": "<short educational explanation referencing [1] [2] where appropriate>",
   "difficulty": "${input.difficulty}",
   "topic": "${input.topic.replace(/"/g, '\\"')}",
   "why_this_matters": "<one-paragraph educational relevance, no exam-frequency claims>"
 }
 
-For non-MCQ / non-true_false question types, set "options" to null and provide a free-text correct_answer. For short_answer, the correct_answer is a model answer; the UI reveals it instead of auto-grading.`;
+${optionsInstruction}`;
 
   let attempts = 0;
   let lastErr: unknown = null;

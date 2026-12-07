@@ -35,25 +35,25 @@ import {
 // ---------------------------------------------------------------------------
 
 const ALICE = harnessUser(
-  'alice-uuid-0000-0000-0000-000000000002',
+  '00000000-0000-4001-8001-000000000002',
   'teacher',
   'Alice'
 );
 const DAVE = harnessUser(
-  'dave-uuid-0000-0000-0000-000000000003',
+  '00000000-0000-4002-8002-000000000003',
   'teacher',
   'Dave'
 );
-const BOB = harnessUser('bob-uuid-0000-0000-0000-000000000004', 'student', 'Bob');
-const EVE = harnessUser('eve-uuid-0000-0000-0000-000000000006', 'student', 'Eve');
+const BOB = harnessUser('00000000-0000-4003-8003-000000000004', 'student', 'Bob');
+const EVE = harnessUser('00000000-0000-4005-8005-000000000006', 'student', 'Eve');
 const ADMIN = harnessUser(
-  'admin-uuid-0000-0000-0000-000000000001',
+  '00000000-0000-4000-8000-000000000001',
   'admin',
   'Admin'
 );
 
-const COHORT_A = 'cohort-uuid-0000-0000-0000-000000000001';
-const COHORT_B = 'cohort-uuid-0000-0000-0000-000000000002';
+const COHORT_A = '00000000-0000-4000-9000-000000000001';
+const COHORT_B = '00000000-0000-4000-9000-000000000002';
 
 /** Alice teaches cohort A. Dave teaches cohort B. Eve is in cohort B. */
 const USERS = [
@@ -96,12 +96,12 @@ const NOTES: Record<
 
 /** The assignment targets the fixture holds, keyed by the assignment id. */
 const TARGETS: Record<string, string[]> = {
-  'assignment-1': [],
+  '00000000-0000-4000-e002-000000000001': [],
 };
 
 /** The assignment the fixture holds. */
 const ASSIGNMENT = {
-  id: 'assignment-1',
+  id: '00000000-0000-4000-e002-000000000001',
   cohort_id: COHORT_A,
   teacher_id: ALICE.id,
   title: 'Dka',
@@ -110,7 +110,7 @@ const ASSIGNMENT = {
   question_type: 'sba',
   due_at: null,
   target_kind: 'individual',
-  practice_question_id: 'question-1',
+  practice_question_id: '00000000-0000-4000-e001-000000000001',
   status: 'active',
   created_at: '2026-01-01T00:00:00Z',
 };
