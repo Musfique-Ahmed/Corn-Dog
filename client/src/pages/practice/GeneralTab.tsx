@@ -60,11 +60,11 @@ export const DIFFICULTY_OPTIONS: Array<{ value: Difficulty; label: string }> = [
  * list is on its way. Two numbers in two places would drift, and the
  * drift would show up as a shift.
  *
- * Three rows of chips is the height a reader with a handful of materials
+ * Two rows of chips is the height a reader with a handful of materials
  * sees without scrolling, and it is the height the row keeps whatever
  * the list holds.
  */
-export const RESOURCE_CHIP_ROW_HEIGHT = 144;
+export const RESOURCE_CHIP_ROW_HEIGHT = 76;
 
 interface GeneralTabProps {
   resources: Resource[];

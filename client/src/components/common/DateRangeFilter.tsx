@@ -23,7 +23,7 @@ export function DateRangeFilter({ preset, custom, onChangePreset, onChangeCustom
       <label className="date-range-select">
         <span className="subtle date-range-select__label">Range</span>
         <select
-          className="date-range-select__control"
+          className="select"
           value={preset}
           onChange={(e) => onChangePreset(e.target.value as RangePresetKey)}
           aria-label="Date range preset"

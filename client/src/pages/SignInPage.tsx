@@ -3,6 +3,7 @@ import { api } from '@/lib/api';
 import { useSession } from '@/context/SessionContext';
 import * as sessionHint from '@/lib/session';
 import { Icons } from '@/components/common/Icon';
+import { LogoMark } from '@/components/common/LogoMark';
 import {
   Banner,
   Button,
@@ -161,7 +162,9 @@ export function SignInPage() {
     <div className="sign-in-page">
       <Card as="section" padded="none" className="sign-in-card">
         <header className="sign-in-header">
-          <Icons.Sparkles size={28} />
+          <span className="brand-mark brand-mark--lg" aria-hidden>
+            <LogoMark size={38} />
+          </span>
           <h1>Welcome to TrustCal</h1>
           <p className="sign-in-subtitle">
             {tab === 'login'
