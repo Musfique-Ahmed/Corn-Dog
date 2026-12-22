@@ -14,7 +14,7 @@ import type { AuthSession, Role, UserPreferences } from '@shared/types';
 /**
  * Phase 6 — global session state.
  *
- * On mount we call `GET /api/auth/whoami`. The server returns either a
+ * On mount we call `GET /api/auth/bootstrap`. The server returns either a
  * fully populated `AuthSession` (cookie present) or the single-user
  * fallback that resolves the user from `TRUSTCAL_DEFAULT_USER_EMAIL`.
  * `signIn(email)` POSTs `/api/auth/sign-in` which sets the `tc_uid`

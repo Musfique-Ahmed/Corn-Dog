@@ -146,7 +146,7 @@ const ANNOUNCEMENT_B = {
  */
 function teacherRoutes(): Record<string, RouteHandler> {
   return {
-    '/auth/whoami': () => ({ status: 200, body: TEACHER_SESSION }),
+    '/auth/bootstrap': () => ({ status: 200, body: TEACHER_SESSION }),
     '/auth/dev-enabled': () => ({ status: 200, body: { dev_enabled: false } }),
     '/assignments/cohort/cohort-a': () => ({ status: 200, body: [ASSIGNMENT_A] }),
     '/assignments/cohort/cohort-b': () => ({ status: 200, body: [ASSIGNMENT_B] }),

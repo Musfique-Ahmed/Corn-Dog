@@ -27,10 +27,9 @@ tsc.on('exit', (code) => {
     console.error('[dev] tsc failed');
     process.exit(code || 1);
   }
-  // Run server. Quote the node binary path because process.execPath on Windows
-  // typically contains spaces (e.g. "C:\Program Files\nodejs\node.exe") and
-  // shell:true doesn't escape it for us.
+  // Run server. node is a real executable, not a .cmd shim, so it needs no
+  // shell on any platform — and without a shell, paths containing spaces
+  // need no quoting (quotes would become part of the path).
   console.log('[dev] starting server...');
-  const nodeCmd = process.platform === 'win32' ? `"${process.execPath}"` : process.execPath;
-  spawn(nodeCmd, [`"${path.join(root, 'dist/server/server/index.js')}"`], { stdio: 'inherit' });
+  spawn(process.execPath, [path.join(root, 'dist/server/server/index.js')], { shell: false });
 });

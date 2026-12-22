@@ -115,9 +115,10 @@ const PROFILE = {
 function signedInRoutes(extra: Record<string, RouteHandler> = {}): Record<string, RouteHandler> {
   return {
     ...ANONYMOUS_ROUTES,
-    '/auth/whoami': () => ({ status: 200, body: SIGNED_IN }),
-    '/profile': () => ({ status: 200, body: PROFILE }),
-    '/preferences': () => ({ status: 200, body: PREFS }),
+    '/auth/bootstrap': () => ({
+      status: 200,
+      body: { ...SIGNED_IN, profile: PROFILE, preferences: PREFS },
+    }),
     '/resources': () => ({ status: 200, body: [] }),
     // The sidebar reads the chat LIST, so this route answers with an
     // array. Answering with a single chat object made the sidebar's
@@ -175,12 +176,12 @@ function signedInRoutes(extra: Record<string, RouteHandler> = {}): Record<string
 /**
  * The routes an anonymous visitor's page load touches.
  *
- * `whoami` answers 401 — the ordinary answer for a visitor with no
+ * `bootstrap` answers 401 — the ordinary answer for a visitor with no
  * cookie. The session-scoped endpoints answer 401 too, which is what
  * produced the failure.
  */
 const ANONYMOUS_ROUTES: Record<string, RouteHandler> = {
-  '/auth/whoami': () => ({ status: 401, body: { ok: false, error: 'authentication required' } }),
+  '/auth/bootstrap': () => ({ status: 401, body: { ok: false, error: 'authentication required' } }),
   '/auth/dev-enabled': () => ({ status: 200, body: { dev_enabled: false } }),
   '/profile': () => ({ status: 401, body: { ok: false, error: 'authentication required' } }),
   '/preferences': () => ({ status: 401, body: { ok: false, error: 'authentication required' } }),
@@ -265,13 +266,19 @@ describe('the init fetch', () => {
     expect(calls).not.toContain('/preferences');
   });
 
-  it('still requests them once there is a session', async () => {
+  it('loads the application once there is a session, from the bootstrap answer', async () => {
     const { calls } = renderApp(signedInRoutes());
 
     await waitFor(() => {
-      expect(calls).toContain('/profile');
+      expect(calls).toContain('/resources');
     });
-    expect(calls).toContain('/preferences');
+    await waitFor(() => {
+      expect(screen.getByTestId('route-announcer')).toBeInTheDocument();
+    });
+    // The profile and the preferences arrive with the session. Asking
+    // for them again would put a second round trip on the first paint.
+    expect(calls).not.toContain('/profile');
+    expect(calls).not.toContain('/preferences');
   });
 });
 

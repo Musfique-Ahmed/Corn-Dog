@@ -111,7 +111,7 @@ function ApplicationShell() {
  * Renders the sign-in page inside the real provider, with a shell
  * beside it.
  *
- * **The initial `whoami` answers "not signed in".** This matters more
+ * **The initial `bootstrap` answers "not signed in".** This matters more
  * than it looks. If the initial lookup answered with a signed-in
  * session, the provider would already hold a user before the sign-in
  * was attempted, the shell would already be on screen, and a test
@@ -136,7 +136,7 @@ function renderApp(routes: Record<string, RouteHandler>) {
 /**
  * The routes a sign-in test needs.
  *
- * The `whoami` handler answers "not signed in" **until** the
+ * The `bootstrap` handler answers "not signed in" **until** the
  * authentication has happened, and a signed-in session afterwards.
  *
  * The state is held in the closure rather than in a module-scoped
@@ -149,7 +149,7 @@ function signInRoutes(session: unknown): {
 } {
   let authenticated = false;
 
-  const whoami: RouteHandler = () =>
+  const bootstrap: RouteHandler = () =>
     authenticated
       ? { status: 200, body: session }
       : { status: 401, body: { ok: false, error: 'not signed in' } };
@@ -165,7 +165,7 @@ function signInRoutes(session: unknown): {
 
   const routes: Record<string, RouteHandler> = {
     '/auth/dev-enabled': () => ({ status: 200, body: { dev_enabled: false } }),
-    '/auth/whoami': whoami,
+    '/auth/bootstrap': bootstrap,
     '/auth/login': login,
     '/auth/sign-up': signup,
   };
@@ -213,14 +213,14 @@ describe('a successful sign-in', () => {
       expect(screen.getByTestId('app-shell')).toBeInTheDocument();
     });
 
-    // The whoami lookup ran **after** the login — the refresh is what
+    // The bootstrap lookup ran **after** the login — the refresh is what
     // makes the session known.
     const loginIndex = calls.indexOf('/auth/login');
-    const whoamiIndexes = calls
-      .map((c, i) => (c === '/auth/whoami' ? i : -1))
+    const bootstrapIndexes = calls
+      .map((c, i) => (c === '/auth/bootstrap' ? i : -1))
       .filter((i) => i >= 0);
-    expect(whoamiIndexes.length).toBeGreaterThan(1);
-    expect(whoamiIndexes[whoamiIndexes.length - 1]).toBeGreaterThan(loginIndex);
+    expect(bootstrapIndexes.length).toBeGreaterThan(1);
+    expect(bootstrapIndexes[bootstrapIndexes.length - 1]).toBeGreaterThan(loginIndex);
   });
 
   it('shows the signed-in user\'s name and role', async () => {
@@ -228,7 +228,7 @@ describe('a successful sign-in', () => {
     renderApp({
       '/auth/dev-enabled': () => ({ status: 200, body: { dev_enabled: false } }),
       '/auth/login': () => ({ status: 200, body: TEACHER_SESSION }),
-      '/auth/whoami': () => ({ status: 200, body: TEACHER_SESSION }),
+      '/auth/bootstrap': () => ({ status: 200, body: TEACHER_SESSION }),
     });
 
     await user.type(screen.getByTestId('login-email'), 'teacher@example.test');
@@ -278,10 +278,10 @@ describe('a successful sign-up', () => {
     });
 
     const signupIndex = calls.indexOf('/auth/sign-up');
-    const whoamiIndexes = calls
-      .map((c, i) => (c === '/auth/whoami' ? i : -1))
+    const bootstrapIndexes = calls
+      .map((c, i) => (c === '/auth/bootstrap' ? i : -1))
       .filter((i) => i >= 0);
-    expect(whoamiIndexes[whoamiIndexes.length - 1]).toBeGreaterThan(signupIndex);
+    expect(bootstrapIndexes[bootstrapIndexes.length - 1]).toBeGreaterThan(signupIndex);
   });
 });
 
@@ -343,5 +343,59 @@ describe('a failed sign-in', () => {
       expect(screen.getByText('Invalid email or password.')).toBeInTheDocument();
     });
     expect(screen.queryByTestId('app-shell')).not.toBeInTheDocument();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The document's early bootstrap request answers the first lookup only
+// ---------------------------------------------------------------------------
+
+describe('the early bootstrap request', () => {
+  const w = window as unknown as { __trustcalBootstrap?: Promise<unknown> };
+
+  afterEach(() => {
+    delete w.__trustcalBootstrap;
+  });
+
+  function SessionErrorProbe() {
+    return <span data-testid="session-error">{useSession().sessionError ?? 'none'}</span>;
+  }
+
+  /** What `BOOTSTRAP_SCRIPT` leaves on `window` for an anonymous visitor. */
+  function stubEarly401() {
+    const early = Promise.reject(
+      Object.assign(new Error('bootstrap failed with status 401'), { status: 401 })
+    );
+    early.catch(() => {});
+    w.__trustcalBootstrap = early;
+  }
+
+  it('is not replayed by the refresh after signing in', async () => {
+    stubEarly401();
+    const user = userEvent.setup();
+    renderApp(signInRoutes(TEACHER_SESSION).routes);
+
+    await user.type(screen.getByTestId('login-email'), 'teacher@example.test');
+    await user.type(screen.getByTestId('login-password'), 'correct-horse');
+    await user.click(screen.getByTestId('login-submit'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('shell-user-name')).toHaveTextContent('Dr Teacher');
+    });
+  });
+
+  it('reports a 401 as signed out, not as a failed lookup', async () => {
+    stubEarly401();
+    const { calls } = stubFetchByPath(signInRoutes(TEACHER_SESSION).routes);
+    render(
+      <SessionProvider>
+        <SessionErrorProbe />
+      </SessionProvider>
+    );
+
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.getByTestId('session-error')).toHaveTextContent('none');
+    // The early answer was used; no second request was made.
+    expect(calls).not.toContain('/auth/bootstrap');
   });
 });
