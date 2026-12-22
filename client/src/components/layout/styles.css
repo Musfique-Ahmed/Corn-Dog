@@ -59,8 +59,6 @@
   place-items: center;
   background: var(--accent);
   color: var(--primary-text);
-  border-radius: var(--radius-pill);
-  font-weight: 700;
-  font-size: 13px;
+  border-radius: var(--radius-sm);
   flex-shrink: 0;
 }

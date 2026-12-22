@@ -3,6 +3,7 @@ import type { Route } from '../../App';
 import type { Chat, UserPreferences } from '@shared/types';
 import { api } from '../../lib/api';
 import { Icons } from '../common/Icon';
+import { LogoMark } from '@/components/common/LogoMark';
 // Imported from the modules directly rather than the `@/components/ui`
 // barrel — a re-export makes the whole primitive set reachable from the
 // importer, which put thirteen of them in the entry chunk. See `App.tsx`.
@@ -164,7 +165,9 @@ export function SidebarContents({ route, prefs, onNavigate }: ContentsProps) {
     <>
       <div className="sidebar-header">
         <div className="brand">
-          <span className="brand-mark" aria-hidden>T</span>
+          <span className="brand-mark" aria-hidden>
+            <LogoMark size={26} />
+          </span>
           <div className="brand-text">
             <span className="brand-name">TrustCal</span>
             <span className="brand-tagline">Study with sources</span>

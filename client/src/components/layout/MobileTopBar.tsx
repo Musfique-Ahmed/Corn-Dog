@@ -3,6 +3,7 @@ import type { Route } from '../../App';
 import { useSession } from '@/context/SessionContext';
 import { Bell } from '@/components/common/Bell';
 import { Icons } from '@/components/common/Icon';
+import { LogoMark } from '@/components/common/LogoMark';
 import './styles.css';
 
 interface Props {
@@ -55,7 +56,7 @@ export function MobileTopBar({ route, onOpenMenu }: Props) {
         </button>
       )}
       <span className="mobile-top-bar__brand-mark" aria-hidden>
-        T
+        <LogoMark size={20} />
       </span>
       <h1 className="mobile-top-bar__title">{title}</h1>
       {showBell && <Bell />}
