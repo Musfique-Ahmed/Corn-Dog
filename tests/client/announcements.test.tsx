@@ -133,7 +133,7 @@ vi.mock('@/lib/api', () => ({
       unreadCount: () => unreadCount(),
     },
     auth: {
-      whoami: async () => ({
+      bootstrap: async () => ({
         user: { id: 'u-1', email: 'student@example.test', name: 'Student One', role: 'student' },
         role: 'student',
         cohorts: [],

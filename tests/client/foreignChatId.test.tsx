@@ -135,9 +135,10 @@ function teacherRoutes(
   });
 
   return {
-    '/auth/whoami': () => ({ status: 200, body: SIGNED_IN }),
-    '/profile': () => ({ status: 200, body: PROFILE }),
-    '/preferences': () => ({ status: 200, body: PREFS }),
+    '/auth/bootstrap': () => ({
+      status: 200,
+      body: { ...SIGNED_IN, profile: PROFILE, preferences: PREFS },
+    }),
     '/resources': () => ({ status: 200, body: [] }),
     '/system-status': () => ({
       status: 200,

@@ -113,7 +113,7 @@ afterEach(() => {
 describe('the session refresh', () => {
   it('clears the user and shows the sign-in form when the server answers unauthorized', async () => {
     stubFetchByPath({
-      '/auth/whoami': () => ({ status: 401, body: { ok: false, error: 'not signed in' } }),
+      '/auth/bootstrap': () => ({ status: 401, body: { ok: false, error: 'not signed in' } }),
     });
 
     render(
@@ -131,7 +131,7 @@ describe('the session refresh', () => {
 
   it('reports no session error when the answer was unauthorized', async () => {
     stubFetchByPath({
-      '/auth/whoami': () => ({ status: 401, body: { ok: false, error: 'not signed in' } }),
+      '/auth/bootstrap': () => ({ status: 401, body: { ok: false, error: 'not signed in' } }),
     });
 
     render(
@@ -157,7 +157,7 @@ describe('a session lookup that fails', () => {
     // must still be signed in.
     let calls = 0;
     stubFetchByPath({
-      '/auth/whoami': () => {
+      '/auth/bootstrap': () => {
         calls += 1;
         if (calls === 1) return { status: 200, body: SIGNED_IN };
         return { status: 500, body: { ok: false, error: 'internal fault' } };
@@ -189,7 +189,7 @@ describe('a session lookup that fails', () => {
     // test asserts the rule directly: a non-401 failure must not
     // clear the user.
     stubFetchByPath({
-      '/auth/whoami': () => ({ status: 503, body: { ok: false, error: 'unavailable' } }),
+      '/auth/bootstrap': () => ({ status: 503, body: { ok: false, error: 'unavailable' } }),
     });
 
     render(
@@ -230,7 +230,7 @@ describe('a session lookup that fails', () => {
 describe('the reported session failure', () => {
   it('says the session could not be confirmed', async () => {
     stubFetchByPath({
-      '/auth/whoami': () => ({ status: 500, body: { ok: false, error: 'internal fault' } }),
+      '/auth/bootstrap': () => ({ status: 500, body: { ok: false, error: 'internal fault' } }),
     });
 
     render(
@@ -248,7 +248,7 @@ describe('the reported session failure', () => {
 
   it('does not claim the user was signed out', async () => {
     stubFetchByPath({
-      '/auth/whoami': () => ({ status: 500, body: { ok: false, error: 'internal fault' } }),
+      '/auth/bootstrap': () => ({ status: 500, body: { ok: false, error: 'internal fault' } }),
     });
 
     render(
@@ -267,7 +267,7 @@ describe('the reported session failure', () => {
 
   it('does not leak the server\'s raw error string', async () => {
     stubFetchByPath({
-      '/auth/whoami': () => ({
+      '/auth/bootstrap': () => ({
         status: 500,
         body: { ok: false, error: 'pq: relation "users_secret" does not exist' },
       }),
@@ -289,7 +289,7 @@ describe('the reported session failure', () => {
   it('is cleared by a later successful lookup', async () => {
     let calls = 0;
     stubFetchByPath({
-      '/auth/whoami': () => {
+      '/auth/bootstrap': () => {
         calls += 1;
         if (calls === 1) return { status: 500, body: { ok: false, error: 'fault' } };
         return { status: 200, body: SIGNED_IN };

@@ -262,11 +262,23 @@ const shellApi = {
        * The answer is still validated here: a failed bootstrap is still a
        * failed bootstrap, and the caller still reports it. Only the
        * *timing* of the request changes.
+       *
+       * It answers the **first** call only. A later call is a refresh —
+       * after a sign-in, say — and the early answer predates it, so
+       * replaying it would show the previous session.
        */
-      const early = (window as unknown as {
-        __trustcalBootstrap?: Promise<AuthBootstrap>;
-      }).__trustcalBootstrap;
-      if (early) return early;
+      const w = window as unknown as { __trustcalBootstrap?: Promise<AuthBootstrap> };
+      const early = w.__trustcalBootstrap;
+      if (early) {
+        delete w.__trustcalBootstrap;
+        // The document's script cannot import `ApiError`, so it rejects
+        // with a plain error carrying a status. The session context
+        // recognises a signed-out visitor by an `ApiError` with 401.
+        return early.catch((err) => {
+          if (typeof err?.status === 'number') throw new ApiError(err.message, err.status);
+          throw err;
+        });
+      }
       return req<AuthBootstrap>('/auth/bootstrap');
     },
     login: (email: string, password: string): Promise<AuthSession> =>
