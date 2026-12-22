@@ -33,6 +33,11 @@ export default defineConfig({
      * The suite lives beside the server's tests, in `tests/client/`.
      */
     include: ['tests/client/**/*.test.{ts,tsx}'],
+    /**
+     * Builds the client once per run. Test files run in parallel, so
+     * none of them may build into the shared `client/dist` itself.
+     */
+    globalSetup: ['tests/client/globalSetup.ts'],
     setupFiles: ['tests/client/setup.ts'],
     globals: true,
     /**

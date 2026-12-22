@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 
 /**
  * The deferred stylesheets, and the script that activates them.
@@ -107,38 +106,6 @@ function mediaToggleSource(html: string): string {
 }
 
 describe('the built document', () => {
-  beforeAll(() => {
-    /*
-     * The build is driven through the Node binary rather than through
-     * `npm`, because `npm` is a shell script — `npm.cmd` on Windows —
-     * and `execFileSync` cannot resolve a bare `npm` to it. Running
-     * Vite's CLI directly with the same Node binary that is running
-     * the test avoids the shell script entirely.
-     *
-     * `NODE_ENV=production` matters: Vite honours an inherited
-     * `NODE_ENV`, and the test runner sets it to `test`, which makes
-     * the build bundle React's *development* build.
-     */
-    execFileSync(
-      process.execPath,
-      [
-        path.join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js'),
-        'build',
-        // The root configuration, not `client/vite.config.ts`: the root
-        // one carries the aliases the client's `@/` imports resolve
-        // through, and the critical-CSS and route-preload plugins.
-        '--config',
-        path.join(ROOT, 'vite.config.ts'),
-      ],
-      {
-        cwd: ROOT,
-        stdio: 'pipe',
-        encoding: 'utf-8',
-        env: { ...process.env, NODE_ENV: 'production' },
-      }
-    );
-  }, 300_000);
-
   it('defers every stylesheet rather than render-blocking on it', () => {
     const media = screenStylesheetMedia(builtHtml());
     expect(media.length).toBeGreaterThan(0);
