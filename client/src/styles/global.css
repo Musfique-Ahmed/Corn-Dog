@@ -855,9 +855,11 @@ summary:focus-visible,
 
 @media (min-width: 760px) {
   /* Tablet: show sidebar OR intelligence, depending on shell variant. */
-  .app-shell, .app-shell.no-intel {
+  .app-shell {
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--intelligence-width);
   }
+  /* No panel is rendered, so no column is reserved for one. */
+  .app-shell.no-intel { grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
   .app-shell.no-sidebar { grid-template-columns: minmax(0, 1fr) var(--intelligence-width); }
   .app-shell.solo { grid-template-columns: minmax(0, 1fr); }
   .sidebar { display: flex; }
@@ -866,9 +868,11 @@ summary:focus-visible,
 
 @media (min-width: 1120px) {
   /* Desktop: same layout as tablet, but intelligence is fully visible too. */
-  .app-shell, .app-shell.no-intel {
+  .app-shell {
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--intelligence-width);
   }
+  /* No panel is rendered, so no column is reserved for one. */
+  .app-shell.no-intel { grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
   .app-shell.no-sidebar { grid-template-columns: minmax(0, 1fr) var(--intelligence-width); }
   .app-shell.solo { grid-template-columns: minmax(0, 1fr); }
   .sidebar { display: flex; }
@@ -892,8 +896,11 @@ summary:focus-visible,
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
+.sidebar > * { flex-shrink: 0; }
 
 .sidebar-header {
   padding: 18px 16px 14px;
@@ -902,7 +909,6 @@ summary:focus-visible,
   justify-content: space-between;
   gap: 8px;
   border-bottom: 1px solid var(--border-1);
-  background: linear-gradient(180deg, var(--surface-cream, var(--surface)) 0%, var(--surface-cream-deep, var(--border-strong)) 100%);
 }
 
 .brand {
@@ -930,7 +936,7 @@ summary:focus-visible,
 
 .brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .brand-name { font-weight: 800; font-size: 16px; color: var(--text-1); letter-spacing: -0.01em; }
-.brand-tagline { font-size: 12px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.brand-tagline { font-size: 12px; color: var(--text-3); white-space: nowrap; }
 
 .theme-toggle {
   border-radius: 999px;
@@ -1193,12 +1199,14 @@ summary:focus-visible,
 }
 
 .sidebar-footer {
+  /* Pinned to the bottom of the column when the lists above are short. */
+  margin-top: auto;
+  flex-shrink: 0;
   border-top: 1px solid var(--border-1);
   padding: 12px 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  background: var(--surface-2);
 }
 
 .sidebar-footer__account {
@@ -2252,6 +2260,8 @@ summary:focus-visible,
   position: relative;
   display: grid;
   place-items: center;
+  width: 120px;
+  height: 120px;
 }
 
 .usage-ring__center {
@@ -2275,13 +2285,10 @@ summary:focus-visible,
 }
 
 .usage-ring__caption {
-  display: block;
-  margin-top: 4px;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-3);
-  font-weight: 600;
+  margin: -10px 0 0;
+  font-size: 13px;
+  color: var(--text-2);
+  text-align: center;
 }
 
 .usage-trend {
@@ -2313,11 +2320,6 @@ summary:focus-visible,
   font-size: 12px;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
-}
-
-.usage-trend__x-axis--hidden {
-  visibility: hidden;
 }
 
 .usage-trend__legend {
@@ -2713,6 +2715,8 @@ summary:focus-visible,
   .bottom-nav {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     border-top: 1px solid var(--border);
     background: var(--surface);
     position: fixed;
@@ -2753,6 +2757,9 @@ summary:focus-visible,
     gap: 4px;
     color: var(--text-secondary);
   }
+  /* A teacher has five tiles and an administrator six; they take implicit
+     columns, so the bar stays one row. */
+  .bottom-nav button svg { flex-shrink: 0; }
   .bottom-nav button.active { color: var(--accent); }
   /* Clears the fixed bottom nav, whose height is pinned at 58px. */
   .main { padding-bottom: 64px; }
@@ -2958,6 +2965,9 @@ summary:focus-visible,
   min-width: 9ch;
   vertical-align: baseline;
 }
+/* The words are absolutely positioned, so without a line of its own the
+   box has no baseline and hangs below the rest of the headline. */
+.chat-hero__rotating::before { content: '\200b'; }
 .chat-hero__rotating-word {
   position: absolute;
   left: 0;
@@ -3143,25 +3153,12 @@ summary:focus-visible,
   flex-direction: column;
   gap: 4px;
   box-shadow: var(--shadow-sm);
-  position: relative;
-  overflow: hidden;
-}
-
-.stat::after {
-  content: '';
-  position: absolute;
-  top: 0; right: 0; bottom: 0;
-  width: 3px;
-  background: var(--accent);
-  opacity: 0.18;
 }
 
 .stat .label {
-  font-size: 12px;
-  color: var(--text-3);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-2);
+  font-weight: 500;
 }
 
 .stat .value {
@@ -3193,21 +3190,7 @@ summary:focus-visible,
   min-width: 0;
 }
 .date-range-select__label {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-weight: 600;
-}
-.date-range-select__control {
-  width: 100%;
-  background: var(--surface);
-  color: var(--text-primary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 8px 10px;
-  font-family: inherit;
   font-size: 13px;
-  color-scheme: light dark;
 }
 .date-range-custom {
   display: flex;
@@ -3239,6 +3222,10 @@ summary:focus-visible,
 
 .page {
   padding: 28px;
+  /* Auto margins on a flex item shrink it to its content, so without a
+     width every page had a different left edge, and one with a wide table
+     overflowed its column. */
+  width: 100%;
   max-width: 1100px;
   margin: 0 auto;
   overflow-x: hidden;
@@ -3584,11 +3571,10 @@ kbd {
   .mode-toggle button { font-size: 12px; padding: 6px 10px; }
   .mcq-option { font-size: 14px; padding: 10px 12px; }
 
-  /* Phase 8 — chat composer: add bottom padding so the textarea doesn't
-     slide under the bottom nav + iOS home indicator. The nav is 56px tall
-     plus a safe-area inset (34px on modern iPhones). */
+  /* `.main` already clears the bottom nav, so the composer only adds the
+     home-indicator inset (34px on modern iPhones). */
   .composer {
-    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 8px);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
   }
 }
 
@@ -5065,6 +5051,17 @@ kbd {
   min-width: 0;
   box-sizing: border-box;
 }
+/* `.page-body` centres itself with auto margins, which in this flex
+   column would shrink it to its content. */
+.teacher-page > .page-body { width: 100%; }
+/* The page scrolls inside `<main>`, so the sidebar and the section tabs
+   stay put. The children keep their height instead of shrinking to fit. */
+.teacher-page { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.teacher-page > * { flex-shrink: 0; }
+@media (min-width: 760px) {
+  /* The same inset as `.page`. */
+  .teacher-page { padding: 28px; }
+}
 .teacher-page-header {
   display: flex;
   align-items: center;
@@ -5088,10 +5085,10 @@ kbd {
    already covers the same sections there. */
 .teacher-subnav {
   display: block;
+  flex-shrink: 0;
   background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 6px;
+  border-bottom: 1px solid var(--border);
+  padding: 8px 16px;
 }
 .teacher-subnav__list {
   display: flex;
@@ -5119,10 +5116,9 @@ kbd {
   color: var(--text-primary);
 }
 .teacher-subnav__item--active {
-  background: var(--surface);
-  color: var(--text-primary);
+  background: var(--accent-subtle);
+  color: var(--accent);
   font-weight: var(--fw-semibold);
-  box-shadow: var(--shadow-sm);
 }
 .teacher-subnav__item:focus-visible {
   outline: 2px solid var(--accent);
@@ -5211,10 +5207,8 @@ kbd {
   padding: 14px;
 }
 .stat-label {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
 }
 .stat-value {
   font-size: 22px;
@@ -5559,9 +5553,6 @@ kbd {
   cursor: pointer;
   text-decoration: none;
 }
-.btn:hover {
-  background: var(--surface-2);
-}
 .btn.primary {
   background: var(--accent);
   border-color: var(--accent);
@@ -5821,14 +5812,16 @@ kbd {
   color: var(--text-secondary);
 }
 
-/* The AI series in the usage legend. The `--practice` and `--sources`
-   modifiers were defined; this one was not, so the AI swatch fell back
-   to the default accent and was indistinguishable from the rest. */
-.usage-legend-item--ai .usage-legend-item__swatch {
-  background: var(--accent-ai);
+/* The "recent chats" section gives up height first, so a long list scrolls
+   inside it and never pushes the footer off the screen. */
+.sidebar > .sidebar-section--recent {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  /* Room for the search field and two chats. In a window too short for
+     that, the whole sidebar scrolls instead. */
+  min-height: 210px;
 }
-
-/* The "recent chats" sidebar section modifier. */
 .sidebar-section--recent .sidebar-list {
   margin-top: 2px;
 }
@@ -5857,6 +5850,11 @@ kbd {
   grid-template-columns: minmax(220px, 1fr) 200px 200px auto;
   gap: 12px;
   align-items: flex-end;
+}
+@media (min-width: 760px) and (max-width: 1119px) {
+  /* The sidebar takes 264px here, so the search field gets its own row. */
+  .resources-filter { grid-template-columns: 1fr 1fr auto; }
+  .resources-filter > :first-child { grid-column: 1 / -1; }
 }
 .resources-filter__count {
   white-space: nowrap;
@@ -6021,10 +6019,9 @@ kbd {
   .date-range-filter .mode-toggle button { padding: 6px 10px; font-size: 12px; }
 
   /* Bottom-nav visibility & safe-area pad on the chat composer.
-     Phase 8 — composer: add bottom padding so the textarea doesn't slide
-     under the bottom nav + iOS home indicator. Nav is 56px + safe-area. */
+     `.main` already clears the nav itself. */
   .composer {
-    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 8px);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
   }
 
   /* Phase J.2 — bump composer send/stop buttons to 44px hit targets on mobile. */

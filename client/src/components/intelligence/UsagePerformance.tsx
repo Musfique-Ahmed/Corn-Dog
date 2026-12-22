@@ -13,6 +13,9 @@ interface Props {
   usage: Usage | null;
 }
 
+/** The day keys are UTC dates, so the label has to be read in UTC too. */
+const WEEKDAY = new Intl.DateTimeFormat(undefined, { weekday: 'short', timeZone: 'UTC' });
+
 /**
  * Simple SVG line chart for the 7-day trend.
  */
@@ -90,9 +93,9 @@ export function UsagePerformance({ usage }: Props) {
         </svg>
         <div className="usage-ring__center">
           <span className="usage-ring__number">{aiMessages}</span>
-          <span className="usage-ring__caption">AI sessions / 7d</span>
         </div>
       </div>
+      <p className="usage-ring__caption">AI sessions, last 7 days</p>
 
       <div className="usage-trend">
         <div className="usage-trend__chart">
@@ -148,14 +151,11 @@ export function UsagePerformance({ usage }: Props) {
             })}
           </svg>
           <div className="usage-trend__x-axis">
-            {days.map((d, i) => {
-              const showLabel = i === 0 || i === days.length - 1 || i % 2 === 1;
-              return (
-                <span key={d.day} className={showLabel ? '' : 'usage-trend__x-axis--hidden'}>
-                  {d.day.slice(5)}
-                </span>
-              );
-            })}
+            {days.map((d) => (
+              <span key={d.day} title={d.day}>
+                {WEEKDAY.format(new Date(d.day))}
+              </span>
+            ))}
           </div>
         </div>
         <div className="usage-trend__legend">

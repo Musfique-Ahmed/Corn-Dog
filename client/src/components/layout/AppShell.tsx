@@ -137,12 +137,9 @@ export function AppShell({ route, prefs, systemStatus, activeChatId, activeChatR
   const showStudentBottomNav = !isTeacher && isMobile;
   const showTeacherBottomNav = isTeacher && isMobile;
 
-  // Sidebar visibility: hide on solo full-page routes.
-  const isFullPage =
-    route.name === 'profile' ||
-    route.name === 'settings' ||
-    route.name === 'resources' ||
-    route.name === 'sign-in';
+  // Sign-in is the only route without navigation: there is nowhere to go
+  // until the reader has an account.
+  const isFullPage = route.name === 'sign-in';
   const showSidebarInline = !isFullPage && !isMobile;
 
   const cls = isFullPage
@@ -153,8 +150,10 @@ export function AppShell({ route, prefs, systemStatus, activeChatId, activeChatR
     ? 'app-shell no-intel'
     : 'app-shell no-sidebar';
 
-  // MobileTopBar with hamburger for any non-full-page route on mobile.
-  const showMobileTopBar = isFullPage || (isMobile && route.name !== 'chat' && route.name !== 'practice');
+  // MobileTopBar on mobile. Chat and practice have their own headers, and
+  // sign-in has nothing for a menu or a bell to open.
+  const showMobileTopBar =
+    isMobile && !isFullPage && route.name !== 'chat' && route.name !== 'practice';
 
   // Phase J.2 — view-change announcer. Map route → short label and announce
   // on every transition so screen-reader users hear the new page title.

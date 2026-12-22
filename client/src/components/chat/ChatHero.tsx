@@ -4,7 +4,7 @@ import { Icons } from '../common/Icon';
 /**
  * The words the chat hero rotates through.
  */
-const ROTATING_WORDS = ['Understand', 'Memorize', 'Reason', 'Diagnose'];
+const ROTATING_WORDS = ['understand', 'memorize', 'reason', 'diagnose'];
 
 interface ChatHeroProps {
   onSuggestedAction: (text: string) => void;
@@ -48,7 +48,7 @@ export function ChatHero({ onSuggestedAction, onPickDraft }: ChatHeroProps) {
               </span>
             ))}
           </span>
-          <span className="chat-hero__rotating-fallback">Understand</span> today?
+          <span className="chat-hero__rotating-fallback">understand</span> today?
         </h1>
         <p className="chat-hero__lede">
           Ask anything about your materials. TrustCal will pull from the resources you select

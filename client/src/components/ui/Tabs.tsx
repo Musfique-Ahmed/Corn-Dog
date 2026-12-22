@@ -134,6 +134,20 @@ export function Tabs<T extends string>({
 
 
   /**
+   * Keeps the selected tab in view when the strip overflows. Only the
+   * strip is scrolled: `scrollIntoView` would move the page as well.
+   */
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!list || !tab) return;
+    const strip = list.getBoundingClientRect();
+    const box = tab.getBoundingClientRect();
+    if (box.right > strip.right) list.scrollLeft += box.right - strip.right + 24;
+    else if (box.left < strip.left) list.scrollLeft -= strip.left - box.left + 24;
+  }, [value]);
+
+  /**
    * The tab buttons, in DOM order.
    *
    * The buttons are found through the tablist rather than through a ref

@@ -152,7 +152,7 @@ function AssistantLive({ assistant, prefs, chatId, onOpenSource, onAction }: Liv
 
   return (
     <div className={`message assistant ${!assistant.done ? 'streaming' : ''}`}>
-      <div className="role">TrustCal AI · {assistant.done ? 'Answer' : 'Thinking...'}</div>
+      <div className="role">TrustCal AI · {assistant.error ? 'No answer' : assistant.done ? 'Answer' : 'Thinking...'}</div>
       <div className={`content assistant-stream ${!assistant.done ? 'assistant-stream--active' : ''}`}>
         {assistant.content ? (
           <>
@@ -163,7 +163,7 @@ function AssistantLive({ assistant, prefs, chatId, onOpenSource, onAction }: Liv
               </span>
             )}
           </>
-        ) : (
+        ) : assistant.done ? null : (
           <span className="subtle">Generating response...</span>
         )}
       </div>
@@ -174,13 +174,13 @@ function AssistantLive({ assistant, prefs, chatId, onOpenSource, onAction }: Liv
           <ListenButton messageId={`live-${chatId}`} variant="live" disabled />
         ) : null}
       </div>
-      {prefs.show_confidence && (assistant.confidence || assistant.stepIndex >= 3) && (
-        <div className={`confidence-card level-${assistant.confidence?.level ?? 'low'}`}>
+      {prefs.show_confidence && !assistant.error && assistant.confidence && (
+        <div className={`confidence-card level-${assistant.confidence.level}`}>
           <span className="label">AI Confidence</span>
           <div className="bar">
-            <div className="fill" style={{ width: `${Math.round((assistant.confidence?.score ?? 0) * 100)}%` }} />
+            <div className="fill" style={{ width: `${Math.round(assistant.confidence.score * 100)}%` }} />
           </div>
-          <span className="pct">{Math.round((assistant.confidence?.score ?? 0) * 100)}%</span>
+          <span className="pct">{Math.round(assistant.confidence.score * 100)}%</span>
           {/*
             The reasons are the point of the score. They say what the
             pipeline actually found — strong match, uncited excerpts,
@@ -188,7 +188,7 @@ function AssistantLive({ assistant, prefs, chatId, onOpenSource, onAction }: Liv
             percentage asks the reader to take the number on trust.
             The score is a measurement; this is the measurement.
           */}
-          {assistant.confidence?.reasons?.length ? (
+          {assistant.confidence.reasons?.length ? (
             <ul className="confidence-reasons" data-testid="confidence-reasons">
               {assistant.confidence.reasons.map((reason, i) => (
                 <li key={i}>{reason}</li>
@@ -260,30 +260,33 @@ function AssistantLive({ assistant, prefs, chatId, onOpenSource, onAction }: Liv
           })}
         </div>
       )}
-      <details className="generation-stepper" open={!assistant.done}>
-        <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
-          How this answer was generated
-        </summary>
-        <div style={{ marginTop: 8 }}>
-          {stepLabels.map((label, i) => {
-            const active = assistant.stepIndex === i && !assistant.done;
-            const done = assistant.stepIndex > i || assistant.done;
-            return (
-              <div key={label} className={`step ${active ? 'active' : ''} ${done ? 'done' : ''}`}>
-                <span className="dot" />
-                <span>{label}</span>
+      {/* A failed answer has no steps to explain and nothing to follow up on. */}
+      {!assistant.error && (
+        <details className="generation-stepper" open={!assistant.done}>
+          <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
+            How this answer was generated
+          </summary>
+          <div style={{ marginTop: 8 }}>
+            {stepLabels.map((label, i) => {
+              const active = assistant.stepIndex === i && !assistant.done;
+              const done = assistant.stepIndex > i || assistant.done;
+              return (
+                <div key={label} className={`step ${active ? 'active' : ''} ${done ? 'done' : ''}`}>
+                  <span className="dot" />
+                  <span>{label}</span>
+                </div>
+              );
+            })}
+            {assistant.retrieval && (
+              <div className="subtle" style={{ marginTop: 6 }}>
+                Considered {assistant.retrieval.chunks_considered} excerpts in{' '}
+                {assistant.retrieval.retrieval_time_ms} ms.
               </div>
-            );
-          })}
-          {assistant.retrieval && (
-            <div className="subtle" style={{ marginTop: 6 }}>
-              Considered {assistant.retrieval.chunks_considered} excerpts in{' '}
-              {assistant.retrieval.retrieval_time_ms} ms.
-            </div>
-          )}
-        </div>
-      </details>
-      {assistant.done && (
+            )}
+          </div>
+        </details>
+      )}
+      {assistant.done && !assistant.error && (
         <div className="suggested-actions">
           <button onClick={() => onAction('Explain simply')}>Explain simply</button>
           <button onClick={() => onAction('Summarize')}>Summarize</button>

@@ -323,9 +323,10 @@ export function ChatPage({
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
-    if (threadRef.current) {
-      threadRef.current.scrollTop = threadRef.current.scrollHeight;
-    }
+    if (!threadRef.current) return;
+    // An empty chat shows the welcome text, which is read from the top.
+    const isEmpty = messages.length === 0 && !assistant;
+    threadRef.current.scrollTop = isEmpty ? 0 : threadRef.current.scrollHeight;
   }, [messages.length, assistant?.content]);
 
   // The chat's resource strip and the intelligence panel are two views

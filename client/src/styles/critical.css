@@ -578,9 +578,11 @@ a:hover { color: color-mix(in srgb, var(--accent) 75%, var(--bg)); }
 
 @media (min-width: 760px) {
   /* Tablet: show sidebar OR intelligence, depending on shell variant. */
-  .app-shell, .app-shell.no-intel {
+  .app-shell {
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--intelligence-width);
   }
+  /* No panel is rendered, so no column is reserved for one. */
+  .app-shell.no-intel { grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
   .app-shell.no-sidebar { grid-template-columns: minmax(0, 1fr) var(--intelligence-width); }
   .app-shell.solo { grid-template-columns: minmax(0, 1fr); }
   .sidebar { display: flex; }
@@ -589,9 +591,11 @@ a:hover { color: color-mix(in srgb, var(--accent) 75%, var(--bg)); }
 
 @media (min-width: 1120px) {
   /* Desktop: same layout as tablet, but intelligence is fully visible too. */
-  .app-shell, .app-shell.no-intel {
+  .app-shell {
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--intelligence-width);
   }
+  /* No panel is rendered, so no column is reserved for one. */
+  .app-shell.no-intel { grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
   .app-shell.no-sidebar { grid-template-columns: minmax(0, 1fr) var(--intelligence-width); }
   .app-shell.solo { grid-template-columns: minmax(0, 1fr); }
   .sidebar { display: flex; }
@@ -632,6 +636,8 @@ a:hover { color: color-mix(in srgb, var(--accent) 75%, var(--bg)); }
   .bottom-nav {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     border-top: 1px solid var(--border);
     background: var(--surface);
     position: fixed;
@@ -672,6 +678,9 @@ a:hover { color: color-mix(in srgb, var(--accent) 75%, var(--bg)); }
     gap: 4px;
     color: var(--text-secondary);
   }
+  /* A teacher has five tiles and an administrator six; they take implicit
+     columns, so the bar stays one row. */
+  .bottom-nav button svg { flex-shrink: 0; }
   .bottom-nav button.active { color: var(--accent); }
   /* Clears the fixed bottom nav, whose height is pinned at 58px. */
   .main { padding-bottom: 64px; }
@@ -688,10 +697,9 @@ a:hover { color: color-mix(in srgb, var(--accent) 75%, var(--bg)); }
   .date-range-filter .mode-toggle button { padding: 6px 10px; font-size: 12px; }
 
   /* Bottom-nav visibility & safe-area pad on the chat composer.
-     Phase 8 — composer: add bottom padding so the textarea doesn't slide
-     under the bottom nav + iOS home indicator. Nav is 56px + safe-area. */
+     `.main` already clears the nav itself. */
   .composer {
-    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 8px);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
   }
 
   /* Phase J.2 — bump composer send/stop buttons to 44px hit targets on mobile. */
@@ -787,11 +795,8 @@ a:hover { color: color-mix(in srgb, var(--accent) 75%, var(--bg)); }
   margin-top: 10px;
 }
 .page-header__eyebrow {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 13px;
   color: var(--text-secondary);
-  font-weight: 600;
   margin: 0 0 4px;
 }
 

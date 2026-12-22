@@ -685,6 +685,13 @@
   color: var(--text-primary);
 }
 
+/* Tablet: the sidebar leaves less room, so the cells sit closer together
+   and the row actions stay in view. */
+@media (min-width: 760px) and (max-width: 1119px) {
+  .table th,
+  .table td { padding-left: 6px; padding-right: 6px; }
+}
+
 /* Responsive: collapse to stacked cards on mobile */
 @media (max-width: 759px) {
   .table--responsive thead { display: none; }
@@ -740,11 +747,8 @@
   margin-top: 10px;
 }
 .page-header__eyebrow {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 13px;
   color: var(--text-secondary);
-  font-weight: 600;
   margin: 0 0 4px;
 }
 /* The page's own heading.
