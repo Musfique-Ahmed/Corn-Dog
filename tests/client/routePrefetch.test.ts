@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 
 /**
  * The route-prefetch script in the built document.
@@ -69,24 +68,6 @@ function prefetchSource(html: string): string {
 }
 
 describe('the route prefetch in the built document', () => {
-  beforeAll(() => {
-    execFileSync(
-      process.execPath,
-      [
-        path.join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js'),
-        'build',
-        '--config',
-        path.join(ROOT, 'vite.config.ts'),
-      ],
-      {
-        cwd: ROOT,
-        stdio: 'pipe',
-        encoding: 'utf-8',
-        env: { ...process.env, NODE_ENV: 'production' },
-      }
-    );
-  }, 300_000);
-
   it('leaves no unsubstituted placeholder behind', () => {
     const source = prefetchSource(builtHtml());
 

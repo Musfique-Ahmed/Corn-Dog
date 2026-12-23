@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeAll, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
@@ -32,9 +31,9 @@ import type { Resource } from '@shared/types';
  *   4. Opening a document resource loads the viewer and displays the
  *      document — the lazy boundary did not break the feature.
  *
- * The first three need the **built** client, so the test builds it.
- * Building here rather than reading a possibly-stale `dist/` means
- * the test cannot pass against an artifact from before the change.
+ * The first three need the **built** client. `globalSetup.ts` builds it
+ * once per run, before any test file starts, so the test cannot pass
+ * against an artifact from before the change.
  */
 
 const ROOT = process.cwd();
@@ -84,35 +83,6 @@ const ENGINE_MARKERS = ['GlobalWorkerOptions', 'getDocument', 'pdfjs-dist'];
 const PRE_FIX_INITIAL_CHUNK_BYTES = 817_880;
 
 describe('the built client', () => {
-  beforeAll(() => {
-    // Build the client so the assertions are about the current
-    // source, not about whatever happens to be in `dist/`.
-    //
-    // The build script is run directly, through `process.execPath`,
-    // rather than through `npm run`. Two reasons:
-    //
-    //   1. `npm` is a shell script on POSIX and `npm.cmd` on Windows.
-    //      Spawning the bare name `npm` from Node fails with `ENOENT`
-    //      on a Windows host — and this repository is developed on
-    //      one. `process.execPath` is the running Node binary on every
-    //      platform, so there is nothing to resolve.
-    //   2. The script sets `NODE_ENV=production` for the build itself,
-    //      which is the property this test needs to assert against.
-    //      Vite honours an inherited `NODE_ENV`, and the test runner
-    //      sets it to `test` — which makes the build bundle React's
-    //      *development* build. That initial chunk is 903.88 kB against
-    //      the production build's 449.52 kB, so a size assertion made
-    //      against a `NODE_ENV=test` build is measuring the wrong
-    //      artifact. The marker assertions below are the same either
-    //      way; only the size one is build-mode-dependent.
-    execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build-client.js')], {
-      cwd: ROOT,
-      stdio: 'pipe',
-      encoding: 'utf-8',
-      env: { ...process.env, NODE_ENV: 'production' },
-    });
-  }, 300_000);
-
   it('builds', () => {
     expect(fs.existsSync(DIST)).toBe(true);
     expect(fs.existsSync(ASSETS)).toBe(true);
