@@ -62,6 +62,9 @@ export function SidebarContents({ route, prefs, onNavigate }: ContentsProps) {
 
   useEffect(() => {
     refresh();
+    // The chat page opened a chat or gave one its title.
+    window.addEventListener('trustcal:chats-changed', refresh);
+    return () => window.removeEventListener('trustcal:chats-changed', refresh);
   }, []);
 
   // F4-T10 — the polling effect that used to live here is gone. The
@@ -98,8 +101,9 @@ export function SidebarContents({ route, prefs, onNavigate }: ContentsProps) {
   }
 
   async function newChat() {
-    const c = await api.createChat({ mode: route.name === 'practice' ? 'practice' : 'study' });
-    setChats((curr) => [c, ...curr]);
+    const c = await api.createChat({});
+    // The server hands back the blank chat when there already is one.
+    setChats((curr) => [c, ...curr.filter((x) => x.id !== c.id)]);
     // The chat's own id goes in the URL. Without it the route resolves to
     // a bare "New Chat" and the chat the user just created is not the
     // one on screen.
@@ -114,13 +118,7 @@ export function SidebarContents({ route, prefs, onNavigate }: ContentsProps) {
       // which chat to load, and it is what gives the intelligence panel
       // the chat it attaches resources to. A bare `#/chat` opened an
       // empty chat instead of the one that was clicked.
-      //
-      // A practice-mode chat keeps its bare `#/practice` URL on purpose:
-      // `#/practice/<id>` is the deep link to a single assigned
-      // *question*, and a chat id there would be read as a question id.
-      // Practice lives on its own surface, not in the chat thread.
-      if (c.mode === 'practice') window.location.hash = '#/practice';
-      else window.location.hash = `#/chat/${c.id}`;
+      window.location.hash = `#/chat/${c.id}`;
       onNavigate?.();
     },
     [onNavigate]
@@ -187,13 +185,12 @@ export function SidebarContents({ route, prefs, onNavigate }: ContentsProps) {
 
       {isTeacher ? (
         <div className="sidebar-section">
-          <div className="sidebar-section__label">Cohort</div>
           <NavRow
             density={density}
             active={route.name === 'teacher-dashboard'}
             onClick={() => navTo('#/teacher/dashboard')}
             leftIcon={<Icons.GraduationCap size={16} />}
-            label="Cohort Dashboard"
+            label="Dashboard"
           />
           <NavRow
             density={density}
@@ -223,6 +220,13 @@ export function SidebarContents({ route, prefs, onNavigate }: ContentsProps) {
             leftIcon={<Icons.NotePencil size={16} />}
             label="Notes"
           />
+          <NavRow
+            density={density}
+            active={route.name === 'resources'}
+            onClick={() => navTo('#/resources')}
+            leftIcon={<Icons.BookOpen size={16} />}
+            label="Resources"
+          />
           {role === 'admin' && (
             <NavRow
               density={density}
@@ -236,12 +240,39 @@ export function SidebarContents({ route, prefs, onNavigate }: ContentsProps) {
         </div>
       ) : (
         <div className="sidebar-section">
-          <div className="sidebar-section__label">Workspace</div>
+          <NavRow
+            density={density}
+            active={route.name === 'student-home'}
+            onClick={() => navTo('#/')}
+            leftIcon={<Icons.Home size={16} />}
+            label="Home"
+          />
+          <NavRow
+            density={density}
+            active={route.name === 'chat'}
+            onClick={() => navTo('#/chat')}
+            leftIcon={<span className="nav-icon hue-chat"><Icons.MessageSquare size={16} /></span>}
+            label="Chat"
+          />
+          <NavRow
+            density={density}
+            active={route.name === 'practice'}
+            onClick={() => navTo('#/practice')}
+            leftIcon={<span className="nav-icon hue-practice"><Icons.Target size={16} /></span>}
+            label="Practice"
+          />
+          <NavRow
+            density={density}
+            active={route.name === 'resources'}
+            onClick={() => navTo('#/resources')}
+            leftIcon={<span className="nav-icon hue-library"><Icons.BookOpen size={16} /></span>}
+            label="Resources"
+          />
           <NavRow
             density={density}
             active={route.name === 'inbox'}
             onClick={() => navTo('#/inbox')}
-            leftIcon={<Icons.Inbox size={16} />}
+            leftIcon={<span className="nav-icon hue-class"><Icons.Inbox size={16} /></span>}
             label="Inbox"
             rightSlot={
               unreadCount > 0 ? (
@@ -251,20 +282,6 @@ export function SidebarContents({ route, prefs, onNavigate }: ContentsProps) {
               ) : undefined
             }
             badgeLabel={unreadCount > 0 ? `${unreadCount} unread` : undefined}
-          />
-          <NavRow
-            density={density}
-            active={route.name === 'chat'}
-            onClick={() => navTo('#/chat')}
-            leftIcon={<Icons.MessageSquare size={16} />}
-            label="All Chats"
-          />
-          <NavRow
-            density={density}
-            active={route.name === 'resources'}
-            onClick={() => navTo('#/resources')}
-            leftIcon={<Icons.BookOpen size={16} />}
-            label="Resources"
           />
         </div>
       )}
@@ -343,15 +360,14 @@ export function SidebarContents({ route, prefs, onNavigate }: ContentsProps) {
             <span className="sidebar-footer__role">{role || 'student'}</span>
           </div>
         </div>
-        {!isTeacher && (
-          <div className="sidebar-footer__rows">
+        <div className="sidebar-footer__rows">
             <NavRow
               variant="footer"
               density={density}
               active={route.name === 'profile'}
               onClick={() => navTo('#/profile')}
               leftIcon={<Icons.User size={16} />}
-              label="Customize"
+              label="Profile"
             />
             <NavRow
               variant="footer"
@@ -361,8 +377,7 @@ export function SidebarContents({ route, prefs, onNavigate }: ContentsProps) {
               leftIcon={<Icons.Settings size={16} />}
               label="Settings"
             />
-          </div>
-        )}
+        </div>
         <NavRow
           variant="footer"
           density={density}

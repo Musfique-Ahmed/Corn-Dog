@@ -67,7 +67,7 @@ export interface SessionState {
    *
    * The same reasoning as `signInWithPassword`.
    */
-  signUp: (input: { name: string; email: string; password: string }) => Promise<AuthSession>;
+  signUp: (input: { name: string; email: string; password: string; code?: string }) => Promise<AuthSession>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
   /**
@@ -224,7 +224,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
    * The same reasoning as `signInWithPassword`.
    */
   const signUp = useCallback(
-    async (input: { name: string; email: string; password: string }): Promise<AuthSession> => {
+    async (input: { name: string; email: string; password: string; code?: string }): Promise<AuthSession> => {
       const sess = await api.auth.signup(input);
       sessionHint.setHint(sess.user.email);
       await refresh();

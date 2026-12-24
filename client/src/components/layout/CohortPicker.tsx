@@ -23,7 +23,7 @@ export function CohortPicker({ className }: { className?: string }) {
     return (
       <EmptyState
         compact
-        body="No cohorts yet — ask an admin to add you."
+        body="No classes yet."
       />
     );
   }
@@ -33,7 +33,7 @@ export function CohortPicker({ className }: { className?: string }) {
       gap="xs"
       align="center"
       className={['cohort-picker', className ?? ''].filter(Boolean).join(' ')}
-      aria-label="Cohort"
+      aria-label="Class"
     >
       <Icons.Users size={14} aria-hidden />
       {cohorts.map((c) => (

@@ -46,7 +46,7 @@ type AdminTab = 'health' | 'users' | 'cohorts';
 const TAB_ITEMS: { value: AdminTab; label: string }[] = [
   { value: 'health', label: 'Health' },
   { value: 'users', label: 'Users' },
-  { value: 'cohorts', label: 'Cohorts' },
+  { value: 'cohorts', label: 'Classes' },
 ];
 
 export function AdminPage() {
@@ -189,7 +189,7 @@ export function AdminPage() {
       <PageBody width="wide">
         <PageHeader
           title="Admin console"
-          eyebrow="System health, user roles, and cohort membership at a glance."
+          eyebrow="System health, user roles, and classes at a glance."
         />
 
         <Tabs<AdminTab>
@@ -286,7 +286,7 @@ export function AdminPage() {
 
         {tab === 'cohorts' && (
           <Card padded="lg" data-testid="admin-cohorts">
-            <h3 style={{ marginTop: 0 }}>Cohorts ({cohorts?.length ?? 0})</h3>
+            <h3 style={{ marginTop: 0 }}>Classes ({cohorts?.length ?? 0})</h3>
             {!cohorts ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <Skeleton w="100%" h={20} />
@@ -303,7 +303,7 @@ export function AdminPage() {
                 empty={
                   <EmptyState
                     icon={<Icons.GraduationCap size={28} />}
-                    title="No cohorts yet"
+                    title="No classes yet"
                     body="Create one to attach students and teachers."
                   />
                 }

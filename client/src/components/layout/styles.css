@@ -62,3 +62,14 @@
   border-radius: var(--radius-sm);
   flex-shrink: 0;
 }
+
+/* The bar already names the page, so the page does not say it again. The
+   heading stays for screen readers and for a student's own page, where it is
+   their name. */
+@media (max-width: 759px) {
+  .mobile-top-bar[data-names-page] ~ * .page-header__title {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  /* With its heading gone there is nothing worth pinning. */
+  .mobile-top-bar[data-names-page] ~ * .page-header { position: static; }
+}

@@ -1,3 +1,4 @@
+import { questionTypeLabel } from '@/lib/labels';
 import React, { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { useToast } from '@/components/common/Toaster';
@@ -15,7 +16,9 @@ import {
   Textarea,
 } from '@/components/ui';
 import type { PerformanceSnapshot, TeacherNote, User } from '@shared/types';
-import { studentsApi, notesApi, reportsApi } from '@/lib/apiGroups';
+import { studentsApi, notesApi, reportsApi, cohortsApi } from '@/lib/apiGroups';
+import { useSession } from '@/context/SessionContext';
+import { useCohort } from '@/context/CohortContext';
 
 interface Props {
   studentId: string;
@@ -115,6 +118,25 @@ export function StudentDetailPage({ studentId }: Props) {
     }
   };
 
+  const { cohorts } = useSession();
+  const { cohortId } = useCohort();
+  const cohort = cohorts.find((c) => c.id === cohortId);
+  const [removing, setRemoving] = useState(false);
+  const [removeBusy, setRemoveBusy] = useState(false);
+
+  const removeFromClass = async () => {
+    if (!cohort) return;
+    setRemoveBusy(true);
+    try {
+      await cohortsApi.removeMember(cohort.id, studentId);
+      push(`${student?.name ?? 'Student'} was removed from ${cohort.name}.`, 'success');
+      window.location.hash = '#/teacher/students';
+    } catch (e: any) {
+      push(e?.message ?? 'Could not remove the student.', 'error');
+      setRemoveBusy(false);
+    }
+  };
+
   const items = [
     ...TAB_ITEMS,
     { value: 'notes' as const, label: `Notes (${notes.length})` },
@@ -143,14 +165,21 @@ export function StudentDetailPage({ studentId }: Props) {
           }
           actions={
             student ? (
-              <a
-                className="btn"
-                href={reportsApi.studentPdfUrl(student.id)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Icons.FileDown size={14} /> Student PDF
-              </a>
+              <>
+                <a
+                  className="btn btn--secondary btn--md"
+                  href={reportsApi.studentPdfUrl(student.id)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Icons.FileDown size={14} /> Report (PDF)
+                </a>
+                {cohort && (
+                  <Button variant="ghost" onClick={() => setRemoving(true)}>
+                    Remove from class
+                  </Button>
+                )}
+              </>
             ) : undefined
           }
         />
@@ -176,7 +205,7 @@ export function StudentDetailPage({ studentId }: Props) {
               <Card padded="lg" style={{ marginTop: 14 }}>
                 <div className="stat-grid">
                   <div className="stat">
-                    <div className="label">Attempts</div>
+                    <div className="label">Answers</div>
                     <div className="value">{snapshot.total_attempts}</div>
                   </div>
                   <div className="stat">
@@ -185,7 +214,7 @@ export function StudentDetailPage({ studentId }: Props) {
                   </div>
                   <div className="stat">
                     <div className="label">Streak</div>
-                    <div className="value">{snapshot.streak_days}d</div>
+                    <div className="value">{snapshot.streak_days} {snapshot.streak_days === 1 ? 'day' : 'days'}</div>
                   </div>
                   <div className="stat">
                     <div className="label">Weak topics</div>
@@ -194,21 +223,21 @@ export function StudentDetailPage({ studentId }: Props) {
                 </div>
 
                 <h3 style={{ marginTop: 18 }}>Accuracy by question type</h3>
-                {snapshot.accuracy_by_type.length === 0 ? (
-                  <EmptyState title="No attempts in this range." />
+                {snapshot.accuracy_by_type.every((r) => r.attempts === 0) ? (
+                  <EmptyState title="No answers in the last 30 days." />
                 ) : (
                   <table className="teacher-table">
                     <thead>
                       <tr>
                         <th>Type</th>
-                        <th>Attempts</th>
+                        <th>Answers</th>
                         <th>Accuracy</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {snapshot.accuracy_by_type.map((row) => (
+                      {snapshot.accuracy_by_type.filter((r) => r.attempts > 0).map((row) => (
                         <tr key={row.question_type}>
-                          <td>{row.question_type}</td>
+                          <td>{questionTypeLabel(row.question_type)}</td>
                           <td>{row.attempts}</td>
                           <td>
                             {row.accuracy !== null
@@ -223,7 +252,7 @@ export function StudentDetailPage({ studentId }: Props) {
 
                 <h3 style={{ marginTop: 18 }}>Weak topics</h3>
                 {snapshot.weak_topics.length === 0 ? (
-                  <EmptyState title="No weak topics detected." />
+                  <EmptyState title="No weak topics found." />
                 ) : (
                   <ul>
                     {snapshot.weak_topics.map((w) => (
@@ -325,6 +354,16 @@ export function StudentDetailPage({ studentId }: Props) {
           </>
         )}
       </PageBody>
+      <ConfirmDialog
+        open={removing}
+        onClose={() => setRemoving(false)}
+        onConfirm={removeFromClass}
+        title={`Remove from ${cohort?.name ?? 'class'}?`}
+        body="They lose this class's assignments and announcements. Their own work is kept, and they can join again with the class code."
+        tone="danger"
+        confirmLabel="Remove"
+        busy={removeBusy}
+      />
       <ConfirmDialog
         open={!!pendingDeleteNoteId}
         onClose={() => setPendingDeleteNoteId(null)}

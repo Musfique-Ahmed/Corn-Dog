@@ -1,6 +1,12 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Route } from '../App';
 import type { Chat, GuidelineRegion, Message, Resource, ResourceLocator, User, UserPreferences, SourceAttribution, ConfidenceResult, GenerationMeta } from '@shared/types';
+import { openPractice } from '../lib/practiceSeed';
+import { ResourceSelector } from '../components/intelligence/ResourceSelector';
+import { Button } from '../components/ui/Button';
+import { Modal } from '../components/ui/Modal';
+import { useIsMobile } from '../lib/useIsMobile';
+import { takePendingAsk } from '../lib/pendingAsk';
 import { api } from '../lib/api';
 import { ApiError } from '../lib/apiCore';
 import { pickWeakTopic } from '../lib/weakTopicSeed';
@@ -97,6 +103,8 @@ export function ChatPage({
 }: Props) {
   const [chat, setChat] = useState<Chat | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  /** The chat whose messages have arrived, so a new one cannot be overwritten. */
+  const [readyChatId, setReadyChatId] = useState<string | null>(null);
   const [selectedResourceIds, setSelectedResourceIds] = useState<string[]>([]);
   const [draft, setDraft] = useState('');
   const [streaming, setStreaming] = useState(false);
@@ -107,6 +115,8 @@ export function ChatPage({
     locator?: ResourceLocator;
     excerpt?: string;
   } | null>(null);
+  const isMobile = useIsMobile();
+  const [choosing, setChoosing] = useState(false);
   const [showCustomize, setShowCustomize] = useState(false);
   // Lightweight chat title cache for the audiobook banner's "Switch to chat" copy.
   // Populated from the sidebar's chat list whenever it changes; keyed by chat id.
@@ -198,9 +208,7 @@ export function ChatPage({
     const resolvedUnder = sessionUserIdRef.current;
     (async () => {
       const fresh = async () => {
-        const created = await api.createChat({
-          mode: route.name === 'practice' ? 'practice' : 'study',
-        });
+        const created = await api.createChat({});
         if (cancelled) return;
         setChat(created);
         setMessages([]);
@@ -214,6 +222,7 @@ export function ChatPage({
         // happens to have in state. A bare `#/study` left the panel with
         // no chat, so the resources it saved were attached to nothing.
         window.location.hash = `#/chat/${created.id}`;
+        window.dispatchEvent(new Event('trustcal:chats-changed'));
       };
 
       /**
@@ -273,6 +282,7 @@ export function ChatPage({
               return;
             }
             setMessages(msgs);
+            setReadyChatId(found.id);
             const sel = await api.getChatResources(found.id);
             if (cancelled) return;
             if (sessionChanged()) {
@@ -403,10 +413,10 @@ export function ChatPage({
     };
   }, [audiobook, route.name]);
 
-  const send = useCallback(async () => {
-    if (!draft.trim() || streaming) return;
+  const send = useCallback(async (question?: string) => {
+    const text = (question ?? draft).trim();
+    if (!text || streaming) return;
     if (!chat) return;
-    const text = draft.trim();
     setDraft('');
     setStreaming(true);
     setAssistant({
@@ -504,6 +514,7 @@ export function ChatPage({
         if (title) {
           const updated = await api.renameChat(chat.id, title);
           setChat(updated);
+          window.dispatchEvent(new Event('trustcal:chats-changed'));
           setChatTitleCache((curr) => ({ ...curr, [updated.id]: updated.title }));
         }
       }
@@ -522,6 +533,15 @@ export function ChatPage({
     }
   }, [chat, draft, streaming, selectedResourceIds, toast]);
 
+  // A question asked on the home page is sent once its chat is open.
+  useEffect(() => {
+    if (!chat || readyChatId !== chat.id || route.chatId !== chat.id) return;
+    const question = takePendingAsk();
+    if (question) void send(question);
+    // `send` changes with every keystroke; only the chat opening matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chat?.id, readyChatId, route.chatId]);
+
   function stop() {
     aborterRef.current?.abort();
   }
@@ -534,15 +554,6 @@ export function ChatPage({
     } catch {
       return null;
     }
-  }
-
-  function switchMode(mode: 'study' | 'practice') {
-    if (!chat) return;
-    api.setChatMode(chat.id, mode).then((updated) => {
-      setChat(updated);
-      setChatTitleCache((curr) => ({ ...curr, [updated.id]: updated.title }));
-      window.location.hash = `#/${mode}`;
-    });
   }
 
   async function onSuggested(action: string) {
@@ -558,47 +569,45 @@ export function ChatPage({
           toast.push('No weak topics yet — answer a few questions first.', 'info');
           return;
         }
-        window.dispatchEvent(
-          new CustomEvent('trustcal:practice-seed', {
-            detail: { topic: seed.topic, switchTab: seed.switchTab },
-          })
-        );
-        window.location.hash = '#/practice';
+        openPractice({ topic: seed.topic, switchTab: seed.switchTab });
       } catch (err: any) {
         toast.push(err?.message ?? 'Could not load your weak topics.', 'error');
       }
       return;
     }
 
-    if (!assistant?.content) return;
+    const answer = messages.at(-1);
+    if (answer?.role !== 'assistant') return;
     if (action === 'Quiz me') {
-      // Hop to the dedicated Practice page with the answer's topic pre-filled.
-      // Use a global event so PracticePage can pick up the seed if it mounts.
-      const seed = (assistant?.plan?.understood ?? '').slice(0, 80);
-      window.dispatchEvent(new CustomEvent('trustcal:practice-seed', { detail: { topic: seed } }));
-      window.location.hash = '#/practice';
+      const asked = [...messages].reverse().find((m) => m.role === 'user');
+      openPractice({ topic: topicOf(asked?.content ?? ''), switchTab: 'general' });
       return;
     }
     if (action === 'Create flashcards') {
-      const cards = await api.generateFlashcards({
-        count: 5,
-        from_answer: assistant.content,
-        resource_ids: selectedResourceIds,
-      });
-      if (cards.length === 0) toast.push('Could not generate flashcards. Try again.', 'error');
-      else toast.push(`Created ${cards.length} flashcards.`, 'success');
+      toast.push('Making flashcards…', 'info');
+      try {
+        const cards = await api.generateFlashcards({
+          count: 5,
+          from_answer: answer.content,
+          resource_ids: selectedResourceIds,
+        });
+        if (cards.length === 0) {
+          toast.push('Could not make flashcards. Try again.', 'error');
+          return;
+        }
+        toast.push(`${cards.length} flashcards ready to study.`, 'success');
+        openPractice({ switchTab: 'flashcards' });
+      } catch (err: any) {
+        toast.push(err?.message ?? 'Could not make flashcards.', 'error');
+      }
       return;
     }
-    const prompt =
-      action === 'Explain simply'
-        ? `Please re-explain the previous answer in simpler language:\n\n${assistant.content.slice(0, 800)}`
-        : action === 'Summarize'
-        ? `Please summarize the previous answer:\n\n${assistant.content.slice(0, 800)}`
-        : action === 'Give an example'
-        ? `Please give a clinical example illustrating the previous answer:\n\n${assistant.content.slice(0, 800)}`
-        : '';
-    if (!prompt) return;
-    setDraft(prompt);
+    const followUp: Record<string, string> = {
+      'Explain simply': 'Explain your last answer again in simpler words.',
+      Summarize: 'Summarise your last answer in a few short points.',
+      'Give an example': 'Give a clinical example of your last answer.',
+    };
+    if (followUp[action]) void send(followUp[action]);
   }
 
   const resolveChatTitle = useCallback(
@@ -644,10 +653,12 @@ export function ChatPage({
         {chatResolved ? (
           <ChatHeader
             chat={chat}
-            mode={chat.mode}
             prefs={prefs}
             setPrefs={setPrefs}
-            onChangeMode={switchMode}
+            onRenamed={(updated) => {
+              setChat(updated);
+              setChatTitleCache((curr) => ({ ...curr, [updated.id]: updated.title }));
+            }}
           />
         ) : (
           <ChatHeaderPlaceholder />
@@ -674,8 +685,10 @@ export function ChatPage({
             announceSelection(next);
           }}
           onAdd={() => {
-            // open the selector by clicking the intelligence panel button
-            document.dispatchEvent(new CustomEvent('trustcal:open-selector'));
+            // The panel that holds the chooser is not on a phone's screen, so
+            // the page shows its own.
+            if (isMobile) setChoosing(true);
+            else document.dispatchEvent(new CustomEvent('trustcal:open-selector'));
           }}
         />
       )}
@@ -703,12 +716,33 @@ export function ChatPage({
         <ChatComposer
           value={draft}
           onChange={setDraft}
-          onSend={send}
+          onSend={() => void send()}
           onStop={stop}
           streaming={streaming}
         />
       )}
 
+      <Modal
+        open={choosing}
+        onClose={() => setChoosing(false)}
+        title="Resources for this chat"
+        footer={
+          <Button onClick={() => (resources.length ? setChoosing(false) : (window.location.hash = '#/resources'))}>
+            {resources.length ? 'Done' : 'Go to Resources'}
+          </Button>
+        }
+      >
+        <ResourceSelector
+          resources={resources}
+          selected={selectedResourceIds}
+          onChange={(next) => {
+            if (!chat) return;
+            setSelectedResourceIds(next);
+            announceSelection(next);
+            api.setChatResources(chat.id, next).catch((err: Error) => toast.push(err.message, 'error'));
+          }}
+        />
+      </Modal>
       <SourcePreviewModal
         open={!!previewSource}
         source={previewSource as any}
@@ -766,4 +800,13 @@ export function ChatPage({
       )}
     </>
   );
+}
+
+/** The subject of a question, without the words around it: "What is preload?" is about preload. */
+function topicOf(question: string): string {
+  return question
+    .trim()
+    .replace(/^(what('s| is| are)|explain|describe|define|tell me about|how do(es)?)\s+(the |a |an )?/i, '')
+    .replace(/[?.!]+$/, '')
+    .slice(0, 80);
 }

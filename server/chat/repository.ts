@@ -33,6 +33,44 @@ export async function getChat(chatId: string, userId: string): Promise<Chat | nu
   return rows[0] ?? null;
 }
 
+/**
+ * The user's blank chat, if they have one: nothing written, nothing
+ * attached, never renamed.
+ */
+const BLANK_CHAT = `
+  SELECT c.id FROM chats c
+   WHERE c.user_id = $1 AND c.title = 'New Chat'
+     AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.chat_id = c.id)
+     AND NOT EXISTS (SELECT 1 FROM chat_resources r WHERE r.chat_id = c.id)
+   ORDER BY c.updated_at DESC
+   LIMIT 1`;
+
+/**
+ * Opens a new chat, or the blank one the user already has.
+ *
+ * Opening the chat page or pressing "New chat" twice used to leave a trail
+ * of empty chats. The lock makes two requests at the same moment agree on
+ * one chat instead of each creating their own.
+ */
+export async function openBlankChat(
+  userId: string,
+  mode: ChatMode
+): Promise<{ chat: Chat; created: boolean }> {
+  return withTransaction(async (client) => {
+    await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [userId]);
+    const reused = await client.query<Chat>(
+      `UPDATE chats SET mode = $2, updated_at = now() WHERE id = (${BLANK_CHAT}) RETURNING *`,
+      [userId, mode]
+    );
+    if (reused.rows[0]) return { chat: reused.rows[0], created: false };
+    const inserted = await client.query<Chat>(
+      `INSERT INTO chats (user_id, title, mode) VALUES ($1, 'New Chat', $2) RETURNING *`,
+      [userId, mode]
+    );
+    return { chat: inserted.rows[0], created: true };
+  });
+}
+
 export async function createChat(
   userId: string,
   opts: { title?: string; mode?: ChatMode; folder_id?: string } = {}

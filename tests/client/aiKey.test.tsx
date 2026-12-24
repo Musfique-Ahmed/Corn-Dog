@@ -44,12 +44,14 @@ describe('the AI key settings', () => {
     show();
     const field = await screen.findByLabelText('Gemini API key');
     const picture = screen.getByRole('group', { name: 'Practice picture' });
-    for (const name of ['Sign in', 'Create API key', 'Create key', 'Copy', 'Press here to paste', 'Check and save']) {
-      const button = Array.from(picture.querySelectorAll('button')).find((b) => b.textContent === name);
+    for (const name of ['I’ve signed in', 'Tick the box', 'Continue', 'Create API key', 'Create key', 'Copy key', 'Paste the key in the box', 'Check and save']) {
+      const button = Array.from(picture.querySelectorAll('button')).find((b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === name);
       expect(button, name).toBeTruthy();
       await userEvent.click(button!);
     }
     expect(screen.getByText(/Step 7 of 7/)).toBeTruthy();
+    // A look-alike of Google's page must never take anything typed into it.
+    expect(picture.querySelector('input, textarea, form')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Add my key' }));
     await waitFor(() => expect(document.activeElement).toBe(field));
   });

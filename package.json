@@ -18,6 +18,7 @@
     "test:live": "node scripts/test-live.js",
     "test:live:browser": "node .qa/live-ai.js",
     "test:client": "vitest run",
+    "test:db": "tsc -p tsconfig.server.json && node scripts/test-db.js",
     "test:all": "npm test && npm run test:client",
     "lint": "echo 'Lint placeholder'",
     "db:backup": "tsc -p tsconfig.server.json && node dist/server/scripts/backup.js",
@@ -42,6 +43,8 @@
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/inter-tight": "^5.3.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.8",

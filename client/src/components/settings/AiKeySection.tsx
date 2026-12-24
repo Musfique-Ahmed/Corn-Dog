@@ -6,7 +6,7 @@ import { Banner, Button, Card, Input } from '@/components/ui';
 import { AiKeyWalkthrough } from './AiKeyWalkthrough';
 import './aiKey.css';
 
-export const AI_STUDIO_URL = 'https://aistudio.google.com/apikey';
+export const AI_STUDIO_URL = 'https://aistudio.google.com/api-keys';
 
 /** Told to the app when the key changes, so the chat page stops asking for one. */
 export const AI_KEY_CHANGED = 'trustcal:ai-key-changed';
@@ -162,7 +162,7 @@ export function AiKeySection() {
           <div>
             <h2 className="ai-key__title">How to get a key</h2>
             <p className="ai-key__lead">
-              Try it here first. Press the glowing buttons in the picture. Nothing in it is real.
+              Practise here first, on pictures of the real screens. Press the glowing button in each one.
             </p>
           </div>
           <a className="btn btn--secondary btn--md" href={AI_STUDIO_URL} target="_blank" rel="noreferrer">

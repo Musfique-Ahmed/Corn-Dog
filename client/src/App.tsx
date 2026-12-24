@@ -467,6 +467,26 @@ export function AppInner() {
     };
   }, [sessionUserId, sessionUser, sessionPrefs]);
 
+  // The bare address is the student's home. A teacher's is the dashboard.
+  const isStaff = role === 'teacher' || role === 'admin';
+  useEffect(() => {
+    if (isStaff && route.name === 'student-home') window.location.replace('#/teacher/dashboard');
+  }, [isStaff, route.name]);
+
+  // A document is read in the background. The Resources page watches it while
+  // open; anywhere else the list has to be asked for until it is done, or the
+  // chat goes on offering a document that is "uploading".
+  const watching =
+    route.name !== 'resources' &&
+    resources.some((r) => r.status === 'uploading' || r.status === 'processing');
+  useEffect(() => {
+    if (!watching) return;
+    const timer = window.setInterval(() => {
+      api.listResources().then(setResources).catch(() => undefined);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [watching]);
+
   useEffect(() => {
     if (!prefs) return;
     const t = prefs.theme;
@@ -594,7 +614,7 @@ export function AppInner() {
       case 'settings':
         return <SettingsPage prefs={prefs!} setPrefs={setPrefs} user={user!} setUser={setUser} initialSection={route.section} />;
       case 'student-home':
-        return <StudentHomePage />;
+        return isStaff ? <TeacherDashboard /> : <StudentHomePage />;
       case 'teacher-dashboard':
         return <TeacherDashboard />;
       case 'teacher-students':

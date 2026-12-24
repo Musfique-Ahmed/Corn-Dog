@@ -1,6 +1,10 @@
-import React, { useCallback, useEffect, useState, lazy, Suspense } from 'react';
-import { api } from '@/lib/api';
+import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { useSession } from '@/context/SessionContext';
+import { useCohort } from '@/context/CohortContext';
+import { CohortPicker } from '@/components/layout/CohortPicker';
+import { CreateClassButton, NoClassYet } from '@/components/teacher/CreateClass';
+import { JoinCode } from '@/components/teacher/JoinCode';
+import { byStudent } from '@/lib/atRisk';
 import { useToast } from '@/components/common/Toaster';
 import { useAnalyticsRange, rangeQuery } from '@/lib/analyticsRange';
 // Phase 5 PR 15 — leaderboard tile is teacher-only and only renders for
@@ -10,22 +14,18 @@ const LeaderboardTile = lazy(() =>
   import('@/components/teacher/LeaderboardTile').then((m) => ({ default: m.LeaderboardTile }))
 );
 import {
-  Banner,
   Button,
   Card,
   EmptyState,
   ErrorCard,
-  Field,
   PageBody,
   PageHeader,
-  Select,
   Skeleton,
-  Table,
-  type TableColumn,
 } from '@/components/ui';
 import { Icons } from '@/components/common/Icon';
 import type { AtRiskAlert, AssignmentStatsRow } from '@shared/types';
 import { cohortsApi, assignmentsApi, reportsApi } from '@/lib/apiGroups';
+import './dashboard.css';
 
 interface OverviewResponse {
   cohort_id: string;
@@ -41,319 +41,252 @@ interface OverviewResponse {
 }
 
 /**
- * Phase H — Teacher dashboard for a single cohort.
+ * The class dashboard.
  *
- * Cohort picker + range selector. Stat tiles. Two tables: at-risk alerts +
- * weak topics + assignment stats. Reports buttons at the bottom.
- *
- * Uses the `<PageShell>` + `<Card>` + `<Table>` + `<EmptyState>` +
- * `<ErrorCard>` primitives. No backend contract changes.
+ * The panel at the top says how the class is doing and holds the code
+ * students join with. Below, in the order a teacher acts on them: who needs
+ * attention, what the class finds hard, how the assignments are going, and
+ * the leaderboard.
  */
 export function TeacherDashboard() {
   const { cohorts } = useSession();
+  const { cohortId } = useCohort();
   const { push } = useToast();
   const { range } = useAnalyticsRange('30d');
-  const [cohortId, setCohortId] = useState<string | null>(null);
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
   const [alerts, setAlerts] = useState<AtRiskAlert[]>([]);
   const [assignmentStats, setAssignmentStats] = useState<AssignmentStatsRow[]>([]);
   const [err, setErr] = useState<string | null>(null);
-  const [recomputing, setRecomputing] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const days = range.kind === 'days' ? range.days : 30;
 
   useEffect(() => {
-    if (!cohortId && cohorts.length > 0) {
-      const first = cohorts[0];
-      setCohortId(first.id);
-    }
-  }, [cohorts, cohortId]);
-
-  const refresh = useCallback(async () => {
     if (!cohortId) return;
+    let live = true;
     setErr(null);
-    try {
-      const days = range.kind === 'days' ? range.days : 30;
-      const [ov, al, st] = await Promise.all([
-        cohortsApi.overview(cohortId, days),
-        cohortsApi.alerts(cohortId),
-        assignmentsApi.cohortStats(cohortId).catch(() => [] as AssignmentStatsRow[]),
-      ]);
-      setOverview(ov);
-      setAlerts(al);
-      setAssignmentStats(st);
-    } catch (e: any) {
-      setErr(e?.message ?? 'Failed to load cohort overview');
-    }
-  }, [cohortId, range]);
+    setOverview(null);
+    Promise.all([
+      cohortsApi.overview(cohortId, days),
+      cohortsApi.alerts(cohortId),
+      assignmentsApi.cohortStats(cohortId).catch(() => [] as AssignmentStatsRow[]),
+    ])
+      .then(([ov, al, st]) => {
+        if (!live) return;
+        setOverview(ov);
+        setAlerts(al);
+        setAssignmentStats(st);
+      })
+      .catch((e: Error) => live && setErr(e.message));
+    return () => {
+      live = false;
+    };
+  }, [cohortId, days]);
 
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
-
-  const onRecompute = async () => {
+  async function checkNow() {
     if (!cohortId) return;
-    setRecomputing(true);
+    setChecking(true);
     try {
-      const out = await cohortsApi.recomputeAlerts(cohortId);
-      setAlerts(out.alerts);
-      push('Alerts recomputed', 'success');
-    } catch (e: any) {
-      push(e?.message ?? 'Recompute failed', 'error');
+      await cohortsApi.recomputeAlerts(cohortId);
+      const found = await cohortsApi.alerts(cohortId);
+      setAlerts(found);
+      push(found.length ? 'List updated.' : 'Nobody needs attention right now.', 'success');
+    } catch (e) {
+      push(e instanceof Error ? e.message : 'Could not check the class.', 'error');
     } finally {
-      setRecomputing(false);
+      setChecking(false);
     }
-  };
+  }
 
-  const alertColumns: TableColumn<AtRiskAlert>[] = [
-    { key: 'reason', header: 'Reason', responsiveLabel: 'Reason' },
-    {
-      key: 'metric_value',
-      header: 'Metric',
-      render: (a) => (a.metric_value !== null ? a.metric_value.toFixed(2) : '—'),
-      responsiveLabel: 'Metric',
-    },
-    {
-      key: 'threshold',
-      header: 'Threshold',
-      render: (a) => (a.threshold !== null ? a.threshold.toFixed(2) : '—'),
-      responsiveLabel: 'Threshold',
-    },
-    {
-      key: 'computed_at',
-      header: 'Computed',
-      render: (a) => new Date(a.computed_at).toLocaleDateString(),
-      responsiveLabel: 'Computed',
-    },
-  ];
-
-  const weakColumns: TableColumn<{
-    topic: string;
-    attempts: number;
-    accuracy: number;
-    students: number;
-  }>[] = [
-    { key: 'topic', header: 'Topic', responsiveLabel: 'Topic' },
-    { key: 'attempts', header: 'Attempts', responsiveLabel: 'Attempts' },
-    {
-      key: 'accuracy',
-      header: 'Accuracy',
-      render: (t) => `${Math.round(t.accuracy * 100)}%`,
-      responsiveLabel: 'Accuracy',
-    },
-    { key: 'students', header: 'Students', responsiveLabel: 'Students' },
-  ];
-
-  const assignmentColumns: TableColumn<AssignmentStatsRow>[] = [
-    {
-      key: 'assignment',
-      header: 'Title',
-      render: (s) => s.assignment.title,
-      responsiveLabel: 'Title',
-    },
-    {
-      key: 'assigned_count',
-      header: 'Assigned',
-      render: (s) => String(s.assigned_count),
-      responsiveLabel: 'Assigned',
-    },
-    {
-      key: 'started_count',
-      header: 'Started',
-      render: (s) => String(s.started_count),
-      responsiveLabel: 'Started',
-    },
-    {
-      key: 'completed_count',
-      header: 'Completed',
-      render: (s) => String(s.completed_count),
-      responsiveLabel: 'Completed',
-    },
-    {
-      key: 'overdue_count',
-      header: 'Overdue',
-      render: (s) => String(s.overdue_count),
-      responsiveLabel: 'Overdue',
-    },
-    {
-      key: 'average_score',
-      header: 'Avg score',
-      render: (s) =>
-        s.average_score !== null ? `${Math.round(s.average_score * 100)}%` : '—',
-      responsiveLabel: 'Avg score',
-    },
-  ];
+  const cohort = cohorts.find((c) => c.id === cohortId);
+  const attention = byStudent(alerts);
 
   return (
-    <div className="teacher-page">
+    <div className="teacher-page dash">
       <PageBody width="wide">
         <PageHeader
-          title="Cohort dashboard"
-          eyebrow={cohorts[0]?.name ?? 'Cohort'}
-          actions={
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <a
-                className="btn"
-                href={
-                  cohortId
-                    ? `${reportsApi.classPdfUrl(cohortId)}?${rangeQuery(range)}`
-                    : '#'
-                }
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Icons.FileDown size={14} /> Class PDF
-              </a>
-              <a
-                className="btn"
-                href={cohortId ? reportsApi.rosterCsvUrl(cohortId) : '#'}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Icons.Download size={14} /> Roster CSV
-              </a>
-              <a
-                className="btn"
-                href={cohortId ? reportsApi.atRiskCsvUrl(cohortId) : '#'}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Icons.Download size={14} /> At-risk CSV
-              </a>
-            </div>
-          }
+          title="Class dashboard"
+          right={cohorts.length > 1 ? <CohortPicker /> : undefined}
+          actions={cohorts.length > 0 ? <CreateClassButton variant="secondary" /> : undefined}
         />
 
-        {cohorts.length === 0 ? (
+        {cohorts.length === 0 && <NoClassYet />}
+        {err && <ErrorCard title="Couldn't load this class" body={err} />}
+
+        {cohortId && cohort && (
+          <section className="dash-hero" aria-label={cohort.name}>
+            <div className="dash-hero__main">
+              <h2>{cohort.name}</h2>
+              <p>
+                {[cohort.institution, cohort.academic_year].filter(Boolean).join(', ') ||
+                  `Last ${days} days`}
+              </p>
+              <dl className="dash-numbers">
+                <Figure label={overview?.student_count === 1 ? 'student' : 'students'} value={overview?.student_count} />
+                <Figure label="answers" value={overview?.total_attempts} />
+                <Figure label="correct" value={overview && percent(overview.accuracy)} />
+                <Figure
+                  label="of activity is asking the AI"
+                  value={overview && percent(overview.avg_ai_share)}
+                />
+              </dl>
+            </div>
+            <JoinCode cohortId={cohortId} />
+          </section>
+        )}
+
+        {cohortId && !overview && !err && <Skeleton w="100%" h={220} />}
+
+        {cohortId && overview && overview.student_count === 0 && (
           <Card padded="lg">
             <EmptyState
-              title="No cohorts yet"
-              body="Ask an admin to add you to a cohort."
+              icon={<Icons.Users size={28} />}
+              title="No students yet"
+              body="Share the class code above. Students enter it on their home page after they sign up."
             />
           </Card>
-        ) : (
+        )}
+
+        {cohortId && overview && overview.student_count > 0 && (
           <>
-            <Card padded="md" style={{ marginBottom: 18 }}>
-              <Field label="Cohort">
-                <Select
-                  value={cohortId ?? ''}
-                  onChange={(e) => setCohortId(e.target.value)}
-                >
-                  {cohorts.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
+            <div className="dash-columns">
+              <Card as="section" padded="lg">
+                <header className="dash-title">
+                  <h3>Needs attention</h3>
+                  <Button variant="secondary" size="sm" onClick={checkNow} loading={checking}>
+                    Check now
+                  </Button>
+                </header>
+                {attention.length === 0 ? (
+                  <p className="dash-empty">Nobody is on the list. It fills in when a student falls behind.</p>
+                ) : (
+                  <ul className="dash-people">
+                    {attention.map((s) => (
+                      <li key={s.id}>
+                        <a href={`#/teacher/student/${s.id}`}>
+                          <span>
+                            <strong>{s.name}</strong>
+                            {s.reasons.map((r) => (
+                              <span key={r}>{r}</span>
+                            ))}
+                          </span>
+                          <Icons.ChevronRight size={18} aria-hidden="true" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
+
+              <Card as="section" padded="lg">
+                <header className="dash-title">
+                  <h3>Hardest topics</h3>
+                </header>
+                {overview.weak_topics.length === 0 ? (
+                  <p className="dash-empty">
+                    Not enough answers yet to tell. Topics appear once students have practised them a few times.
+                  </p>
+                ) : (
+                  <ul className="dash-topics">
+                    {overview.weak_topics.map((t) => (
+                      <li key={t.topic}>
+                        <div>
+                          <strong>{t.topic}</strong>
+                          <span>{percent(t.accuracy)} correct</span>
+                        </div>
+                        <div className="dash-meter" aria-hidden="true">
+                          <span style={{ width: percent(t.accuracy) }} />
+                        </div>
+                        <small>
+                          {t.attempts} answers from {t.students} {t.students === 1 ? 'student' : 'students'}
+                        </small>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
+            </div>
+
+            <Card as="section" padded="lg">
+              <header className="dash-title">
+                <h3>Assignments</h3>
+                <a className="btn btn--secondary btn--sm" href="#/teacher/assignments">
+                  Manage assignments
+                </a>
+              </header>
+              {assignmentStats.length === 0 ? (
+                <p className="dash-empty">Nothing assigned yet.</p>
+              ) : (
+                <ul className="dash-topics">
+                  {assignmentStats.map((s) => {
+                    const share = s.assigned_count ? s.completed_count / s.assigned_count : 0;
+                    return (
+                      <li key={s.assignment.id}>
+                        <div>
+                          <strong>{s.assignment.title}</strong>
+                          <span>
+                            {s.completed_count} of {s.assigned_count} done
+                          </span>
+                        </div>
+                        <div className="dash-meter dash-meter--good" aria-hidden="true">
+                          <span style={{ width: percent(share) }} />
+                        </div>
+                        <small>
+                          {[
+                            s.average_score !== null && `Average score ${percent(s.average_score)}`,
+                            s.started_count > s.completed_count &&
+                              `${s.started_count - s.completed_count} started`,
+                            s.overdue_count > 0 && `${s.overdue_count} overdue`,
+                          ]
+                            .filter(Boolean)
+                            .join(', ') || 'Nobody has started'}
+                        </small>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </Card>
 
-            {err && <ErrorCard title="Couldn't load cohort" body={err} />}
+            <Suspense fallback={<Skeleton w="100%" h={120} />}>
+              <LeaderboardTile cohortId={cohortId} days={days} />
+            </Suspense>
 
-            {overview && (
-              <>
-                <div className="stat-grid" style={{ marginBottom: 18 }}>
-                  <div className="stat">
-                    <div className="label">Students</div>
-                    <div className="value">{overview.student_count}</div>
-                  </div>
-                  <div className="stat">
-                    <div className="label">Attempts</div>
-                    <div className="value">{overview.total_attempts}</div>
-                  </div>
-                  <div className="stat">
-                    <div className="label">Accuracy</div>
-                    <div className="value">
-                      {overview.accuracy !== null
-                        ? `${Math.round(overview.accuracy * 100)}%`
-                        : '—'}
-                    </div>
-                  </div>
-                  <div className="stat">
-                    <div className="label">Practice streak</div>
-                    <div className="value">{overview.practice_streak}d</div>
-                  </div>
-                  <div className="stat">
-                    <div className="label">Avg AI share</div>
-                    <div className="value">
-                      {overview.avg_ai_share !== null
-                        ? `${Math.round(overview.avg_ai_share * 100)}%`
-                        : '—'}
-                    </div>
-                  </div>
-                </div>
-
-                <Card padded="lg" style={{ marginBottom: 18 }}>
-                  <header
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      marginBottom: 12,
-                    }}
-                  >
-                    <h3 style={{ margin: 0 }}>At-risk students</h3>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={onRecompute}
-                      loading={recomputing}
-                    >
-                      Recompute
-                    </Button>
-                  </header>
-                  <Table<AtRiskAlert>
-                    aria-label="At-risk alerts"
-                    columns={alertColumns}
-                    rows={alerts}
-                    rowKey={(a) => a.id}
-                    stickyHeader
-                    responsive
-                    empty={
-                      <Banner tone="success">
-                        No active alerts. Cohort is on track.
-                      </Banner>
-                    }
-                  />
-                </Card>
-
-                <Card padded="lg" style={{ marginBottom: 18 }}>
-                  <h3 style={{ margin: '0 0 12px' }}>Weak topics</h3>
-                  <Table
-                    aria-label="Weak topics"
-                    columns={weakColumns}
-                    rows={overview.weak_topics}
-                    rowKey={(t) => t.topic}
-                    stickyHeader
-                    responsive
-                    empty={<EmptyState title="No weak topics yet — keep practicing." />}
-                  />
-                </Card>
-
-                <Suspense fallback={<Skeleton w="100%" h={120} />}>
-                  <LeaderboardTile
-                    cohortId={cohortId}
-                    days={range.kind === 'days' ? range.days : 30}
-                  />
-                </Suspense>
-
-                <Card padded="lg" style={{ marginTop: 18 }}>
-                  <h3 style={{ margin: '0 0 12px' }}>Assignments</h3>
-                  <Table<AssignmentStatsRow>
-                    aria-label="Assignment stats"
-                    columns={assignmentColumns}
-                    rows={assignmentStats}
-                    rowKey={(s) => s.assignment.id}
-                    stickyHeader
-                    responsive
-                    empty={
-                      <EmptyState title="No assignments yet for this cohort." />
-                    }
-                  />
-                </Card>
-              </>
-            )}
+            <Card as="section" padded="lg">
+              <header className="dash-title">
+                <h3>Downloads</h3>
+              </header>
+              <div className="dash-downloads">
+                <Download href={`${reportsApi.classPdfUrl(cohortId)}?${rangeQuery(range)}`}>
+                  Class report (PDF)
+                </Download>
+                <Download href={reportsApi.rosterCsvUrl(cohortId)}>Student list (CSV)</Download>
+                <Download href={reportsApi.atRiskCsvUrl(cohortId)}>Needs attention (CSV)</Download>
+              </div>
+            </Card>
           </>
         )}
       </PageBody>
     </div>
+  );
+}
+
+function percent(n: number | null): string {
+  return n === null ? '–' : `${Math.round(n * 100)}%`;
+}
+
+function Figure({ label, value }: { label: string; value: string | number | null | undefined }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{value ?? '–'}</dd>
+    </div>
+  );
+}
+
+function Download({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a className="btn btn--secondary btn--md" href={href} target="_blank" rel="noreferrer">
+      <Icons.Download size={14} /> {children}
+    </a>
   );
 }

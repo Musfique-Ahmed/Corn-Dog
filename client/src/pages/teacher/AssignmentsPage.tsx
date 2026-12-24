@@ -4,6 +4,7 @@ import { useSession } from '@/context/SessionContext';
 import { useCohort } from '@/context/CohortContext';
 import { useToast } from '@/components/common/Toaster';
 import { Icons } from '@/components/common/Icon';
+import { NoClassYet } from '@/components/teacher/CreateClass';
 import { CohortPicker } from '@/components/layout/CohortPicker';
 import {
   Banner,
@@ -22,8 +23,9 @@ import {
   Textarea,
   type TableColumn,
 } from '@/components/ui';
-import type { Assignment, Difficulty, Resource, PracticeQuestion } from '@shared/types';
-import { assignmentsApi } from '@/lib/apiGroups';
+import type { Assignment, Difficulty, Resource, PracticeQuestion, StudentCard } from '@shared/types';
+import { assignmentsApi, studentsApi } from '@/lib/apiGroups';
+import { questionTypeLabel } from '@/lib/labels';
 
 const QUESTION_TYPES = [
   { value: 'sba', label: 'Single best answer' },
@@ -89,12 +91,7 @@ export function AssignmentsPage() {
       <div className="teacher-page">
         <PageBody width="wide">
           <PageHeader title="Assignments" />
-          <Card padded="lg">
-            <EmptyState
-              title="No cohorts yet"
-              body="Ask an admin to add you to a cohort."
-            />
-          </Card>
+          <NoClassYet />
         </PageBody>
       </div>
     );
@@ -108,8 +105,8 @@ export function AssignmentsPage() {
         <div>
           <div style={{ fontWeight: 600 }}>{a.title}</div>
           <div className="muted" style={{ fontSize: 13 }}>
-            {a.topic} · {a.difficulty} · {a.question_type}
-            {a.due_at ? ` · due ${new Date(a.due_at).toLocaleDateString()}` : ''}
+            {a.topic}, {a.difficulty}, {questionTypeLabel(a.question_type).toLowerCase()}
+            {a.due_at ? `, due ${new Date(a.due_at).toLocaleDateString()}` : ''}
           </div>
         </div>
       ),
@@ -156,7 +153,7 @@ export function AssignmentsPage() {
         <PageHeader
           title="Assignments"
           eyebrow={cohorts.find((c) => c.id === cohortId)?.name}
-          right={<CohortPicker />}
+          right={cohorts.length > 1 ? <CohortPicker /> : undefined}
           actions={
             <Button
               variant="primary"
@@ -183,7 +180,7 @@ export function AssignmentsPage() {
               <EmptyState
                 icon={<Icons.ClipboardList size={28} />}
                 title="No assignments yet"
-                body="Create one for this cohort to assign practice questions."
+                body="Give the class a practice question to answer by a date you choose."
                 action={
                   <Button
                     variant="primary"
@@ -198,14 +195,13 @@ export function AssignmentsPage() {
           />
         </Card>
 
-        {cohortId && (
+        {cohortId && showForm && (
           <AssignmentFormModal
             open={showForm}
             cohortId={cohortId}
             onClose={() => setShowForm(false)}
             onSaved={async () => {
               setShowForm(false);
-              push('Assignment created', 'success');
               await refresh();
             }}
           />
@@ -259,6 +255,18 @@ function AssignmentFormModal({
   const [resources, setResources] = useState<Resource[]>([]);
   const [examQuestions, setExamQuestions] = useState<PracticeQuestion[]>([]);
   const [saving, setSaving] = useState(false);
+  const [students, setStudents] = useState<StudentCard[]>([]);
+  const [studentIds, setStudentIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    setStudentIds([]);
+    setSaving(false);
+    studentsApi
+      .cards()
+      .then((all) => setStudents(all.filter((s) => s.cohort_id === cohortId)))
+      .catch(() => undefined);
+  }, [open, cohortId]);
 
   // Phase 7 — load resources + exam pool once on mount.
   useEffect(() => {
@@ -294,6 +302,10 @@ function AssignmentFormModal({
       push('Select at least one resource for AI generation', 'error');
       return;
     }
+    if (targetKind === 'individual' && studentIds.length === 0) {
+      push('Choose at least one student', 'error');
+      return;
+    }
     if (generatorMode === 'mapped_exam' && !examQuestionId) {
       push('Pick an exam question to map', 'error');
       return;
@@ -307,6 +319,7 @@ function AssignmentFormModal({
         difficulty,
         question_type: questionType,
         target_kind: targetKind,
+        student_ids: targetKind === 'individual' ? studentIds : undefined,
         due_at: dueAt ? new Date(dueAt).toISOString() : null,
         status: 'active',
         // Phase 7 fields — assignment generation source.
@@ -372,7 +385,7 @@ function AssignmentFormModal({
               onChange={(e) => setDifficulty(e.target.value as Difficulty)}
             >
               {DIFFICULTIES.map((d) => (
-                <option key={d} value={d}>{d}</option>
+                <option key={d} value={d}>{d[0].toUpperCase() + d.slice(1)}</option>
               ))}
             </Select>
           </Field>
@@ -395,16 +408,37 @@ function AssignmentFormModal({
               onChange={(e) => setDueAt(e.target.value)}
             />
           </Field>
-          <Field label="Target">
+          <Field label="For">
             <Select
               value={targetKind}
               onChange={(e) => setTargetKind(e.target.value as 'cohort' | 'individual')}
             >
-              <option value="cohort">Whole cohort</option>
+              <option value="cohort">Whole class</option>
               <option value="individual">Specific students</option>
             </Select>
           </Field>
         </div>
+
+        {targetKind === 'individual' && (
+          <fieldset className="pick-list">
+            <legend>Students</legend>
+            {students.length === 0 && <p className="muted">Nobody has joined this class yet.</p>}
+            {students.map((s) => (
+              <label key={s.id}>
+                <input
+                  type="checkbox"
+                  checked={studentIds.includes(s.id)}
+                  onChange={() =>
+                    setStudentIds((ids) =>
+                      ids.includes(s.id) ? ids.filter((x) => x !== s.id) : [...ids, s.id]
+                    )
+                  }
+                />
+                {s.name}
+              </label>
+            ))}
+          </fieldset>
+        )}
 
         <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
           <legend style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>
@@ -418,7 +452,7 @@ function AssignmentFormModal({
               checked={generatorMode === 'ai_generated'}
               onChange={() => setGeneratorMode('ai_generated')}
             />
-            <span>AI generated from resources</span>
+            <span>Written by the AI from your resources</span>
           </label>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 0 }}>
             <input
@@ -428,7 +462,7 @@ function AssignmentFormModal({
               checked={generatorMode === 'mapped_exam'}
               onChange={() => setGeneratorMode('mapped_exam')}
             />
-            <span>Map existing exam question</span>
+            <span>From your exam questions</span>
           </label>
         </fieldset>
 
@@ -436,7 +470,7 @@ function AssignmentFormModal({
           <Field label={`Resources (${resourceIds.length} selected)`}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, maxHeight: 160, overflowY: 'auto', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: 8 }}>
               {readyResources.length === 0 && (
-                <p className="muted" style={{ margin: 4 }}>No ready resources. Upload a resource first.</p>
+                <p className="muted" style={{ margin: 4 }}>The AI writes the question from a document. <a href="#/resources">Add one in Resources</a> first.</p>
               )}
               {readyResources.map((r) => {
                 const active = resourceIds.includes(r.id);
@@ -476,7 +510,7 @@ function AssignmentFormModal({
               <option value="">Pick a question…</option>
               {examQuestions.map((q) => (
                 <option key={q.id} value={q.id}>
-                  {q.topic} · {q.difficulty} · {q.question_type}
+                  {q.topic}, {q.difficulty}, {questionTypeLabel(q.question_type).toLowerCase()}
                 </option>
               ))}
             </Select>

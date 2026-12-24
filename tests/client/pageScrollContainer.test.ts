@@ -79,7 +79,7 @@ describe('the pages that scroll', () => {
     // is a sibling of the container would leave the content outside
     // the scrollport, which is the defect in another shape.
     const source = read('client/src/pages/student/StudentHomePage.tsx');
-    const container = source.indexOf('className="page scrollarea"');
+    const container = source.indexOf('className="page scrollarea');
     const body = source.indexOf('<PageBody>');
     const bodyEnd = source.indexOf('</PageBody>');
     expect(container).toBeGreaterThan(-1);

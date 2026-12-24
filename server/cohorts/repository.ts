@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { query } from '../db/pool';
 import type {
   Cohort,
@@ -184,6 +185,39 @@ export async function updateAtRiskSettings(
   return updateCohortSettings(cohortId, { at_risk: cleaned });
 }
 
+/** Letters and digits that are not mistaken for one another when read aloud. */
+const CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXY23456789';
+
+function newJoinCode(): string {
+  return Array.from({ length: 6 }, () => CODE_LETTERS[crypto.randomInt(CODE_LETTERS.length)]).join('');
+}
+
+/** The code students join with. For the class's teachers only. */
+export async function getJoinCode(cohortId: string): Promise<string | null> {
+  const rows = await query<{ join_code: string | null }>(
+    `SELECT join_code FROM cohorts WHERE id = $1`,
+    [cohortId]
+  );
+  return rows[0]?.join_code ?? null;
+}
+
+/** Replaces the code, so an old one that got around stops working. */
+export async function resetJoinCode(cohortId: string): Promise<string> {
+  const code = newJoinCode();
+  await query(`UPDATE cohorts SET join_code = $2 WHERE id = $1`, [cohortId, code]);
+  return code;
+}
+
+export async function findCohortByJoinCode(code: string): Promise<Cohort | null> {
+  const rows = await query<Cohort>(
+    `SELECT id, name, institution, academic_year, description, settings,
+            created_at, updated_at
+       FROM cohorts WHERE join_code = $1`,
+    [code]
+  );
+  return rows[0] ?? null;
+}
+
 export async function createCohort(input: {
   name: string;
   institution?: string | null;
@@ -191,11 +225,17 @@ export async function createCohort(input: {
   description?: string | null;
 }): Promise<Cohort> {
   const rows = await query<Cohort>(
-    `INSERT INTO cohorts (name, institution, academic_year, description)
-     VALUES ($1, $2, $3, $4)
+    `INSERT INTO cohorts (name, institution, academic_year, description, join_code)
+     VALUES ($1, $2, $3, $4, $5)
      RETURNING id, name, institution, academic_year, description,
                settings, created_at, updated_at`,
-    [input.name, input.institution ?? null, input.academic_year ?? null, input.description ?? null]
+    [
+      input.name,
+      input.institution ?? null,
+      input.academic_year ?? null,
+      input.description ?? null,
+      newJoinCode(),
+    ]
   );
   return rows[0];
 }

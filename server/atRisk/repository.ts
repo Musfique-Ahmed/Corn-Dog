@@ -52,9 +52,11 @@ export async function resolveAlert(
 
 export async function listActiveAlerts(cohortId: string): Promise<AtRiskAlert[]> {
   return query<AtRiskAlert>(
-    `SELECT * FROM at_risk_alerts
-      WHERE cohort_id = $1 AND resolved_at IS NULL
-      ORDER BY computed_at DESC`,
+    `SELECT a.*, u.name AS student_name
+       FROM at_risk_alerts a
+       JOIN users u ON u.id = a.student_id
+      WHERE a.cohort_id = $1 AND a.resolved_at IS NULL
+      ORDER BY a.computed_at DESC`,
     [cohortId]
   );
 }

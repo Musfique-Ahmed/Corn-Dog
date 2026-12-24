@@ -818,6 +818,8 @@ export interface AtRiskAlert {
   id: string;
   cohort_id: string;
   student_id: string;
+  /** Present in a class's list of alerts. */
+  student_name?: string;
   reason: AtRiskReason;
   metric_value: number | null;
   threshold: number | null;

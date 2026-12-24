@@ -4,6 +4,7 @@ import { requireUserId } from '../middleware/currentUser';
 import {
   addMessage,
   createChat,
+  openBlankChat,
   deleteChat,
   getChat,
   listChats,
@@ -37,6 +38,15 @@ router.post(
   wrap(async (req, res) => {
     const userId = requireUserId(req);
     const { title, mode, folder_id } = req.body ?? {};
+    // A chat with a name or a folder is asked for on purpose. Anything else is
+    // "give me somewhere to write", and one blank chat is enough for that.
+    if (!title && !folder_id) {
+      const opened = await openBlankChat(userId, mode === 'practice' ? 'practice' : 'study');
+      if (opened.created) {
+        await trackEvent(userId, 'chat_started', { chat_id: opened.chat.id });
+      }
+      return ok(res, opened.chat);
+    }
     const chat = await createChat(userId, { title, mode, folder_id });
     await trackEvent(userId, 'chat_started', { chat_id: chat.id });
     return ok(res, chat);

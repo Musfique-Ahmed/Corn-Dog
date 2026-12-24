@@ -1,5 +1,7 @@
+import { FlashcardsTab } from './practice/FlashcardsTab';
 import React, { useEffect, useState } from 'react';
 import type { Resource, Difficulty, PracticeAttempt, QuestionType } from '@shared/types';
+import { takePracticeSeed, type PracticeSeed } from '@/lib/practiceSeed';
 import { api } from '../lib/api';
 import { Icons } from '../components/common/Icon';
 import { PageHeader, PageBody, Tabs } from '../components/ui';
@@ -41,10 +43,10 @@ interface Props {
  * The practice `trustcal:practice-seed` event continues to seed the
  * general tab via local state (matching the pre-Phase-F behavior).
  */
-type Tab = 'assigned' | 'recommended' | 'general' | 'library';
+type Tab = 'assigned' | 'recommended' | 'general' | 'flashcards' | 'library';
 
 const TAB_KEY = 'trustcal.practice.tab.v2';
-const VALID_TABS: ReadonlyArray<Tab> = ['assigned', 'recommended', 'general', 'library'];
+const VALID_TABS: ReadonlyArray<Tab> = ['assigned', 'recommended', 'general', 'flashcards', 'library'];
 
 function readPersistedTab(): Tab {
   try {
@@ -96,23 +98,24 @@ export function PracticePage({ resources, resourcesLoaded, questionId }: Props) 
 
   // Listen for "Quiz me" from ChatPage + "open row" from RecommendedSection.
   useEffect(() => {
-    function onSeed(e: Event) {
-      const detail = (e as CustomEvent).detail as
-        | {
-            topic?: string;
-            difficulty?: Difficulty;
-            question_type?: QuestionType;
-            switchTab?: Tab;
-          }
-        | undefined;
-      const t = detail?.topic ?? '';
-      if (t) setTopic(t.replace(/\?$/, '').slice(0, 80));
-      if (detail?.difficulty) setDifficulty(detail.difficulty);
-      if (detail?.question_type) setQuestionType(detail.question_type);
-      if (detail?.switchTab && (VALID_TABS as readonly string[]).includes(detail.switchTab)) {
-        setTab(detail.switchTab as Tab);
+    function apply(seed: PracticeSeed | null) {
+      if (!seed) return;
+      if (seed.topic) setTopic(seed.topic.replace(/\?$/, '').slice(0, 80));
+      if (seed.difficulty) setDifficulty(seed.difficulty);
+      if (seed.question_type) setQuestionType(seed.question_type);
+      if (seed.switchTab && (VALID_TABS as readonly string[]).includes(seed.switchTab)) {
+        setTab(seed.switchTab as Tab);
+      } else if (seed.topic) {
+        // The topic is for the form on this tab.
+        setTab('general');
       }
     }
+    const onSeed = (e: Event) => {
+      takePracticeSeed();
+      apply((e as CustomEvent).detail as PracticeSeed);
+    };
+    // Sent before this page existed.
+    apply(takePracticeSeed());
     window.addEventListener('trustcal:practice-seed', onSeed);
     return () => window.removeEventListener('trustcal:practice-seed', onSeed);
   }, []);
@@ -143,6 +146,14 @@ export function PracticePage({ resources, resourcesLoaded, questionId }: Props) 
       ),
     },
     {
+      value: 'flashcards',
+      label: (
+        <>
+          <Icons.Layers size={14} /> Flashcards
+        </>
+      ),
+    },
+    {
       value: 'library',
       label: (
         <>
@@ -158,25 +169,6 @@ export function PracticePage({ resources, resourcesLoaded, questionId }: Props) 
         <PageHeader
           title="Practice"
           eyebrow="Answer questions from your own resources"
-          actions={
-            <div className="mode-toggle" role="group" aria-label="Study or Practice mode">
-              <button
-                type="button"
-                onClick={() => (window.location.hash = '#/chat')}
-                title="Open Study Mode (AI chat grounded in your resources)"
-              >
-                <Icons.BookOpen size={14} /> Study Mode
-              </button>
-              <button
-                type="button"
-                className="active"
-                aria-pressed="true"
-                title="Practice Mode"
-              >
-                <Icons.Brain size={14} /> Practice Mode
-              </button>
-            </div>
-          }
         />
 
         {/*
@@ -198,6 +190,7 @@ export function PracticePage({ resources, resourcesLoaded, questionId }: Props) 
 
             {tab === 'assigned' && <AssignedTab />}
             {tab === 'recommended' && <RecommendedTab />}
+            {tab === 'flashcards' && <FlashcardsTab />}
             {tab === 'library' && <LibraryTab resourceIds={resourceIds} />}
             {tab === 'general' && (
               <GeneralTab

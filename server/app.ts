@@ -244,6 +244,8 @@ export function createApp(opts: AppOptions = {}): Express {
   // These routes run before a user exists, so they key on the address.
   app.use(exactPaths(['/api/auth/login'], limiterFor('auth')));
   app.use(exactPaths(['/api/auth/sign-up'], limiterFor('auth')));
+  // Guessing class codes is held to the same pace as guessing passwords.
+  app.use(exactPaths(['/api/cohorts/join'], limiterFor('auth')));
 
   // Generation. A full model turn per request. The exact paths matter:
   // a prefix mount on `/api/chat` would also catch `/api/chats`, which

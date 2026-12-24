@@ -4,6 +4,7 @@ import { useSession } from '@/context/SessionContext';
 import { useCohort } from '@/context/CohortContext';
 import { useToast } from '@/components/common/Toaster';
 import { Icons } from '@/components/common/Icon';
+import { NoClassYet } from '@/components/teacher/CreateClass';
 import { CohortPicker } from '@/components/layout/CohortPicker';
 import {
   Button,
@@ -57,12 +58,7 @@ export function AnnouncementsPage() {
       <div className="teacher-page">
         <PageBody width="wide">
           <PageHeader title="Announcements" />
-          <Card padded="lg">
-            <EmptyState
-              title="No cohorts yet"
-              body="Ask an admin to add you to a cohort."
-            />
-          </Card>
+          <NoClassYet />
         </PageBody>
       </div>
     );
@@ -97,7 +93,7 @@ export function AnnouncementsPage() {
         <PageHeader
           title="Announcements"
           eyebrow={cohorts.find((c) => c.id === cohortId)?.name}
-          right={<CohortPicker />}
+          right={cohorts.length > 1 ? <CohortPicker /> : undefined}
           actions={
             <Button
               variant="primary"
@@ -124,7 +120,7 @@ export function AnnouncementsPage() {
               <EmptyState
                 icon={<Icons.Megaphone size={28} />}
                 title="No announcements yet"
-                body="Post one to share updates with the cohort."
+                body="Everyone in the class sees what you post in their inbox."
                 action={
                   <Button
                     variant="primary"
@@ -139,7 +135,7 @@ export function AnnouncementsPage() {
           />
         </Card>
 
-        {cohortId && (
+        {cohortId && showForm && (
           <AnnouncementFormModal
             open={showForm}
             cohortId={cohortId}

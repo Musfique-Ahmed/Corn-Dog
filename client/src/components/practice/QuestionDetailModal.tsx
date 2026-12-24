@@ -1,3 +1,4 @@
+import { answerText } from '@/lib/answerText';
 import React, { useEffect, useState } from 'react';
 import type { PracticeAttempt, PracticeQuestion, QuestionType } from '@shared/types';
 import { api } from '../../lib/api';
@@ -135,7 +136,7 @@ export function QuestionDetailModal({ question, onClose, onSubmitted }: Props) {
         <div className="question-detail-modal__reveal">
           <div className="caption">Model answer</div>
           <div className="meta" style={{ fontSize: 15, lineHeight: 1.5, marginTop: 4 }}>
-            {formatAnswer(question.correct_answer)}
+            {answerText(question.correct_answer, question)}
           </div>
           {question.explanation && (
             <>
@@ -169,13 +170,4 @@ function formatYears(years: number[] | undefined): string {
   const min = Math.min(...years);
   const max = Math.max(...years);
   return min === max ? String(min) : `${min}-${max}`;
-}
-
-function formatAnswer(a: unknown): string {
-  if (a === null || a === undefined) return '—';
-  if (typeof a === 'string') return a;
-  if (typeof a === 'boolean') return a ? 'True' : 'False';
-  if (Array.isArray(a)) return a.join(', ');
-  if (typeof a === 'object') return JSON.stringify(a);
-  return String(a);
 }

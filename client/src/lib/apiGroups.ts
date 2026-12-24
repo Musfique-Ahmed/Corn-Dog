@@ -131,6 +131,13 @@ export const cohortsApi = {
   }): Promise<Cohort> =>
     req<Cohort>('/cohorts', { method: 'POST', body: JSON.stringify(body) }),
   get: (id: string): Promise<Cohort> => req<Cohort>(`/cohorts/${id}`),
+  /** A student joins a class with its code. */
+  join: (code: string): Promise<Cohort> =>
+    req<Cohort>('/cohorts/join', { method: 'POST', body: JSON.stringify({ code }) }),
+  /** The code students join with. Teachers only. */
+  joinCode: (id: string): Promise<{ code: string }> => req(`/cohorts/${id}/join-code`),
+  resetJoinCode: (id: string): Promise<{ code: string }> =>
+    req(`/cohorts/${id}/join-code`, { method: 'POST' }),
   updateSettings: (id: string, settings: CohortSettings): Promise<Cohort> =>
     req<Cohort>(`/cohorts/${id}/settings`, {
       method: 'PATCH',
@@ -163,8 +170,9 @@ export const cohortsApi = {
     return req(`/cohorts/${id}/overview${q}`);
   },
   alerts: (id: string): Promise<AtRiskAlert[]> => req<AtRiskAlert[]>(`/cohorts/${id}/alerts`),
-  recomputeAlerts: (id: string): Promise<{ alerts: AtRiskAlert[] }> =>
-    req<{ alerts: AtRiskAlert[] }>(`/cohorts/${id}/alerts/recompute`, { method: 'POST' }),
+  /** Checks every student now. The answer is only counts; read `alerts` after. */
+  recomputeAlerts: (id: string): Promise<unknown> =>
+    req<unknown>(`/cohorts/${id}/alerts/recompute`, { method: 'POST' }),
   // Phase 7 — alert thresholds (read from / write to cohorts.settings.at_risk JSONB)
   alertsConfig: (id: string): Promise<AlertThresholdConfig> =>
     req<AlertThresholdConfig>(`/cohorts/${id}/alerts/config`),
@@ -235,7 +243,7 @@ export const studentsApi = {
 export const assignmentsApi = {
   list: (): Promise<Assignment[]> => req<Assignment[]>('/assignments'),
   create: (
-    body: Partial<Assignment> & { cohort_id: string; title: string; topic: string }
+    body: Partial<Assignment> & { student_ids?: string[]; cohort_id: string; title: string; topic: string }
   ): Promise<Assignment> =>
     req<Assignment>('/assignments', { method: 'POST', body: JSON.stringify(body) }),
   get: (id: string): Promise<Assignment> => req<Assignment>(`/assignments/${id}`),

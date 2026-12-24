@@ -653,6 +653,9 @@ export const config = {
    * names the variable. See `assertProductionConfig`.
    */
   cookieSecret: process.env.TRUSTCAL_COOKIE_SECRET || '',
+  /** Codes that make a new account a teacher or an admin. Empty turns it off. */
+  teacherCode: (process.env.TRUSTCAL_TEACHER_CODE || '').trim(),
+  adminCode: (process.env.TRUSTCAL_ADMIN_CODE || '').trim(),
   /**
    * F2-T8 — the `Secure` attribute on the session cookie.
    *

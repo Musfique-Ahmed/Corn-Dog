@@ -292,7 +292,7 @@ const shellApi = {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       }),
-    signup: (input: { name: string; email: string; password: string }): Promise<AuthSession> =>
+    signup: (input: { name: string; email: string; password: string; code?: string }): Promise<AuthSession> =>
       req<AuthSession>('/auth/sign-up', {
         method: 'POST',
         body: JSON.stringify(input),

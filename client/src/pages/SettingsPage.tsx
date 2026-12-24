@@ -47,7 +47,7 @@ export function SettingsPage({ prefs, setPrefs, user, setUser, initialSection }:
   return (
     <div className="page scrollarea" style={{ height: '100%' }}>
       <PageBody width="normal">
-        <PageHeader title="Settings" eyebrow="Last saved: just now" />
+        <PageHeader title="Settings" />
 
         <Tabs<Section>
           value={section}
@@ -87,7 +87,7 @@ function AccountSection({ user, setUser }: { user: User; setUser: (u: User) => v
     try {
       const updated = await api.updateProfile({ name: trimmed });
       setUser(updated);
-      toast.push('Default name updated.', 'success');
+      toast.push('Name updated.', 'success');
     } catch (err: any) {
       toast.push(err?.message ?? 'Could not save name.', 'error');
     } finally {
@@ -100,13 +100,13 @@ function AccountSection({ user, setUser }: { user: User; setUser: (u: User) => v
       <Row label="Email">
         <Input value={user.email} disabled aria-label="Email" />
       </Row>
-      <Row label="Default name">
+      <Row label="Name">
         <div style={{ display: 'flex', gap: 8 }}>
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Medical Student"
-            aria-label="Default name"
+            aria-label="Name"
             onBlur={saveName}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
@@ -124,7 +124,7 @@ function AccountSection({ user, setUser }: { user: User; setUser: (u: User) => v
             Save
           </Button>
         </div>
-        <span className="subtle">Used to label new chats and as your avatar initial.</span>
+        <span className="subtle">Your teachers see this name.</span>
       </Row>
       {/*
         F4-T7 — the "Change password (local)" row and the
@@ -290,31 +290,31 @@ function DataSection() {
   return (
     <Card padded="lg" as="section" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <Banner tone="warning">
-        Data actions below are irreversible. Export before deleting.
+        Deleting cannot be undone. Export first if you want a copy.
       </Banner>
       <Row label="Export data">
-        <Button variant="primary" onClick={doExport}>
-          Export JSON
+        <span className="subtle">A file with your chats, practice history and the list of your documents.</span>
+        <Button variant="primary" onClick={doExport} style={{ alignSelf: 'flex-start' }}>
+          Export my data
         </Button>
-        <span className="subtle">Includes chats, messages, resources metadata, practice history.</span>
-      </Row>
-      <Row label="Export history">
-        <span className="subtle">No previous exports on this machine.</span>
       </Row>
       <Row label="Delete all data">
+        <span className="subtle">
+          This removes every chat, document and practice result for good. To confirm, type
+          DELETE_ALL_MY_DATA.
+        </span>
         <Input
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
-          placeholder="Type DELETE_ALL_MY_DATA to confirm"
+          aria-label="Type DELETE_ALL_MY_DATA to confirm"
         />
         <Button
           variant="danger"
           onClick={doDelete}
-          style={{ marginTop: 8 }}
+          disabled={confirm !== 'DELETE_ALL_MY_DATA'}
         >
           Delete all my data
         </Button>
-        <span className="subtle">This permanently removes all chats, resources, and practice history.</span>
       </Row>
     </Card>
   );
@@ -322,7 +322,7 @@ function DataSection() {
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
       <div style={{ fontWeight: 600 }}>{label}</div>
       {children}
     </div>

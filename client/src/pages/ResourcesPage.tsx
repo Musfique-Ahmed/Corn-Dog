@@ -4,7 +4,6 @@ import { api } from '../lib/api';
 import { Icons } from '../components/common/Icon';
 import { UploadModal } from '../components/upload/UploadModal';
 import { useToast } from '../components/common/Toaster';
-import { useSession } from '@/context/SessionContext';
 import {
   Button,
   Card,
@@ -128,14 +127,6 @@ export function ResourcesPage({ resources, setResources }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
-  const { role } = useSession();
-
-  // The resources page is rendered as a "solo" full-page route (no sidebar),
-  // so the user has no in-shell nav back to their dashboard. Provide one here.
-  const dashboardHash =
-    role === 'teacher' || role === 'admin' ? '#/teacher/dashboard' : '#/chat';
-  const dashboardLabel =
-    role === 'teacher' || role === 'admin' ? 'Cohort Dashboard' : 'Back to Dashboard';
 
   // Initial load: surface an error state if the first fetch fails so the
   // page never silently renders an empty body.
@@ -358,21 +349,6 @@ export function ResourcesPage({ resources, setResources }: Props) {
         <PageHeader
           title="My Resources"
           eyebrow="Everything you have uploaded, in one place"
-          breadcrumbs={
-            <a
-              href={dashboardHash}
-              className="muted"
-              style={{
-                fontSize: 13,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                textDecoration: 'none',
-              }}
-            >
-              <Icons.ArrowLeft size={14} /> {dashboardLabel}
-            </a>
-          }
           actions={
             <Button
               variant="primary"
@@ -384,10 +360,8 @@ export function ResourcesPage({ resources, setResources }: Props) {
           }
         />
 
-        {/* Filter card — tokenized grid; matches the rest of the app's
-            form rhythm. Hides on collapse only when there are no rows to
-            filter; otherwise always available so the user can re-filter
-            a long list. */}
+        {/* Nothing to filter until there is something in the list. */}
+        {resources.length > 0 && (
         <Card padded="md" style={{ marginBottom: 14 }}>
           {/* The grid lives in CSS so it can collapse to one column on a
               phone. The fixed-width columns it used to carry inline
@@ -434,6 +408,7 @@ export function ResourcesPage({ resources, setResources }: Props) {
             </div>
           </div>
         </Card>
+        )}
 
         {error && (
           <div style={{ marginBottom: 14 }}>

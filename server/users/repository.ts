@@ -129,13 +129,15 @@ export function isValidEmail(email: string): boolean {
 }
 
 export interface CreateUserWithPasswordInput {
+  role?: 'student' | 'teacher' | 'admin';
   email: string;
   name: string;
   password: string;
 }
 
 /**
- * Phase 9 — creates a real password-backed user. Always role='student'.
+ * Phase 9 — creates a real password-backed user: a student, unless the
+ * caller has established that they may be something else.
  * Returns the public `User` row (no password columns).
  *
  * Throws `DuplicateEmailError` on collision so the route layer can map
@@ -171,9 +173,9 @@ export async function createUserWithPassword(
     try {
       const inserted = await client.query<User>(
         `INSERT INTO users (email, name, password_hash, password_salt, password_algo, role)
-         VALUES ($1, $2, $3, $4, $5, 'student')
+         VALUES ($1, $2, $3, $4, $5, $6)
          RETURNING *`,
-        [email, name, hash, salt, algo]
+        [email, name, hash, salt, algo, input.role ?? 'student']
       );
       const user = inserted.rows[0];
       // Seed default preferences so the UI doesn't read from a missing row.

@@ -4,12 +4,14 @@ import {
   listUserCohorts,
   getCohortOrThrow,
   createCohortForTeacher,
+  joinByCode,
   listMembers,
   addMemberByEmail,
   removeCohortMember,
   patchSettings,
   getClassOverview,
 } from '../cohorts/service';
+import { getJoinCode, resetJoinCode } from '../cohorts/repository';
 import { requireUser } from '../middleware/currentUser';
 import {
   requireTeacher,
@@ -42,16 +44,46 @@ router.get(
 router.post(
   '/',
   wrap(async (req, res) => {
-    requireTeacher(req);
+    const teacher = requireTeacher(req);
     const { name, institution, academic_year, description } = req.body ?? {};
-    if (!name || typeof name !== 'string') return fail(res, 'name is required', 400);
-    const c = await createCohortForTeacher({
-      name,
+    if (typeof name !== 'string' || !name.trim()) return fail(res, 'name is required', 400);
+    const c = await createCohortForTeacher(teacher.id, {
+      name: name.trim().slice(0, 120),
       institution: institution ?? null,
       academic_year: academic_year ?? null,
       description: description ?? null,
     });
     return ok(res, c);
+  })
+);
+
+/** POST /api/cohorts/join { code } — a student joins a class. */
+router.post(
+  '/join',
+  wrap(async (req, res) => {
+    const user = requireUser(req);
+    const code = typeof req.body?.code === 'string' ? req.body.code : '';
+    return ok(res, await joinByCode(user.id, code));
+  })
+);
+
+/** GET /api/cohorts/:id/join-code — the class's teachers only. */
+router.get(
+  '/:id/join-code',
+  wrap(async (req, res) => {
+    requireTeacher(req);
+    const { cohort } = await requireCohortMember(req, req.params.id);
+    return ok(res, { code: await getJoinCode(cohort.id) });
+  })
+);
+
+/** POST /api/cohorts/:id/join-code — a new code; the old one stops working. */
+router.post(
+  '/:id/join-code',
+  wrap(async (req, res) => {
+    requireTeacher(req);
+    const { cohort } = await requireCohortMember(req, req.params.id);
+    return ok(res, { code: await resetJoinCode(cohort.id) });
   })
 );
 

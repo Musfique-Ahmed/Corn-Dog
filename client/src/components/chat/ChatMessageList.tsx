@@ -144,13 +144,25 @@ export function ChatMessageList({
           />
         );
       })}
+      {/* Under the finished answer. They used to belong to the live one, which
+          is replaced the moment it is done, so nobody could press them. */}
+      {!assistant && messages.at(-1)?.role === 'assistant' && (
+        <div className="suggested-actions" aria-label="Follow up on this answer" role="group">
+          {['Explain simply', 'Summarize', 'Give an example', 'Quiz me', 'Create flashcards'].map(
+            (action) => (
+              <button key={action} type="button" onClick={() => onSuggestedAction(action)}>
+                {action}
+              </button>
+            )
+          )}
+        </div>
+      )}
       {assistant && (
         <AssistantLive
           assistant={assistant}
           prefs={prefs}
           chatId={chatId}
           onOpenSource={onOpenSource}
-          onAction={onSuggestedAction}
         />
       )}
     </>
@@ -162,10 +174,9 @@ interface LiveProps {
   prefs: UserPreferences;
   chatId: string;
   onOpenSource: (s: SourceAttribution) => void;
-  onAction: (action: string) => void;
 }
 
-function AssistantLive({ assistant, prefs, chatId, onOpenSource, onAction }: LiveProps) {
+function AssistantLive({ assistant, prefs, chatId, onOpenSource }: LiveProps) {
   const stepLabels = [
     'Question understood',
     'Selected resources',
@@ -313,15 +324,6 @@ function AssistantLive({ assistant, prefs, chatId, onOpenSource, onAction }: Liv
             )}
           </div>
         </details>
-      )}
-      {assistant.done && !assistant.error && (
-        <div className="suggested-actions">
-          <button onClick={() => onAction('Explain simply')}>Explain simply</button>
-          <button onClick={() => onAction('Summarize')}>Summarize</button>
-          <button onClick={() => onAction('Give an example')}>Give an example</button>
-          <button onClick={() => onAction('Quiz me')}>Quiz me</button>
-          <button onClick={() => onAction('Create flashcards')}>Create flashcards</button>
-        </div>
       )}
     </div>
   );

@@ -5,11 +5,13 @@ import { log } from '../logger';
 import {
   addMessage,
   bumpResourceUsage,
+  listMessages,
   recordSourcesUsed,
   retrieveRelevantChunks,
   buildSystemPromptArgs,
 } from './repository';
 import { getPreferences, getPracticingArea } from '../users/repository';
+import { recentTurns, searchText } from './history';
 import { buildSystemPrompt } from './prompt';
 import { calculateAnswerConfidence, extractSupportedClaims, classifySourceKind } from './confidence';
 import type {
@@ -54,8 +56,9 @@ export async function* runChatTurn(args: {
     resourceIds = await listChatResources(request.chat_id);
   }
 
+  const history = recentTurns(await listMessages(request.chat_id));
   const retrieval = await retrieveRelevantChunks(
-    request.message,
+    searchText(request.message, history),
     request.chat_id,
     userId,
     6,
@@ -95,6 +98,7 @@ export async function* runChatTurn(args: {
   // Stream from the model.
   const messages = [
     { role: 'system' as const, content: systemPrompt },
+    ...history,
     { role: 'user' as const, content: request.message },
   ];
 
