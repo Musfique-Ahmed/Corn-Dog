@@ -1,4 +1,5 @@
 import { config } from '../config';
+import { withUserChat, withUserEmbed } from './userKey';
 import { log } from '../logger';
 import {
   AiError,
@@ -563,5 +564,6 @@ export function selectVisionRuntime(): ChatRuntime {
   return ai;
 }
 
-export const ai: ChatRuntime = selectRuntime();
-export const embed: EmbeddingRuntime = selectEmbedRuntime();
+// Each call uses the signed-in user's own key when they have saved one.
+export const ai: ChatRuntime = withUserChat(selectRuntime());
+export const embed: EmbeddingRuntime = withUserEmbed(selectEmbedRuntime());

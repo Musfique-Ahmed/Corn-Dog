@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import { asyncRouter, ok, fail, wrap } from '../utils/asyncHandler';
 import { requireUser } from '../middleware/currentUser';
@@ -130,10 +131,30 @@ router.post(
 );
 
 /**
- * POST /api/auth/sign-up — body {name, email, password}. Always creates a
- * student. The `role` field in the body is accepted for forward-compatibility
- * but the route silently forces role='student' — promotion happens via
- * the admin console, not public signup.
+ * The role a sign-up code gives. No code is a student.
+ *
+ * A teacher or an admin proves it with a code the site's owner gave them
+ * (`TRUSTCAL_TEACHER_CODE`, `TRUSTCAL_ADMIN_CODE`). Without this a fresh
+ * deployment could never have a teacher: only an admin can promote someone,
+ * and nothing could create the first admin.
+ */
+function roleForCode(raw: unknown): Role {
+  const code = typeof raw === 'string' ? raw.trim() : '';
+  if (!code) return 'student';
+  // Hashed first, so the comparison takes the same time whatever was typed.
+  const digest = (s: string) => crypto.createHash('sha256').update(s).digest();
+  const matches = (expected: string) =>
+    expected !== '' && crypto.timingSafeEqual(digest(code), digest(expected));
+  if (matches(config.adminCode)) return 'admin';
+  if (matches(config.teacherCode)) return 'teacher';
+  throw HttpError.badRequest('That code is not right. Check it, or leave it empty to sign up as a student.');
+}
+
+/**
+ * POST /api/auth/sign-up — body {name, email, password, code?}. Creates a
+ * student, or a teacher or admin when `code` is the matching sign-up code.
+ * The `role` field in the body is accepted and ignored: a role is never
+ * taken on the caller's word.
  */
 router.post(
   '/sign-up',
@@ -151,7 +172,12 @@ router.post(
       throw HttpError.badRequest('role must be student|teacher|admin');
     }
     try {
-      const user = await createUserWithPassword({ email, name, password });
+      const user = await createUserWithPassword({
+        email,
+        name,
+        password,
+        role: roleForCode(req.body?.code),
+      });
       const role = (user.role ?? 'student') as Role;
       // F4-T11 — one query for the cohorts and their roles.
       const cohortRoles = await listCohortsWithRolesForUser(user.id);

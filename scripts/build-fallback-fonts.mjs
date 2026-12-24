@@ -99,6 +99,29 @@ async function fetchStylesheet(url, timeoutMs, fetchImpl = fetch) {
 }
 
 /**
+ * Declare each face once, over the same weight range as the local Latin file.
+ *
+ * Upstream repeats one variable file for every weight. A face declared at
+ * exactly 700 beats one declared at 400–800, and a browser that picks it does
+ * not go back for the letters it lacks: it moves on to the next *family*. So
+ * with single weights here, no Latin text was ever drawn in either webfont.
+ *
+ * @param {string} css
+ * @returns {string}
+ */
+export function mergeWeights(css) {
+  const seen = new Set();
+  return css.replace(/\/\*[^*]*\*\/\s*@font-face\s*\{[^}]*\}\n?/g, (block) => {
+    if (/font-style:\s*italic/.test(block)) return block;
+    const range = block.includes('Plus Jakarta Sans') ? '400 800' : '400 700';
+    const merged = block.replace(/font-weight:\s*\d+;/, `font-weight: ${range};`);
+    if (seen.has(merged)) return '';
+    seen.add(merged);
+    return merged;
+  });
+}
+
+/**
  * Rewrite the sheet and write it out.
  *
  * @param {{ fetchImpl?: typeof fetch, timeoutMs?: number }} [options]
@@ -121,7 +144,9 @@ export async function buildFallbackStylesheet(options = {}) {
     };
   }
 
-  const { css, removed, kept } = stripLatinFaces(upstream);
+  const { css: stripped, removed } = stripLatinFaces(upstream);
+  const css = mergeWeights(stripped);
+  const kept = css.split('@font-face').length - 1;
 
   if (removed === 0) {
     /*

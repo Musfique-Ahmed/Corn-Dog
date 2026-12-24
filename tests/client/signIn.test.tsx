@@ -303,7 +303,7 @@ describe('the role-based navigation', () => {
     });
   });
 
-  it('sends a student to the practice surface', async () => {
+  it('sends a student to the home page', async () => {
     const user = userEvent.setup();
     renderApp(signInRoutes(STUDENT_SESSION).routes);
 
@@ -312,7 +312,7 @@ describe('the role-based navigation', () => {
     await user.click(screen.getByTestId('login-submit'));
 
     await waitFor(() => {
-      expect(window.location.hash).toBe('#/practice');
+      expect(window.location.hash).toBe('#/');
     });
   });
 });

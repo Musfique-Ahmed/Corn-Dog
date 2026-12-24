@@ -127,7 +127,7 @@ export function NotesPage() {
       <PageBody width="wide">
         <PageHeader
           title="Private notes"
-          eyebrow={`${notes.length} total`}
+          eyebrow="Only you can read these"
           actions={
             <Button
               variant="primary"
@@ -169,7 +169,7 @@ export function NotesPage() {
               <EmptyState
                 icon={<Icons.NotePencil size={28} />}
                 title="No notes yet"
-                body="Write a private note about any student in your cohort."
+                body="Keep track of a conversation or something to follow up. Students never see notes."
                 action={
                   <Button
                     variant="primary"
@@ -184,6 +184,7 @@ export function NotesPage() {
           />
         </Card>
 
+        {showForm && (
         <NoteFormModal
           open={showForm}
           students={students}
@@ -194,6 +195,7 @@ export function NotesPage() {
             await refresh();
           }}
         />
+        )}
       </PageBody>
       <ConfirmDialog
         open={!!pendingDelete}

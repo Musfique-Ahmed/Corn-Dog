@@ -1,3 +1,4 @@
+import { HttpError } from '../utils/httpError';
 import { ai } from '../ai/ollama';
 import { query } from '../db/pool';
 import { retrieveRelevantChunksForResources } from '../chat/repository';
@@ -55,6 +56,8 @@ ${excerpts.length === 0 ? '(no source — generate general MBBS-level cards on t
     const parsed = tryParseCards(raw);
     if (parsed) cards = parsed;
   } catch (err) {
+    // A missing key or a used-up limit: the message is for the user.
+    if (err instanceof HttpError) throw err;
     log.warn('flashcard generation failed', {
       err: err instanceof Error ? err.message : String(err),
     });

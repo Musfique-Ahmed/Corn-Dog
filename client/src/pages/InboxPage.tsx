@@ -3,7 +3,7 @@ import { api } from '@/lib/api';
 import { Icons } from '@/components/common/Icon';
 import { useToast } from '@/components/common/Toaster';
 import { MarkdownLite } from '@/components/common/MarkdownLite';
-import { EmptyState } from '@/components/ui';
+import { EmptyState, PageBody, PageHeader } from '@/components/ui';
 import type { AnnouncementInboxItem } from '@shared/types';
 
 /**
@@ -54,12 +54,8 @@ export function InboxPage() {
 
   return (
     <div className="page scrollarea inbox-page" style={{ height: '100%' }}>
-      <h1>
-        <Icons.Inbox size={20} /> Inbox
-      </h1>
-      <p className="muted" style={{ marginTop: -4 }}>
-        Announcements from your cohort teachers.
-      </p>
+      <PageBody>
+      <PageHeader title="Inbox" eyebrow="Announcements from your teachers" />
 
       {err && (
         <div className="card" style={{ padding: 16 }}>
@@ -79,7 +75,7 @@ export function InboxPage() {
           className="card"
           icon={<Icons.Inbox size={28} />}
           title="Your inbox is empty"
-          body="Announcements from your cohort teachers will appear here."
+          body="Announcements from your teachers appear here."
         />
       )}
 
@@ -109,6 +105,7 @@ export function InboxPage() {
           ))}
         </ul>
       )}
+      </PageBody>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { openPractice } from '@/lib/practiceSeed';
 import React, { useEffect, useState } from 'react';
 import { recommendedApi } from '@/lib/apiGroups';
 import { Icons } from '@/components/common/Icon';
@@ -74,20 +75,12 @@ export function RecommendedSection() {
 
 function RecommendedRow({ item }: { item: RecommendedPractice }) {
   const onClick = () => {
-    // Seed the PracticePage form. The page listens for this event and
-    // pre-fills topic + difficulty + question_type, then switches tabs to
-    // `general` so the generator picks up.
-    window.dispatchEvent(
-      new CustomEvent('trustcal:practice-seed', {
-        detail: {
-          topic: item.topic,
-          difficulty: item.suggested_difficulty,
-          question_type: item.suggested_question_type,
-          switchTab: 'general',
-        },
-      })
-    );
-    window.location.hash = '#/practice';
+    openPractice({
+      topic: item.topic,
+      difficulty: item.suggested_difficulty,
+      question_type: item.suggested_question_type,
+      switchTab: 'general',
+    });
   };
 
   return (

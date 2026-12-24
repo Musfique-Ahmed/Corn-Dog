@@ -1,4 +1,4 @@
-import { getCohort, listCohortsForUser, listMembersForCohort, addMember, removeMember, updateCohortSettings, createCohort } from './repository';
+import { getCohort, listCohortsForUser, listMembersForCohort, addMember, removeMember, updateCohortSettings, createCohort, findCohortByJoinCode } from './repository';
 import { getUserByEmail } from '../users/repository';
 import { getPerformanceSnapshot } from '../practice/service';
 import { getLearningBalance } from '../analytics/service';
@@ -27,13 +27,27 @@ export async function getCohortOrThrow(id: string): Promise<Cohort> {
   return c;
 }
 
-export async function createCohortForTeacher(input: {
+export async function createCohortForTeacher(teacherId: string, input: {
   name: string;
   institution?: string | null;
   academic_year?: string | null;
   description?: string | null;
 }): Promise<Cohort> {
-  return createCohort(input);
+  const cohort = await createCohort(input);
+  // Without this the class exists but its own teacher cannot see it.
+  await addMember(cohort.id, teacherId, 'teacher');
+  return cohort;
+}
+
+/** Adds a student to the class a code belongs to. */
+export async function joinByCode(userId: string, raw: string): Promise<Cohort> {
+  const code = raw.replace(/[^a-z0-9]/gi, '').toUpperCase();
+  const cohort = code ? await findCohortByJoinCode(code) : null;
+  if (!cohort) {
+    throw HttpError.notFound('No class has that code. Check it with your teacher.');
+  }
+  await addMember(cohort.id, userId);
+  return cohort;
 }
 
 export async function listMembers(cohortId: string): Promise<CohortMember[]> {
@@ -42,7 +56,11 @@ export async function listMembers(cohortId: string): Promise<CohortMember[]> {
 
 export async function addMemberByEmail(cohortId: string, email: string): Promise<void> {
   const user = await getUserByEmail(email);
-  if (!user) throw HttpError.notFound('user with that email not found');
+  if (!user) {
+    throw HttpError.notFound(
+      'Nobody has signed up with that email yet. Ask them to create an account, or share the class code.'
+    );
+  }
   await addMember(cohortId, user.id);
 }
 

@@ -10,7 +10,7 @@ import assertStrict from 'node:assert/strict';
  *   - Each call increments attempt_count.
  *   - score is overwritten on every graded attempt.
  *   - best_score is monotonic (max with the new score).
- *   - completed_at is set on the first graded attempt and never
+ *   - completed_at is set on the first attempt and never
  *     overwritten on subsequent calls (idempotent completion).
  *
  * The real implementation does a Postgres UPSERT. We re-implement the
@@ -51,9 +51,9 @@ function mergeProgress(
         ? score
         : Math.max(was.best_score, score);
 
-  // completed_at: first graded attempt wins, never overwritten.
+  // completed_at: the first attempt wins, graded or not; never overwritten.
   let completedAt: string | null = was?.completed_at ?? null;
-  if (completedAt === null && score !== null) {
+  if (completedAt === null) {
     completedAt = incoming.now;
   }
 
@@ -70,7 +70,7 @@ function mergeProgress(
   };
 }
 
-test('first call sets started_at, attempt_count = 1, no completion yet', () => {
+test('first call sets started_at, attempt_count = 1 and completes', () => {
   const merged = mergeProgress(null, 'a1', 's1', {
     attempt_id: 'att-1',
     score: null, // ungraded
@@ -78,11 +78,11 @@ test('first call sets started_at, attempt_count = 1, no completion yet', () => {
   });
   assertStrict.equal(merged.started_at, '2026-01-01T10:00:00Z');
   assertStrict.equal(merged.attempt_count, 1);
-  assertStrict.equal(merged.completed_at, null);
+  assertStrict.equal(merged.completed_at, '2026-01-01T10:00:00Z');
   assertStrict.equal(merged.best_score, null);
 });
 
-test('subsequent ungraded calls: attempt_count ++, started_at preserved, no completion', () => {
+test('subsequent ungraded calls: attempt_count ++, started_at and completed_at preserved', () => {
   const first = mergeProgress(null, 'a1', 's1', {
     attempt_id: 'att-1',
     score: null,
@@ -95,10 +95,10 @@ test('subsequent ungraded calls: attempt_count ++, started_at preserved, no comp
   });
   assertStrict.equal(second.attempt_count, 2);
   assertStrict.equal(second.started_at, '2026-01-01T10:00:00Z');
-  assertStrict.equal(second.completed_at, null);
+  assertStrict.equal(second.completed_at, '2026-01-01T10:00:00Z');
 });
 
-test('first graded attempt sets completed_at; never overwritten on later calls', () => {
+test('the first attempt completes it, graded or not; never overwritten', () => {
   const opened = mergeProgress(null, 'a1', 's1', {
     attempt_id: 'att-1',
     score: null,
@@ -109,7 +109,7 @@ test('first graded attempt sets completed_at; never overwritten on later calls',
     score: 0.85,
     now: '2026-01-02T10:00:00Z',
   });
-  assertStrict.equal(completed.completed_at, '2026-01-02T10:00:00Z');
+  assertStrict.equal(completed.completed_at, '2026-01-01T10:00:00Z');
   assertStrict.equal(completed.score, 0.85);
   assertStrict.equal(completed.best_score, 0.85);
 
@@ -119,7 +119,7 @@ test('first graded attempt sets completed_at; never overwritten on later calls',
     score: 1.0,
     now: '2026-01-03T10:00:00Z',
   });
-  assertStrict.equal(later.completed_at, '2026-01-02T10:00:00Z');
+  assertStrict.equal(later.completed_at, '2026-01-01T10:00:00Z');
   assertStrict.equal(later.attempt_count, 3);
   assertStrict.equal(later.best_score, 1.0); // best_score keeps moving
   assertStrict.equal(later.score, 1.0);

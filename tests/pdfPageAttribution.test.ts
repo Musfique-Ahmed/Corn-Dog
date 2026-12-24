@@ -260,3 +260,18 @@ test('a chunk of the third page carries the third page number', async () => {
     fs.rmSync(file, { force: true });
   }
 });
+
+test('a document pdf.js cannot open reaches the fallback parser', async () => {
+  // The fallback was imported by a name the package does not export, so it
+  // failed with "is not a function" and hid the real reason.
+  const file = path.join(os.tmpdir(), `trustcal-not-a-pdf-${process.pid}.pdf`);
+  fs.writeFileSync(file, 'this is not a pdf');
+  try {
+    await assertStrict.rejects(extractPdfText(file), (err: Error) => {
+      assertStrict.doesNotMatch(String(err.message), /is not a function/);
+      return true;
+    });
+  } finally {
+    fs.rmSync(file, { force: true });
+  }
+});

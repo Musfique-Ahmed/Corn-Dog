@@ -109,6 +109,16 @@ export const chatsApi = {
   },
 };
 
+/** The user's own AI key, as the server describes it. Never the key itself. */
+export interface AiKeyStatus {
+  configured: boolean;
+  /** The last four characters. */
+  hint: string | null;
+  model: string | null;
+  /** Whether the AI works without a key of one's own. */
+  site_ai: boolean;
+}
+
 /**
  * Resources — the library, ingestion, chunk reading, and file streaming.
  */
@@ -119,7 +129,28 @@ export const resourcesApi = {
   reprocessResource: (id: string) =>
     req<{ reprocessing: true }>(`/resources/${id}/reprocess`, { method: 'POST' }),
 
-  uploadFile(file: File, opts?: { subject?: string; guideline_region?: GuidelineRegion }): Promise<Resource> {
+  async uploadFile(file: File, opts?: { subject?: string; guideline_region?: GuidelineRegion }): Promise<Resource> {
+    // Some hosts cannot take a large file through the server, so the server
+    // says where to send it.
+    const target = await req<{ direct: boolean; pathname?: string; token?: string }>(
+      '/resources/upload-token',
+      { method: 'POST', body: JSON.stringify({ name: file.name }) }
+    );
+    if (target.direct && target.pathname && target.token) {
+      const { put } = await import('@vercel/blob/client');
+      await put(target.pathname, file, { access: 'private', token: target.token });
+      return req<Resource>('/resources/upload-complete', {
+        method: 'POST',
+        body: JSON.stringify({
+          pathname: target.pathname,
+          name: file.name,
+          type: file.type,
+          subject: opts?.subject,
+          guideline_region: opts?.guideline_region,
+        }),
+      });
+    }
+
     const fd = new FormData();
     fd.append('file', file);
     if (opts?.subject) fd.append('subject', opts.subject);
@@ -328,6 +359,11 @@ export const analyticsApi = {
  * Data export and deletion — the privacy controls.
  */
 export const dataApi = {
+  aiKeyStatus: () => req<AiKeyStatus>('/ai-key'),
+  saveAiKey: (key: string) =>
+    req<AiKeyStatus>('/ai-key', { method: 'PUT', body: JSON.stringify({ key }) }),
+  deleteAiKey: () => req<AiKeyStatus>('/ai-key', { method: 'DELETE' }),
+
   exportData: () => fetch(BASE + '/export').then((r) => r.blob()),
   deleteAllData: () =>
     req<{ deleted: true }>('/delete-data', {

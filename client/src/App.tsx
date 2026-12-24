@@ -3,6 +3,7 @@ import { api } from './lib/api';
 import type { User, UserPreferences, Resource } from '@shared/types';
 import { AppShell } from './components/layout/AppShell';
 import { LoadingGate } from './components/layout/LoadingGate';
+import { PageBoundary } from './components/layout/PageBoundary';
 import { ChatHero } from './components/chat/ChatHero';
 
 import { Toaster, ToastProvider } from './components/common/Toaster';
@@ -195,7 +196,9 @@ export function parseHash(): Route {
   }
   if (h.startsWith('/resources')) return { name: 'resources' };
   if (h.startsWith('/profile')) return { name: 'profile' };
-  if (h.startsWith('/settings')) return { name: 'settings' };
+  if (h.startsWith('/settings')) {
+    return { name: 'settings', section: h.split(/[/?#]/)[2] || undefined };
+  }
   return { name: 'student-home' };
 }
 
@@ -226,8 +229,9 @@ export function AppInner() {
     vision_model: string;
     embed_model: string;
     available_models: string[];
-    ai_backend?: 'ollama' | 'lmstudio' | 'puku';
+    ai_backend?: 'ollama' | 'lmstudio' | 'puku' | 'gemini';
     ai_runtime?: string;
+    own_key?: boolean;
   } | null>(null);
   const [resources, setResources] = useState<Resource[]>([]);
   /**
@@ -433,12 +437,17 @@ export function AppInner() {
      * indicator it feeds is decorative: the shell renders perfectly well
      * without it, and the prop is nullable for exactly that reason.
      */
-    api
-      .systemStatus()
-      .then((s) => {
-        if (!cancelled) setSystemStatus(s);
-      })
-      .catch(() => undefined);
+    const loadStatus = () => {
+      api
+        .systemStatus()
+        .then((s) => {
+          if (!cancelled) setSystemStatus(s);
+        })
+        .catch(() => undefined);
+    };
+    loadStatus();
+    // Saving or removing an AI key changes the answer.
+    window.addEventListener('trustcal:ai-key-changed', loadStatus);
 
     api
       .listResources()
@@ -455,8 +464,29 @@ export function AppInner() {
       });
     return () => {
       cancelled = true;
+      window.removeEventListener('trustcal:ai-key-changed', loadStatus);
     };
   }, [sessionUserId, sessionUser, sessionPrefs]);
+
+  // The bare address is the student's home. A teacher's is the dashboard.
+  const isStaff = role === 'teacher' || role === 'admin';
+  useEffect(() => {
+    if (isStaff && route.name === 'student-home') window.location.replace('#/teacher/dashboard');
+  }, [isStaff, route.name]);
+
+  // A document is read in the background. The Resources page watches it while
+  // open; anywhere else the list has to be asked for until it is done, or the
+  // chat goes on offering a document that is "uploading".
+  const watching =
+    route.name !== 'resources' &&
+    resources.some((r) => r.status === 'uploading' || r.status === 'processing');
+  useEffect(() => {
+    if (!watching) return;
+    const timer = window.setInterval(() => {
+      api.listResources().then(setResources).catch(() => undefined);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [watching]);
 
   useEffect(() => {
     if (!prefs) return;
@@ -502,13 +532,15 @@ export function AppInner() {
   // was being looked up.
   if (!sessionUser) {
     return (
-      <Suspense
-        fallback={
-          <LoadingGate loading user={null} prefs={null} error={null} routeName={route.name} />
-        }
-      >
-        <SignInPage />
-      </Suspense>
+      <PageBoundary>
+        <Suspense
+          fallback={
+            <LoadingGate loading user={null} prefs={null} error={null} routeName={route.name} />
+          }
+        >
+          <SignInPage />
+        </Suspense>
+      </PageBoundary>
     );
   }
 
@@ -583,9 +615,9 @@ export function AppInner() {
       case 'profile':
         return <ProfilePage user={user!} setUser={setUser} />;
       case 'settings':
-        return <SettingsPage prefs={prefs!} setPrefs={setPrefs} user={user!} setUser={setUser} />;
+        return <SettingsPage prefs={prefs!} setPrefs={setPrefs} user={user!} setUser={setUser} initialSection={route.section} />;
       case 'student-home':
-        return <StudentHomePage />;
+        return isStaff ? <TeacherDashboard /> : <StudentHomePage />;
       case 'teacher-dashboard':
         return <TeacherDashboard />;
       case 'teacher-students':
@@ -623,6 +655,7 @@ export function AppInner() {
         </div>
       )}
       <AppShell route={route} prefs={prefs} systemStatus={systemStatus} activeChatId={activeChatId} activeChatResourceIds={activeChatResourceIds}>
+        <PageBoundary page={window.location.hash}>
         <Suspense
           fallback={
             route.name === 'chat' ? (
@@ -681,6 +714,7 @@ export function AppInner() {
         >
           {renderRoute()}
         </Suspense>
+        </PageBoundary>
       </AppShell>
       {/*
         Audiobook player lives OUTSIDE AppShell so the fixed bottom bar
@@ -708,7 +742,9 @@ export function AppInner() {
         before rendering it, so the request happens after the page has
         painted. The reader sees the chat first.
       */}
-      <DeferredAudiobookPlayer enabled={Boolean(prefs.audiobook_enabled)} />
+      <PageBoundary fallback={null}>
+        <DeferredAudiobookPlayer enabled={Boolean(prefs.audiobook_enabled)} />
+      </PageBoundary>
     </>
   );
 }

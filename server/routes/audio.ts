@@ -6,6 +6,7 @@ import { requireUserId } from '../middleware/currentUser';
 import { config } from '../config';
 import { query } from '../db/pool';
 import { saveAudioBlob, absoluteStoragePath } from '../storage';
+import { ensureLocalFile, persistFile, removeDurableFiles } from '../durableStorage';
 import { ttsProvider, TTSError } from '../ai/tts';
 import { generateVisualAltText } from '../ai/visualAltText';
 import { ai } from '../ai/ollama';
@@ -149,8 +150,7 @@ router.post(
     if (cached.length > 0) {
       const cacheId = cached[0].id;
       // Make sure the file actually exists on disk; if not, regenerate.
-      const abs = absoluteStoragePath(`processed/audio/${cached[0].content_hash}.mp3`);
-      if (fs.existsSync(abs)) {
+      if (await ensureLocalFile(`processed/audio/${cached[0].content_hash}.mp3`)) {
         return ok(res, {
           cacheId,
           contentHash: cached[0].content_hash,
@@ -188,7 +188,7 @@ router.post(
 
     // 7. Persist blob + DB row. UNIQUE (content_hash, voice) lets concurrent
     //    requests for the same narration dedupe via ON CONFLICT DO NOTHING.
-    saveAudioBlob(contentHash, buffer);
+    await persistFile(saveAudioBlob(contentHash, buffer));
     const inserted = await query<{ id: string; duration_seconds: number; byte_size: number }>(
       `INSERT INTO audio_cache (content_hash, chat_id, message_id, voice, byte_size, duration_seconds)
        VALUES ($1, $2, $3, $4, $5, $6)
@@ -233,8 +233,8 @@ router.get(
     if (!row) return fail(res, 'Audio not found', 404);
     if (row.user_id !== userId) return fail(res, 'Audio not found', 404);
 
-    const abs = absoluteStoragePath(`processed/audio/${row.content_hash}.mp3`);
-    if (!fs.existsSync(abs)) return fail(res, 'Audio file missing on disk', 404);
+    const abs = await ensureLocalFile(`processed/audio/${row.content_hash}.mp3`);
+    if (!abs) return fail(res, 'Audio file missing on disk', 404);
 
     const stat = fs.statSync(abs);
     const total = stat.size;
@@ -323,6 +323,7 @@ router.delete(
       } catch {
         /* ignore unlink errors */
       }
+      await removeDurableFiles([r.file_path]);
     }
     return ok(res, { deleted: rows.length, files_removed: filesRemoved });
   })

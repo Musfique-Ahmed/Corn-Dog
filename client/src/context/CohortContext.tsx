@@ -42,8 +42,13 @@ export function CohortProvider({ children }: { children: React.ReactNode }) {
   // Hydrate from localStorage on mount; auto-pick first cohort when none
   // stored (and the session has loaded at least one).
   useEffect(() => {
-    if (cohortId !== null) return;
-    if (cohorts.length === 0) return;
+    // Keep the choice while it is one of this person's classes. After a sign-out
+    // it belongs to someone else.
+    if (cohortId !== null && cohorts.some((c) => c.id === cohortId)) return;
+    if (cohorts.length === 0) {
+      if (cohortId !== null) setCohortIdState(null);
+      return;
+    }
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored && cohorts.some((c) => c.id === stored)) {

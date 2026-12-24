@@ -6,7 +6,12 @@ import './styles/fonts.css';
 import './styles/icons.css';
 import './components/ui/styles.css';
 
+import { recoverFromMissingFile } from './lib/pageLoad';
 import { prefetchCurrentRoute } from './lib/routePrefetch';
+
+window.addEventListener('vite:preloadError', (event) => {
+  void recoverFromMissingFile(event.payload);
+});
 
 /*
  * Start downloading the current route's code before React renders.

@@ -74,7 +74,7 @@ describe('the route titles', () => {
       profile: 'Profile',
       settings: 'Settings',
       inbox: 'Inbox',
-      'teacher-dashboard': 'Cohort dashboard',
+      'teacher-dashboard': 'Class dashboard',
       'teacher-students': 'Students',
       'teacher-assignments': 'Assignments',
       'teacher-announcements': 'Announcements',

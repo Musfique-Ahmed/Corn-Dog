@@ -259,10 +259,10 @@ describe('the admin console', () => {
     const user = userEvent.setup();
     render(<AdminPage />);
 
-    await user.click(screen.getByRole('tab', { name: /cohorts/i }));
+    await user.click(screen.getByRole('tab', { name: /classes/i }));
 
     await waitFor(() => {
-      expect(screen.getByText('Cohorts (1)')).toBeInTheDocument();
+      expect(screen.getByText('Classes (1)')).toBeInTheDocument();
     });
     expect(screen.getByText('Year 4 — Cohort A')).toBeInTheDocument();
   });

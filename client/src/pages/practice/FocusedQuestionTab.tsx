@@ -1,10 +1,11 @@
+import { answerText } from '@/lib/answerText';
 import React, { useEffect, useState } from 'react';
 import type { PracticeAttempt, PracticeQuestion } from '@shared/types';
 import { api } from '@/lib/api';
 import { Icons } from '@/components/common/Icon';
 import { Banner, Button, Card, Skeleton } from '@/components/ui';
 import { PracticeAnswerCard } from '@/components/practice/PracticeAnswerCard';
-import { QUESTION_TYPE_LABELS } from './GeneralTab';
+import { QUESTION_TYPE_LABELS } from '@/lib/labels';
 
 /**
  * A single question, opened by deep link.
@@ -81,8 +82,8 @@ export function FocusedQuestionTab({ questionId }: Props) {
       <FocusedQuestion
         question={view.question}
         startedAt={view.startedAt}
-        onDone={(attempt, userAnswer) =>
-          setView({ kind: 'result', question: view.question, attempt, userAnswer })
+        onDone={(question, attempt, userAnswer) =>
+          setView({ kind: 'result', question, attempt, userAnswer })
         }
         onError={(message) => setView({ kind: 'error', message })}
       />
@@ -103,11 +104,12 @@ export function FocusedQuestionTab({ questionId }: Props) {
 interface QProps {
   question: PracticeQuestion;
   startedAt: number;
-  onDone: (attempt: PracticeAttempt, userAnswer: unknown) => void;
+  onDone: (question: PracticeQuestion, attempt: PracticeAttempt, userAnswer: unknown) => void;
   onError: (message: string) => void;
 }
 
-function FocusedQuestion({ question, startedAt, onDone, onError }: QProps) {
+function FocusedQuestion({ question: asked, startedAt, onDone, onError }: QProps) {
+  const [question, setQuestion] = useState(asked);
   const pool = question.pool_type ?? 'ai';
   const isShort = question.question_type === 'short_answer';
   const [reveal, setReveal] = useState(false);
@@ -123,12 +125,15 @@ function FocusedQuestion({ question, startedAt, onDone, onError }: QProps) {
     setSubmitting(true);
     try {
       const attempt = await api.submitAttempt(question.id, answer, Date.now() - startedAt);
+      // An assigned question only carries its answer once it has been answered.
+      const full = question.correct_answer == null ? await api.fetchQuestionDetail(question.id) : question;
+      setQuestion(full);
       setSubmitted(attempt);
       window.dispatchEvent(new CustomEvent('trustcal:refresh-intelligence'));
       if (isShort) {
         setReveal(true);
       } else {
-        onDone(attempt, answer);
+        onDone(full, attempt, answer);
       }
     } catch (err: unknown) {
       onError(err instanceof Error ? err.message : 'Could not submit answer.');
@@ -179,7 +184,7 @@ function FocusedQuestion({ question, startedAt, onDone, onError }: QProps) {
               Model answer
             </div>
             <div style={{ fontSize: 15, lineHeight: 1.5, marginTop: 4 }}>
-              {formatAnswer(question.correct_answer)}
+              {answerText(question.correct_answer, question)}
             </div>
             {question.explanation && (
               <>
@@ -202,7 +207,7 @@ function FocusedQuestion({ question, startedAt, onDone, onError }: QProps) {
               </div>
             )}
             <div style={{ marginTop: 12, display: 'flex', justifyContent: 'flex-end' }}>
-              <Button variant="primary" onClick={() => onDone(submitted!, undefined)}>
+              <Button variant="primary" onClick={() => onDone(question, submitted!, undefined)}>
                 See result
               </Button>
             </div>
@@ -256,7 +261,7 @@ function FocusedResult({ question, attempt, userAnswer }: RProps) {
           <div className="subtle" style={{ fontSize: 13 }}>
             Your answer
           </div>
-          <div style={{ marginTop: 4 }}>{formatAnswer(userAnswer)}</div>
+          <div style={{ marginTop: 4 }}>{answerText(userAnswer, question)}</div>
         </div>
 
         <div
@@ -266,7 +271,7 @@ function FocusedResult({ question, attempt, userAnswer }: RProps) {
             Correct answer
           </div>
           <div style={{ marginTop: 4 }}>
-            <strong>{formatAnswer(question.correct_answer)}</strong>
+            <strong>{answerText(question.correct_answer, question)}</strong>
           </div>
         </div>
 
@@ -292,13 +297,4 @@ function FocusedResult({ question, attempt, userAnswer }: RProps) {
       </div>
     </Card>
   );
-}
-
-function formatAnswer(a: unknown): string {
-  if (a === null || a === undefined) return '—';
-  if (typeof a === 'string') return a;
-  if (typeof a === 'boolean') return a ? 'True' : 'False';
-  if (Array.isArray(a)) return a.join(', ');
-  if (typeof a === 'object') return JSON.stringify(a);
-  return String(a);
 }

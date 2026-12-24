@@ -47,6 +47,7 @@ COPY shared/ ./shared/
 COPY server/ ./server/
 COPY scripts/ ./scripts/
 COPY client/ ./client/
+COPY db/ ./db/
 
 # The server compiles, and the client bundles.
 RUN npm run build && npm run build:client
@@ -83,6 +84,9 @@ COPY --from=builder /app/dist/server ./dist/server
 # The built client. The server serves it when it is present, so the
 # image carries the whole application rather than only the API.
 COPY --from=builder /app/client/dist ./client/dist
+
+# The migrations. The server applies them as it starts.
+COPY --from=builder /app/db ./db
 
 # The storage root. The uploaded files, the extracted text, the
 # generated exports, and the logs live here. It is created empty and

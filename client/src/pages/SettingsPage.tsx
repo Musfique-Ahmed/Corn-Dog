@@ -2,6 +2,7 @@ import { useEffect, useState, ReactNode } from 'react';
 import type { User, UserPreferences } from '@shared/types';
 import { api } from '../lib/api';
 import { useToast } from '../components/common/Toaster';
+import { AiKeySection } from '../components/settings/AiKeySection';
 import {
   Banner,
   Button,
@@ -19,25 +20,34 @@ interface Props {
   setPrefs: (p: UserPreferences) => void;
   user: User;
   setUser: (u: User) => void;
+  /** The section named in the address, as in `#/settings/ai-key`. */
+  initialSection?: string;
 }
 
-type Section = 'account' | 'appearance' | 'preferences' | 'ai' | 'data';
+type Section = 'account' | 'ai-key' | 'appearance' | 'preferences' | 'ai' | 'data';
 
 const SECTION_ITEMS: { value: Section; label: string }[] = [
   { value: 'account', label: 'Account' },
+  { value: 'ai-key', label: 'AI key' },
   { value: 'appearance', label: 'Appearance' },
   { value: 'preferences', label: 'Preferences' },
   { value: 'ai', label: 'AI Preferences' },
   { value: 'data', label: 'Data & Export' },
 ];
 
-export function SettingsPage({ prefs, setPrefs, user, setUser }: Props) {
-  const [section, setSection] = useState<Section>('account');
+export function SettingsPage({ prefs, setPrefs, user, setUser, initialSection }: Props) {
+  const linked = SECTION_ITEMS.find((s) => s.value === initialSection)?.value;
+  const [section, setSection] = useState<Section>(linked ?? 'account');
+
+  // A link followed while the page is already open.
+  useEffect(() => {
+    if (linked) setSection(linked);
+  }, [linked]);
 
   return (
     <div className="page scrollarea" style={{ height: '100%' }}>
       <PageBody width="normal">
-        <PageHeader title="Settings" eyebrow="Last saved: just now" />
+        <PageHeader title="Settings" />
 
         <Tabs<Section>
           value={section}
@@ -48,6 +58,7 @@ export function SettingsPage({ prefs, setPrefs, user, setUser }: Props) {
 
         <div role="tabpanel" style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 14 }}>
           {section === 'account' && <AccountSection user={user} setUser={setUser} />}
+          {section === 'ai-key' && <AiKeySection />}
           {section === 'appearance' && <AppearanceSection prefs={prefs} setPrefs={setPrefs} />}
           {section === 'preferences' && <PreferencesSection prefs={prefs} setPrefs={setPrefs} />}
           {section === 'ai' && <AISection prefs={prefs} setPrefs={setPrefs} />}
@@ -76,7 +87,7 @@ function AccountSection({ user, setUser }: { user: User; setUser: (u: User) => v
     try {
       const updated = await api.updateProfile({ name: trimmed });
       setUser(updated);
-      toast.push('Default name updated.', 'success');
+      toast.push('Name updated.', 'success');
     } catch (err: any) {
       toast.push(err?.message ?? 'Could not save name.', 'error');
     } finally {
@@ -89,13 +100,13 @@ function AccountSection({ user, setUser }: { user: User; setUser: (u: User) => v
       <Row label="Email">
         <Input value={user.email} disabled aria-label="Email" />
       </Row>
-      <Row label="Default name">
+      <Row label="Name">
         <div style={{ display: 'flex', gap: 8 }}>
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Medical Student"
-            aria-label="Default name"
+            aria-label="Name"
             onBlur={saveName}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
@@ -113,7 +124,7 @@ function AccountSection({ user, setUser }: { user: User; setUser: (u: User) => v
             Save
           </Button>
         </div>
-        <span className="subtle">Used to label new chats and as your avatar initial.</span>
+        <span className="subtle">Your teachers see this name.</span>
       </Row>
       {/*
         F4-T7 — the "Change password (local)" row and the
@@ -279,31 +290,31 @@ function DataSection() {
   return (
     <Card padded="lg" as="section" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <Banner tone="warning">
-        Data actions below are irreversible. Export before deleting.
+        Deleting cannot be undone. Export first if you want a copy.
       </Banner>
       <Row label="Export data">
-        <Button variant="primary" onClick={doExport}>
-          Export JSON
+        <span className="subtle">A file with your chats, practice history and the list of your documents.</span>
+        <Button variant="primary" onClick={doExport} style={{ alignSelf: 'flex-start' }}>
+          Export my data
         </Button>
-        <span className="subtle">Includes chats, messages, resources metadata, practice history.</span>
-      </Row>
-      <Row label="Export history">
-        <span className="subtle">No previous exports on this machine.</span>
       </Row>
       <Row label="Delete all data">
+        <span className="subtle">
+          This removes every chat, document and practice result for good. To confirm, type
+          DELETE_ALL_MY_DATA.
+        </span>
         <Input
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
-          placeholder="Type DELETE_ALL_MY_DATA to confirm"
+          aria-label="Type DELETE_ALL_MY_DATA to confirm"
         />
         <Button
           variant="danger"
           onClick={doDelete}
-          style={{ marginTop: 8 }}
+          disabled={confirm !== 'DELETE_ALL_MY_DATA'}
         >
           Delete all my data
         </Button>
-        <span className="subtle">This permanently removes all chats, resources, and practice history.</span>
       </Row>
     </Card>
   );
@@ -311,7 +322,7 @@ function DataSection() {
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
       <div style={{ fontWeight: 600 }}>{label}</div>
       {children}
     </div>

@@ -45,7 +45,12 @@ interface ListProps {
    * LM Studio configured to run `ollama serve` sends them to fix a
    * service that was never the one answering.
    */
-  runtime?: { backend?: 'ollama' | 'lmstudio' | 'puku'; label?: string };
+  runtime?: {
+    backend?: 'ollama' | 'lmstudio' | 'puku' | 'gemini';
+    label?: string;
+    /** The user's own key is answering. */
+    ownKey?: boolean;
+  };
   onOpenSource: (s: SourceAttribution) => void;
   onSuggestedAction: (action: string) => void;
   onPickDraft: (text: string) => void;
@@ -70,9 +75,29 @@ export function ChatMessageList({
   const isLmStudio = runtime?.backend === 'lmstudio';
   const isPuku = runtime?.backend === 'puku';
   const runtimeLabel = runtime?.label || (isPuku ? 'Puku AI' : isLmStudio ? 'LM Studio' : 'Ollama');
+  // The set-up steps below are for someone running TrustCal on their own
+  // computer. A visitor to a hosted copy cannot act on them.
+  const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
   return (
     <>
-      {!ollamaOk && (
+      {!ollamaOk && (!isLocal || runtime?.ownKey) && (
+        <div className="card" style={{ padding: 14, marginBottom: 14 }}>
+          <strong>
+            {runtime?.ownKey
+              ? 'Google isn’t answering with your AI key right now.'
+              : 'Add your AI key to get answers.'}
+          </strong>
+          <p className="subtle" style={{ margin: '6px 0 12px' }}>
+            {runtime?.ownKey
+              ? 'Try again in a moment. If it keeps happening, check the key or add a new one.'
+              : 'TrustCal answers with Google’s Gemini, using your own free key. Settings shows you how to get one.'}
+          </p>
+          <a className="btn btn--primary btn--sm" href="#/settings/ai-key" style={{ textDecoration: 'none' }}>
+            {runtime?.ownKey ? 'Check my key' : 'Add my AI key'}
+          </a>
+        </div>
+      )}
+      {!ollamaOk && isLocal && !runtime?.ownKey && (
         <div className="card" style={{ padding: 14, marginBottom: 14 }}>
           <strong>
             {isPuku
@@ -99,6 +124,9 @@ export function ChatMessageList({
               </>
             )}
           </p>
+          <p className="subtle" style={{ marginTop: 6 }}>
+            Or <a href="#/settings/ai-key">use your own free Gemini key</a> instead.
+          </p>
         </div>
       )}
       {messages.length === 0 && !assistant && (
@@ -116,13 +144,25 @@ export function ChatMessageList({
           />
         );
       })}
+      {/* Under the finished answer. They used to belong to the live one, which
+          is replaced the moment it is done, so nobody could press them. */}
+      {!assistant && messages.at(-1)?.role === 'assistant' && (
+        <div className="suggested-actions" aria-label="Follow up on this answer" role="group">
+          {['Explain simply', 'Summarize', 'Give an example', 'Quiz me', 'Create flashcards'].map(
+            (action) => (
+              <button key={action} type="button" onClick={() => onSuggestedAction(action)}>
+                {action}
+              </button>
+            )
+          )}
+        </div>
+      )}
       {assistant && (
         <AssistantLive
           assistant={assistant}
           prefs={prefs}
           chatId={chatId}
           onOpenSource={onOpenSource}
-          onAction={onSuggestedAction}
         />
       )}
     </>
@@ -134,10 +174,9 @@ interface LiveProps {
   prefs: UserPreferences;
   chatId: string;
   onOpenSource: (s: SourceAttribution) => void;
-  onAction: (action: string) => void;
 }
 
-function AssistantLive({ assistant, prefs, chatId, onOpenSource, onAction }: LiveProps) {
+function AssistantLive({ assistant, prefs, chatId, onOpenSource }: LiveProps) {
   const stepLabels = [
     'Question understood',
     'Selected resources',
@@ -285,15 +324,6 @@ function AssistantLive({ assistant, prefs, chatId, onOpenSource, onAction }: Liv
             )}
           </div>
         </details>
-      )}
-      {assistant.done && !assistant.error && (
-        <div className="suggested-actions">
-          <button onClick={() => onAction('Explain simply')}>Explain simply</button>
-          <button onClick={() => onAction('Summarize')}>Summarize</button>
-          <button onClick={() => onAction('Give an example')}>Give an example</button>
-          <button onClick={() => onAction('Quiz me')}>Quiz me</button>
-          <button onClick={() => onAction('Create flashcards')}>Create flashcards</button>
-        </div>
       )}
     </div>
   );

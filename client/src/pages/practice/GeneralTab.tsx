@@ -1,3 +1,5 @@
+import { QUESTION_TYPE_LABELS } from '@/lib/labels';
+import { answerText } from '@/lib/answerText';
 import React, { useEffect, useState } from 'react';
 import type {
   Difficulty,
@@ -29,16 +31,6 @@ import { PracticeAnswerCard } from '@/components/practice/PracticeAnswerCard';
  * scope questions to specific resources. The "Ground in resources" chip
  * selector is rendered inside the config card.
  */
-
-export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
-  mcq: 'Multiple choice',
-  true_false: 'True / False',
-  sba: 'Single best answer',
-  short_answer: 'Short answer',
-  clinical_reasoning: 'Clinical reasoning',
-  viva: 'Viva voce',
-  case_based: 'Case-based',
-};
 
 export const DIFFICULTY_OPTIONS: Array<{ value: Difficulty; label: string }> = [
   { value: 'easy', label: 'Easy' },
@@ -600,7 +592,7 @@ function QuestionView({ question, onSubmit, error, onSkip }: QuestionProps) {
               Model answer
             </div>
             <div style={{ fontSize: 15, lineHeight: 1.5, marginTop: 4 }}>
-              {formatAnswer(question.correct_answer)}
+              {answerText(question.correct_answer, question)}
             </div>
             {question.explanation && (
               <>
@@ -670,7 +662,7 @@ function ResultView({ question, attempt, userAnswer, onNext, onRetry }: ResultPr
           <div className="subtle" style={{ fontSize: 13 }}>
             Your answer
           </div>
-          <div style={{ marginTop: 4 }}>{formatAnswer(userAnswer)}</div>
+          <div style={{ marginTop: 4 }}>{answerText(userAnswer, question)}</div>
         </div>
 
         <div style={{ background: 'var(--accent-soft)', padding: 12, borderRadius: 'var(--radius-sm)' }}>
@@ -678,7 +670,7 @@ function ResultView({ question, attempt, userAnswer, onNext, onRetry }: ResultPr
             Correct answer
           </div>
           <div style={{ marginTop: 4 }}>
-            <strong>{formatAnswer(question.correct_answer)}</strong>
+            <strong>{answerText(question.correct_answer, question)}</strong>
           </div>
         </div>
 
@@ -710,15 +702,6 @@ function ResultView({ question, attempt, userAnswer, onNext, onRetry }: ResultPr
 }
 
 /* ---------- helpers ---------- */
-
-function formatAnswer(a: unknown): string {
-  if (a === null || a === undefined) return '—';
-  if (typeof a === 'string') return a;
-  if (typeof a === 'boolean') return a ? 'True' : 'False';
-  if (Array.isArray(a)) return a.join(', ');
-  if (typeof a === 'object') return JSON.stringify(a);
-  return String(a);
-}
 
 function truncate(s: string, max: number): string {
   if (s.length <= max) return s;

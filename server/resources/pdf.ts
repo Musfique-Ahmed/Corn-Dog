@@ -1,7 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'url';
-import { pdf } from 'pdf-parse';
+import pdf from 'pdf-parse';
+import { log } from '../logger';
 
 /**
  * Build the canonical page label for a PDF page. Phase 3 keeps the rule
@@ -65,6 +66,16 @@ function assemblePages(pageTexts: string[]): {
 }
 
 /**
+ * A real `import()`.
+ *
+ * TypeScript compiles `import()` in a CommonJS module to `require()`, and
+ * loading an ES module that way is refused by some hosts (Vercel) and older
+ * Node versions. Building the call at run time keeps the compiler from
+ * rewriting it.
+ */
+const importEsm = new Function('url', 'return import(url)') as (url: string) => Promise<unknown>;
+
+/**
  * Extracts the text of one page with pdf.js.
  *
  * pdfjs-dist is loaded with a dynamic import because it ships as ESM
@@ -74,7 +85,9 @@ function assemblePages(pageTexts: string[]): {
 async function extractPageTexts(
   data: Uint8Array
 ): Promise<{ texts: string[]; numPages: number; info: Record<string, unknown> }> {
-  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const pdfjs = (await importEsm(
+    pathToFileURL(require.resolve('pdfjs-dist/legacy/build/pdf.mjs')).href
+  )) as typeof import('pdfjs-dist/legacy/build/pdf.mjs');
 
   // pdf.js needs the standard font data and the character maps to
   // decode a PDF's text layer. They ship inside pdfjs-dist, so they are
@@ -185,6 +198,9 @@ export async function extractPdfText(filePath: string): Promise<ExtractedPdf> {
     // pdf.js could not read the document. Fall back to pdf-parse, which
     // is more forgiving. The text is there; only the page boundaries
     // are lost, and they are reported as such rather than invented.
+    log.warn('pdf.js could not read a document; trying pdf-parse', {
+      err: err instanceof Error ? err.message : String(err),
+    });
     const data = await pdf(buf);
     const text = data.text ?? '';
     const { fullText, pages } = assemblePages([text]);

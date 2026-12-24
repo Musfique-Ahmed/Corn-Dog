@@ -518,6 +518,16 @@ export const config = {
     visionModel: str('LMSTUDIO_VISION_MODEL', ''),
     embedModel: process.env.LMSTUDIO_EMBED_MODEL || '',
     /**
+     * Two optional settings for a hosted OpenAI-compatible service. Neither
+     * is sent when unset, because a local server may refuse them.
+     *
+     * `embedDimensions` asks for shorter vectors, which take less space in
+     * the database. `reasoningEffort` limits how much of the answer's token
+     * allowance a reasoning model may spend on thinking.
+     */
+    embedDimensions: num('LMSTUDIO_EMBED_DIMENSIONS', 0),
+    reasoningEffort: process.env.LMSTUDIO_REASONING_EFFORT || '',
+    /**
      * LM Studio's server requires no authentication by default, but it
      * can be configured to. When a key is set it is sent as a bearer
      * token; when it is empty no `Authorization` header is sent at all,
@@ -643,6 +653,9 @@ export const config = {
    * names the variable. See `assertProductionConfig`.
    */
   cookieSecret: process.env.TRUSTCAL_COOKIE_SECRET || '',
+  /** Codes that make a new account a teacher or an admin. Empty turns it off. */
+  teacherCode: (process.env.TRUSTCAL_TEACHER_CODE || '').trim(),
+  adminCode: (process.env.TRUSTCAL_ADMIN_CODE || '').trim(),
   /**
    * F2-T8 — the `Secure` attribute on the session cookie.
    *

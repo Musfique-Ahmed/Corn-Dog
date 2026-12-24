@@ -20,9 +20,9 @@ interface Props {
 }
 
 const METRICS: Array<{ key: LeaderboardMetric; label: string }> = [
-  { key: 'weighted_score', label: 'Weighted' },
+  { key: 'weighted_score', label: 'Overall' },
   { key: 'accuracy', label: 'Accuracy' },
-  { key: 'attempts', label: 'Attempts' },
+  { key: 'attempts', label: 'Answers' },
   { key: 'streak_days', label: 'Streak' },
 ];
 
@@ -53,7 +53,7 @@ export function LeaderboardTile({ cohortId, days }: Props) {
   }, [cohortId, days, metric]);
 
   return (
-    <section className="card" style={{ padding: 18 }} data-testid="leaderboard-tile">
+    <section className="card card--lg" data-testid="leaderboard-tile">
       <header
         style={{
           display: 'flex',
@@ -85,8 +85,8 @@ export function LeaderboardTile({ cohortId, days }: Props) {
         />
       </header>
       <p className="muted" style={{ marginTop: 6, marginBottom: 12 }}>
-        Top students over the last {days} days. Lower volume = lower weight, even with
-        perfect accuracy.
+        Over the last {days} days. The overall rank counts how much a student practises as
+        well as how often they are right.
       </p>
 
       {err && <div className="card error-card" style={{ marginBottom: 12 }}>{err}</div>}
@@ -95,17 +95,16 @@ export function LeaderboardTile({ cohortId, days }: Props) {
         <p className="muted">Loading…</p>
       ) : entries.length === 0 ? (
         <p className="muted">
-          Not enough graded attempts yet. Once the cohort has 3+ practice attempts,
-          the leaderboard will populate.
+          The leaderboard starts once students have answered three practice questions.
         </p>
       ) : (
-        <table className="teacher-table" aria-label="Cohort leaderboard">
+        <table className="teacher-table" aria-label="Leaderboard">
           <thead>
             <tr>
               <th style={{ width: 48 }}>#</th>
               <th>Name</th>
               <th style={{ width: 100 }}>Accuracy</th>
-              <th style={{ width: 100 }}>Attempts</th>
+              <th style={{ width: 100 }}>Answers</th>
               <th style={{ width: 100 }}>Streak</th>
               {metric === 'weighted_score' && (
                 <th style={{ width: 100 }}>Score</th>
@@ -119,7 +118,7 @@ export function LeaderboardTile({ cohortId, days }: Props) {
                 <td>{e.name ?? '—'}</td>
                 <td>{Math.round(e.accuracy * 100)}%</td>
                 <td>{e.attempts}</td>
-                <td>{e.streak_days}d</td>
+                <td>{e.streak_days} {e.streak_days === 1 ? 'day' : 'days'}</td>
                 {metric === 'weighted_score' && (
                   <td>{e.weighted_score.toFixed(3)}</td>
                 )}

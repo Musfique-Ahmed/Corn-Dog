@@ -1,14 +1,17 @@
 import { ai } from '../ai/ollama';
+import { describeRuntime } from '../ai/userKey';
 import { config } from '../config';
 import { log } from '../logger';
 import {
   addMessage,
   bumpResourceUsage,
+  listMessages,
   recordSourcesUsed,
   retrieveRelevantChunks,
   buildSystemPromptArgs,
 } from './repository';
 import { getPreferences, getPracticingArea } from '../users/repository';
+import { recentTurns, searchText } from './history';
 import { buildSystemPrompt } from './prompt';
 import { calculateAnswerConfidence, extractSupportedClaims, classifySourceKind } from './confidence';
 import type {
@@ -53,8 +56,9 @@ export async function* runChatTurn(args: {
     resourceIds = await listChatResources(request.chat_id);
   }
 
+  const history = recentTurns(await listMessages(request.chat_id));
   const retrieval = await retrieveRelevantChunks(
-    request.message,
+    searchText(request.message, history),
     request.chat_id,
     userId,
     6,
@@ -94,10 +98,12 @@ export async function* runChatTurn(args: {
   // Stream from the model.
   const messages = [
     { role: 'system' as const, content: systemPrompt },
+    ...history,
     { role: 'user' as const, content: request.message },
   ];
 
-  yield { type: 'answer_start', data: { model: config.chatModel } };
+  const { chatModel } = await describeRuntime();
+  yield { type: 'answer_start', data: { model: chatModel } };
 
   let full = '';
   let ttft = 0;
@@ -205,7 +211,7 @@ export async function* runChatTurn(args: {
       retrieval_time_ms: retrievalTime,
     },
     generation: {
-      model: config.chatModel,
+      model: chatModel,
       tokens_streamed: tokenCount,
       time_to_first_token_ms: ttft,
       total_time_ms: generationTime,

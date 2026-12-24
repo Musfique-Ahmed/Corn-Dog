@@ -45,8 +45,9 @@ function rowToProgress(r: ProgressRow): AssignmentProgress {
 }
 
 /**
- * Idempotent UPSERT. Caller passes a graded attempt (or a null score for
- * ungraded attempts like short_answer). Returns the resulting progress row.
+ * Records an answer to an assignment. One answer completes it, graded or not:
+ * a short answer has no score, and used to stay "not done" for the teacher
+ * for good.
  */
 export async function recordAttemptForAssignment(input: {
   assignmentId: string;
@@ -54,15 +55,11 @@ export async function recordAttemptForAssignment(input: {
   attemptId: string;
   score: number | null;
 }): Promise<AssignmentProgress> {
-  const graded = input.score !== null;
-
   const rows = await query<ProgressRow>(
     `INSERT INTO assignment_progress
        (assignment_id, student_id, started_at, completed_at, score,
         attempt_count, best_score, last_attempt_id)
-     VALUES ($1, $2, now(), $3, $4, 1,
-             CASE WHEN $4::real IS NULL THEN NULL ELSE $4::real END,
-             $5)
+     VALUES ($1, $2, now(), now(), $3, 1, $3, $4)
      ON CONFLICT (assignment_id, student_id) DO UPDATE
        SET attempt_count = assignment_progress.attempt_count + 1,
            last_attempt_id = EXCLUDED.last_attempt_id,
@@ -72,18 +69,13 @@ export async function recordAttemptForAssignment(input: {
              WHEN assignment_progress.best_score IS NULL THEN EXCLUDED.score
              ELSE GREATEST(assignment_progress.best_score, EXCLUDED.score)
            END,
-           completed_at = CASE
-             WHEN assignment_progress.completed_at IS NOT NULL THEN assignment_progress.completed_at
-             WHEN EXCLUDED.score IS NOT NULL THEN now()
-             ELSE assignment_progress.completed_at
-           END,
+           completed_at = COALESCE(assignment_progress.completed_at, now()),
            updated_at = now()
      RETURNING id, assignment_id, student_id, started_at, completed_at,
                score, attempt_count, best_score, last_attempt_id, updated_at`,
     [
       input.assignmentId,
       input.studentId,
-      graded ? new Date().toISOString() : null,
       input.score,
       input.attemptId,
     ]

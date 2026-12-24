@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import type { Route } from '../../App';
 import type { UserPreferences } from '@shared/types';
+import { useIsMobile } from '../../lib/useIsMobile';
 import { Sidebar, SidebarDrawer } from '../sidebar/Sidebar';
 import { DesktopIntelligencePanel } from './DesktopIntelligencePanel';
 import { BottomNav } from './BottomNav';
 import { MobileTopBar } from './MobileTopBar';
 import { TeacherMobileNav } from './TeacherMobileNav';
-import { TeacherSubnav } from './TeacherSubnav';
 import { useSession } from '@/context/SessionContext';
 import { useToast } from '@/components/common/Toaster';
 import { useSidebarDensity } from '@/lib/useSidebarDensity';
@@ -20,8 +20,9 @@ interface Props {
     vision_model: string;
     embed_model: string;
     available_models: string[];
-    ai_backend?: 'ollama' | 'lmstudio' | 'puku';
+    ai_backend?: 'ollama' | 'lmstudio' | 'puku' | 'gemini';
     ai_runtime?: string;
+    own_key?: boolean;
   } | null;
   /**
    * F4-T18 — the chat on screen, as the chat page resolved it.
@@ -46,26 +47,6 @@ interface Props {
    */
   activeChatResourceIds?: string[];
   children: React.ReactNode;
-}
-
-/** True when the viewport is ≤ 759px wide (matches `@media (max-width: 759px)`). */
-function useIsMobile(): boolean {
-  const [isMobile, setIsMobile] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia('(max-width: 759px)').matches;
-  });
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(max-width: 759px)');
-    const onChange = () => setIsMobile(mq.matches);
-    if (mq.addEventListener) mq.addEventListener('change', onChange);
-    else mq.addListener(onChange);
-    return () => {
-      if (mq.removeEventListener) mq.removeEventListener('change', onChange);
-      else mq.removeListener(onChange);
-    };
-  }, []);
-  return isMobile;
 }
 
 export function AppShell({ route, prefs, systemStatus, activeChatId, activeChatResourceIds, children }: Props) {
@@ -110,6 +91,12 @@ export function AppShell({ route, prefs, systemStatus, activeChatId, activeChatR
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [toggleDensity, toast]);
+  // The chat header's own menu button.
+  useEffect(() => {
+    const open = () => setMobileMenuOpen(true);
+    window.addEventListener('trustcal:open-menu', open);
+    return () => window.removeEventListener('trustcal:open-menu', open);
+  }, []);
   const isTeacherRoute =
     route.name === 'teacher-dashboard' ||
     route.name === 'teacher-students' ||
@@ -134,8 +121,11 @@ export function AppShell({ route, prefs, systemStatus, activeChatId, activeChatR
   // desktop the sidebar already provides nav. Swapped polarity in V.C —
   // previously this hid the nav on mobile and showed it on desktop where
   // it competed with the sidebar.
-  const showStudentBottomNav = !isTeacher && isMobile;
-  const showTeacherBottomNav = isTeacher && isMobile;
+  // Not on sign-in: the menu leads nowhere without a session, and on a phone
+  // it sat on top of the "Create account" button.
+  const showBottomNav = isMobile && route.name !== 'sign-in';
+  const showStudentBottomNav = !isTeacher && showBottomNav;
+  const showTeacherBottomNav = isTeacher && showBottomNav;
 
   // Sign-in is the only route without navigation: there is nowhere to go
   // until the reader has an account.
@@ -150,10 +140,11 @@ export function AppShell({ route, prefs, systemStatus, activeChatId, activeChatR
     ? 'app-shell no-intel'
     : 'app-shell no-sidebar';
 
-  // MobileTopBar on mobile. Chat and practice have their own headers, and
+  // MobileTopBar on mobile. Chat has its own header, with its own menu
+  // button, and
   // sign-in has nothing for a menu or a bell to open.
   const showMobileTopBar =
-    isMobile && !isFullPage && route.name !== 'chat' && route.name !== 'practice';
+    isMobile && !isFullPage && route.name !== 'chat';
 
   // Phase J.2 — view-change announcer. Map route → short label and announce
   // on every transition so screen-reader users hear the new page title.
@@ -182,9 +173,6 @@ export function AppShell({ route, prefs, systemStatus, activeChatId, activeChatR
         <main className="main">
           {showMobileTopBar && (
             <MobileTopBar route={route} onOpenMenu={() => setMobileMenuOpen(true)} />
-          )}
-          {isTeacherRoute && isTeacher && !isFullPage && (
-            <TeacherSubnav route={route} />
           )}
           {children}
         </main>

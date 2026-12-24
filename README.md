@@ -69,7 +69,7 @@ configs and `vite.config.ts`.
 | **6** | Multi-role platform | HMAC `tc_uid` cookies, persona switcher, roles, cohorts, assignments, announcements, teacher notes, CSV/PDF reports, authorization helpers |
 | **7** | Progress + at-risk | Per-student assignment progress, recommended practice, at-risk engine (4 predicates incl. declining_performance) |
 | **8** | **Close gaps** | Cohort leaderboard, SSE notification transport, admin console, declining-perf advice branch, QA polish (mobile composer, AI sessions denominator, recent-attempts question text) |
-| **9** | **Real auth** | `POST /api/auth/login` + `/sign-up` (scrypt-hashed passwords), real Sign-in/Sign-up UI replacing the dev persona picker, role forced to student on signup (promotion via admin), `requireUser` now returns 401 |
+| **9** | **Real auth** | `POST /api/auth/login` + `/sign-up` (scrypt-hashed passwords), real Sign-in/Sign-up UI replacing the dev persona picker, role student on signup unless a teacher or admin code is given, `requireUser` now returns 401 |
 
 ---
 
@@ -210,6 +210,44 @@ explain why.
 
 ---
 
+## Each user's own AI key
+
+Settings → AI key lets a signed-in user save their own free Gemini key. Their
+chats, practice questions, uploads and images then use it, whatever
+`AI_BACKEND` is set to. Without one, the runtime configured for the server
+answers; a hosted copy with no key of its own asks the user to add theirs.
+
+The key is checked with Google before it is saved, and stored encrypted with
+a key derived from `TRUSTCAL_COOKIE_SECRET`. Changing that secret means users
+have to add their keys again. See `server/ai/userKey.ts`.
+
+---
+
+## Deploying to Vercel
+
+`vercel.json` runs the whole server as one function (`api/index.js`) and
+serves the client's files from Vercel's CDN. `scripts/vercel-build.js`
+applies the database migrations on each production deployment.
+
+The project needs, in its **production** environment:
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | A Postgres connection string (Neon's pooled one works) |
+| `TRUSTCAL_COOKIE_SECRET` | A long random string |
+| `BLOB_READ_WRITE_TOKEN` | Set by connecting a **private** Vercel Blob store |
+| `NODEJS_HELPERS` | `0` — Express parses the requests itself |
+
+Do not set `NODE_ENV`: Vercel sets it at run time, and setting it for the
+build would leave out the build tools.
+
+What differs from a normal server: uploads go from the browser straight to
+the Blob store, processing one resource must finish within 5 minutes, new
+announcements appear within about 30 seconds rather than instantly, and the
+rate limits are counted per running instance.
+
+---
+
 ## Command reference
 
 | Goal                          | Command                                        |
@@ -265,15 +303,28 @@ been applied, which belongs to the schema rather than to the data.
 
 Real email + password auth landed in Phase 9.
 
-- **`POST /api/auth/sign-up`** `{ name, email, password }` — creates a new account with `role='student'` (always). Server-side validation: email format, password ≥ 8 chars, name 1–120 chars. Returns the `AuthSession` envelope and sets the `tc_uid` cookie. Duplicate email → HTTP 409.
+- **`POST /api/auth/sign-up`** `{ name, email, password, code? }` — creates a student account, or a teacher or admin one with the matching code (see below). Server-side validation: email format, password ≥ 8 chars, name 1–120 chars. Returns the `AuthSession` envelope and sets the `tc_uid` cookie. Duplicate email → HTTP 409.
 - **`POST /api/auth/login`** `{ email, password }` — verifies the scrypt hash, sets the cookie, returns `AuthSession`. Wrong email or wrong password → identical `401 invalid credentials` (anti-enumeration; both branches share a 50ms equalising delay).
 - **Password storage** — `crypto.scrypt` with `N=2^15, r=8, p=1, keylen=64`, per-user 16-byte salt, params embedded in the salt string. Constant-time comparison via `crypto.timingSafeEqual`. The DB constraint `users_password_consistent` enforces the (all-NULL legacy) | (scrypt + hash + salt) invariant.
-- **Sign-in UI** (`/#/sign-in`) — three tabs: **Log in**, **Sign up**, and **Dev personas** (only rendered when `TRUSTCAL_ENABLE_DEV_AUTH=true`). Both forms use the same a11y-correct tab pattern as the Settings page; on success the client routes to `/#/practice` (students) or `/#/teacher/dashboard` (teacher/admin).
-- **Role escalation is not allowed via signup** — the `role` field in the sign-up body is silently forced to `student`. Promotion happens via `PATCH /api/admin/users/:id/role` in the admin console (admin role required).
+- **Sign-in UI** (`/#/sign-in`) — three tabs: **Log in**, **Sign up**, and **Dev personas** (only rendered when `TRUSTCAL_ENABLE_DEV_AUTH=true`). Both forms use the same a11y-correct tab pattern as the Settings page; on success the client routes to `/#/` (students) or `/#/teacher/dashboard` (teacher/admin).
+- **Role escalation is not allowed via signup** — the `role` field in the sign-up body is silently forced to `student`. Without a code, promotion happens via `PATCH /api/admin/users/:id/role` in the admin console (admin role required).
 - **Dev persona picker is opt-in** — set `TRUSTCAL_ENABLE_DEV_AUTH=true` in `.env` to expose `GET /api/auth/personas` and the dev sign-in route. Default is `false`; production-style runs only see the login/sign-up form.
 - **Session** — the existing HMAC-signed `tc_uid` cookie is the session carrier. `verifySession` is unchanged; `buildSetCookie` is reused.
 
 ---
+
+### Teachers, admins and classes
+
+Sign-up makes a student account. Someone who chooses "I'm a teacher" also enters a code:
+
+| Variable | What the code does |
+|---|---|
+| `TRUSTCAL_TEACHER_CODE` | makes the new account a teacher |
+| `TRUSTCAL_ADMIN_CODE` | makes the new account an admin, who can change anyone's role |
+
+With neither set, only an existing admin can make a teacher. A teacher creates a class and gets a
+six-character class code. Students enter it on their home page to join. Changing the code stops the old
+one and keeps everyone who already joined.
 
 ## How the AI is grounded
 
@@ -418,6 +469,9 @@ requireTeacher, auth cookie, source attribution, resource viewer, reports
 CSV + PDF.
 
 ---
+
+Most server tests run without a database and check a model of the SQL. `npm run test:db` runs the class,
+assignment and chat flows against the real server and database in `.env`; use a development database.
 
 ## QA
 

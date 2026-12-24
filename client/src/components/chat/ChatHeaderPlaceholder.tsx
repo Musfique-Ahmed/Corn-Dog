@@ -49,21 +49,10 @@ export function ChatHeaderPlaceholder() {
       <div className="chat-header__title-row">
         <span className="title" />
       </div>
-      <div className="audiobook-toggle-row">
-        <Icons.Headphones size={14} />
-        <span>Audiobook</span>
-        <button type="button" className="audiobook-toggle-btn" disabled>
-          Enable audiobook
-        </button>
-      </div>
-      <div className="mode-toggle">
-        <button type="button" disabled>
-          <Icons.BookOpen size={14} /> Study Mode
-        </button>
-        <button type="button" disabled>
-          <Icons.Brain size={14} /> Practice Mode
-        </button>
-      </div>
+      <button type="button" className="btn btn--sm btn--secondary chat-header__listen" disabled>
+        <Icons.Headphones size={15} />
+        <span className="chat-header__listen-label">Listen</span>
+      </button>
     </header>
   );
 }

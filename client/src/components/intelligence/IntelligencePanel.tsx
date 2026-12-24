@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { api } from '../../lib/api';
 import { ApiError } from '../../lib/apiCore';
 import type { Resource } from '@shared/types';
@@ -204,6 +204,23 @@ export function IntelligencePanel({ chatId, selectedResourceIds }: Props) {
       ctrl.abort();
     };
   }, [analytics.range]);
+
+  // An answer or a practice result changes the figures here. The server counts
+  // an answer just after it ends, hence the short wait.
+  const refreshRef = useRef(refreshAll);
+  refreshRef.current = refreshAll;
+  useEffect(() => {
+    let timer = 0;
+    const onChange = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void refreshRef.current(), 600);
+    };
+    window.addEventListener('trustcal:refresh-intelligence', onChange);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('trustcal:refresh-intelligence', onChange);
+    };
+  }, []);
 
   // The chat's resource strip has its own "Add Resource" button, which
   // lives in the chat column — far from this panel on a wide screen. It

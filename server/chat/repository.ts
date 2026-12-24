@@ -33,6 +33,44 @@ export async function getChat(chatId: string, userId: string): Promise<Chat | nu
   return rows[0] ?? null;
 }
 
+/**
+ * The user's blank chat, if they have one: nothing written, nothing
+ * attached, never renamed.
+ */
+const BLANK_CHAT = `
+  SELECT c.id FROM chats c
+   WHERE c.user_id = $1 AND c.title = 'New Chat'
+     AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.chat_id = c.id)
+     AND NOT EXISTS (SELECT 1 FROM chat_resources r WHERE r.chat_id = c.id)
+   ORDER BY c.updated_at DESC
+   LIMIT 1`;
+
+/**
+ * Opens a new chat, or the blank one the user already has.
+ *
+ * Opening the chat page or pressing "New chat" twice used to leave a trail
+ * of empty chats. The lock makes two requests at the same moment agree on
+ * one chat instead of each creating their own.
+ */
+export async function openBlankChat(
+  userId: string,
+  mode: ChatMode
+): Promise<{ chat: Chat; created: boolean }> {
+  return withTransaction(async (client) => {
+    await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [userId]);
+    const reused = await client.query<Chat>(
+      `UPDATE chats SET mode = $2, updated_at = now() WHERE id = (${BLANK_CHAT}) RETURNING *`,
+      [userId, mode]
+    );
+    if (reused.rows[0]) return { chat: reused.rows[0], created: false };
+    const inserted = await client.query<Chat>(
+      `INSERT INTO chats (user_id, title, mode) VALUES ($1, 'New Chat', $2) RETURNING *`,
+      [userId, mode]
+    );
+    return { chat: inserted.rows[0], created: true };
+  });
+}
+
 export async function createChat(
   userId: string,
   opts: { title?: string; mode?: ChatMode; folder_id?: string } = {}
@@ -207,16 +245,8 @@ export async function retrieveRelevantChunks(
 
   if (candidates.length === 0) return [];
 
-  const scored = candidates
-    // A chunk embedded in a different space is not evidence — it is a
-    // vector whose coordinates mean something else. It is dropped
-    // rather than scored, because scoring it against a partial
-    // overlap of its dimensions produces a number that looks like a
-    // relevance score and is not one.
-    .filter((c) =>
-      chunkComparableTo(c.embedding, c.embedding_model, c.embedding_dim, q)
-    )
-    .map((c) => ({
+  const score = scorerFor(queryText, q, candidates);
+  const scored = candidates.map((c) => ({
       chunk_id: c.id,
       resource_id: c.resource_id,
       content: c.content,
@@ -227,7 +257,7 @@ export async function retrieveRelevantChunks(
       source_end: c.source_end,
       seek_seconds: c.seek_seconds,
       duration_seconds: c.duration_seconds,
-      score: cosineSimilarity(q.vector, c.embedding ?? []),
+      score: score(c),
       guideline_region: c.guideline_region ?? null,
     }));
 
@@ -278,11 +308,8 @@ export async function retrieveRelevantChunksForResources(
 
   if (candidates.length === 0) return [];
 
-  const scored = candidates
-    .filter((c) =>
-      chunkComparableTo(c.embedding, c.embedding_model, c.embedding_dim, q)
-    )
-    .map((c) => ({
+  const score = scorerFor(queryText, q, candidates);
+  const scored = candidates.map((c) => ({
       chunk_id: c.id,
       resource_id: c.resource_id,
       content: c.content,
@@ -293,7 +320,7 @@ export async function retrieveRelevantChunksForResources(
       source_end: c.source_end,
       seek_seconds: c.seek_seconds,
       duration_seconds: c.duration_seconds,
-      score: cosineSimilarity(q.vector, c.embedding ?? []),
+      score: score(c),
       guideline_region: c.guideline_region ?? null,
     }));
   return reorderByRegion(scored, region, k);
@@ -352,6 +379,38 @@ async function embedQuery(text: string): Promise<{
     const vector = lexicalHashVector(text);
     return { vector, model: LEXICAL_SPACE, dim: vector.length };
   }
+}
+
+/**
+ * How to score these chunks against the query.
+ *
+ * Vectors from different models cannot be compared, and a chunk's vector may
+ * come from another model than the query's: it was processed before its owner
+ * added an AI key, or after they removed it. Such chunks used to be dropped,
+ * so the document silently stopped being found.
+ *
+ * When every chunk shares the query's space, the vectors are compared. When
+ * any does not, all of them are scored on their words instead, so that the
+ * scores being ranked are always of one kind.
+ */
+function scorerFor<
+  C extends {
+    content: string;
+    embedding: number[] | null;
+    embedding_model: string | null;
+    embedding_dim: number | null;
+  },
+>(
+  queryText: string,
+  q: { vector: number[]; model: string; dim: number },
+  candidates: C[]
+): (chunk: C) => number {
+  const sameSpace = candidates.every((c) =>
+    chunkComparableTo(c.embedding, c.embedding_model, c.embedding_dim, q)
+  );
+  if (sameSpace) return (c) => cosineSimilarity(q.vector, c.embedding ?? []);
+  const words = lexicalHashVector(queryText);
+  return (c) => cosineSimilarity(words, lexicalHashVector(c.content));
 }
 
 /**

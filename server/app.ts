@@ -9,6 +9,8 @@ import { currentUserMiddleware } from './middleware/currentUser';
 import { limiterFor, exactPaths } from './middleware/rateLimit';
 import { securityHeaders, nonceFor } from './middleware/securityHeaders';
 import { isAllowedOrigin } from './middleware/origins';
+import { userAiScope } from './ai/userKey';
+import aiKeyRouter from './routes/aiKey';
 import { sameOriginGuard } from './middleware/originCheck';
 import { requestContext } from './middleware/requestContext';
 import { log } from './logger';
@@ -208,6 +210,9 @@ export function createApp(opts: AppOptions = {}): Express {
     app.use(currentUserMiddleware);
   }
 
+  // Ties the request to its user, so AI calls use that user's own key.
+  app.use(userAiScope);
+
   // F3-T7 — the health and probe endpoints.
   //
   // Mounted before the rate limiters, because an orchestrator polls
@@ -239,6 +244,8 @@ export function createApp(opts: AppOptions = {}): Express {
   // These routes run before a user exists, so they key on the address.
   app.use(exactPaths(['/api/auth/login'], limiterFor('auth')));
   app.use(exactPaths(['/api/auth/sign-up'], limiterFor('auth')));
+  // Guessing class codes is held to the same pace as guessing passwords.
+  app.use(exactPaths(['/api/cohorts/join'], limiterFor('auth')));
 
   // Generation. A full model turn per request. The exact paths matter:
   // a prefix mount on `/api/chat` would also catch `/api/chats`, which
@@ -249,7 +256,14 @@ export function createApp(opts: AppOptions = {}): Express {
   // embedding work.
   app.use(
     exactPaths(
-      ['/api/resources/upload', '/api/resources/url', '/api/resources/youtube'],
+      [
+        '/api/resources/upload',
+        '/api/resources/upload-complete',
+        '/api/resources/url',
+        '/api/resources/youtube',
+        // Checking a key makes several calls to Google.
+        '/api/ai-key',
+      ],
       limiterFor('ingestion')
     )
   );
@@ -270,6 +284,7 @@ export function createApp(opts: AppOptions = {}): Express {
   app.use('/api/practice', practiceRouter);
   app.use('/api/analytics', analyticsRouter);
   app.use('/api/audio', audioRouter);
+  app.use('/api/ai-key', aiKeyRouter);
   app.use('/api', userRouter);
 
   // Teacher + cohorts + assignments + announcements + notes + reports

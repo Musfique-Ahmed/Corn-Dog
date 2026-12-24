@@ -169,3 +169,7 @@ scripts/.f3t2-ollama-originals/
 # Local test-run transcripts. The failure list they hold is a
 # point-in-time snapshot of a machine's state, not a project fact.
 .artifacts/*.txt
+
+# Vercel build output and local link
+.vercel-static/
+.vercel/

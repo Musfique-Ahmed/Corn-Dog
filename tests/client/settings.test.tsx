@@ -122,7 +122,7 @@ describe('the settings page', () => {
 
     // The account section still has the one control that can actually
     // be completed.
-    const nameField = screen.getByLabelText(/default name/i);
+    const nameField = screen.getByLabelText(/^name$/i);
     expect(nameField).toBeInTheDocument();
 
     const save = screen.getByRole('button', { name: /save/i });

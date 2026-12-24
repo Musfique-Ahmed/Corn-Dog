@@ -177,7 +177,11 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
    */
   useEffect(() => {
     if (connected !== false) return undefined;
-    const id = window.setInterval(refresh, POLL_INTERVAL_MS);
+    // A tab nobody is looking at does not poll: on a host without the
+    // stream that would keep the database awake for nothing.
+    const id = window.setInterval(() => {
+      if (document.visibilityState !== 'hidden') refresh();
+    }, POLL_INTERVAL_MS);
     return () => window.clearInterval(id);
   }, [connected, refresh]);
 

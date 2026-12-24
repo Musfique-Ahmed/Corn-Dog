@@ -56,40 +56,14 @@
   font-style: normal;
   font-weight: 400 800;
   /*
-   * `optional`, not `swap`.
+   * `swap`, not `optional`.
    *
-   * With `swap`, the browser paints the fallback face first and re-paints
-   * the text in the webfont when it arrives. On the practice and resources
-   * routes the heading is the largest contentful paint element, and the
-   * browser sizes a candidate by the **ink box** of the text — the box the
-   * glyphs actually occupy, not the element's box. At 28px the ink box is
-   * governed by the glyph widths, and the fallback face and the webfont
-   * disagree about them by enough that the re-paint is a *bigger* block:
-   *
-   *     first paint    138.0 x 28    (area 3863)
-   *     re-paint       160.5 x 33    (area 5296)
-   *
-   * A block that grows is a **new** candidate, so the measurement moved
-   * from the heading's first paint to the re-paint — which happens when
-   * the font lands, hundreds of milliseconds later. That was the whole of
-   * the remaining largest-contentful-paint problem: the practice route
-   * measured 2987ms with a 1957ms first contentful paint, and the
-   * difference was the font swap.
-   *
-   * `optional` gives the font a short block period instead. If the font
-   * is ready within it, it is used from the first paint and there is no
-   * re-paint at all. If it is not, the fallback is used for the whole
-   * page load — and, crucially, **it is never swapped in afterwards**,
-   * so the text never changes size and the measurement can never move.
-   *
-   * The font is preloaded, so on a connection that can manage it the
-   * font is ready before the first paint and the real face is used.
-   * On a connection that cannot, the page renders consistently in the
-   * fallback face instead of changing underneath the reader — which is
-   * the better of the two outcomes for a metric that measures how long
-   * the reader waited.
+   * `optional` drops the font for the whole page load when it arrives a tenth
+   * of a second late, which leaves a slow connection with the stand-in face.
+   * That face has one weight, so nothing on the page is bold. The stand-in is
+   * sized to match, so swapping moves very little.
    */
-  font-display: optional;
+  font-display: swap;
   src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,

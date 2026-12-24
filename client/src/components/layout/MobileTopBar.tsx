@@ -19,13 +19,13 @@ const TITLE_BY_ROUTE: Record<Route['name'], string> = {
   profile: 'Profile',
   settings: 'Settings',
   'sign-in': 'Sign in',
-  'teacher-dashboard': 'Cohort Dashboard',
+  'teacher-dashboard': 'Dashboard',
   'teacher-students': 'Students',
-  'teacher-student': 'Student Detail',
+  'teacher-student': 'Student',
   'teacher-assignments': 'Assignments',
   'teacher-announcements': 'Announcements',
   'teacher-notes': 'Notes',
-  'student-home': 'Your Day',
+  'student-home': 'TrustCal',
   inbox: 'Inbox',
   'admin-console': 'Admin',
 };
@@ -43,7 +43,10 @@ export function MobileTopBar({ route, onOpenMenu }: Props) {
   const showBell = role === 'teacher' || role === 'admin' || role === 'student';
 
   return (
-    <header className="mobile-top-bar">
+    <header
+      className="mobile-top-bar"
+      data-names-page={route.name === 'teacher-student' ? undefined : ''}
+    >
       {onOpenMenu && (
         <button
           type="button"
@@ -58,7 +61,7 @@ export function MobileTopBar({ route, onOpenMenu }: Props) {
       <span className="mobile-top-bar__brand-mark" aria-hidden>
         <LogoMark size={20} />
       </span>
-      <h1 className="mobile-top-bar__title">{title}</h1>
+      <span className="mobile-top-bar__title">{title}</span>
       {showBell && <Bell />}
     </header>
   );

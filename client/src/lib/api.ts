@@ -131,6 +131,8 @@ type RouteMethodName =
   | 'trackEvent' | 'usage' | 'learningBalance' | 'insights'
   // data
   | 'exportData' | 'deleteAllData'
+  // the user's own AI key
+  | 'aiKeyStatus' | 'saveAiKey' | 'deleteAiKey'
   // audio
   | 'narrateMessage' | 'openAudioFile';
 
@@ -186,6 +188,9 @@ const ROUTE_METHOD_GROUPS: Record<RouteMethodName, RouteGroupName> = {
 
   exportData: 'dataApi',
   deleteAllData: 'dataApi',
+  aiKeyStatus: 'dataApi',
+  saveAiKey: 'dataApi',
+  deleteAiKey: 'dataApi',
 
   narrateMessage: 'audioApi',
   openAudioFile: 'audioApi',
@@ -223,8 +228,9 @@ const shellApi = {
       vision_model: string;
       embed_model: string;
       available_models: string[];
-      ai_backend?: 'ollama' | 'lmstudio' | 'puku';
+      ai_backend?: 'ollama' | 'lmstudio' | 'puku' | 'gemini';
       ai_runtime?: string;
+      own_key?: boolean;
     }>('/system-status'),
 
   // -----------------------------------------------------------------
@@ -286,7 +292,7 @@ const shellApi = {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       }),
-    signup: (input: { name: string; email: string; password: string }): Promise<AuthSession> =>
+    signup: (input: { name: string; email: string; password: string; code?: string }): Promise<AuthSession> =>
       req<AuthSession>('/auth/sign-up', {
         method: 'POST',
         body: JSON.stringify(input),

@@ -336,16 +336,14 @@ export async function classStats(
   const counts = await query<{
     started: string;
     completed: string;
-    overdue: string;
     avg: string | null;
   }>(
     `SELECT COUNT(*) FILTER (WHERE started_at IS NOT NULL)::text AS started,
             COUNT(*) FILTER (WHERE completed_at IS NOT NULL)::text AS completed,
-            COUNT(*) FILTER (WHERE completed_at IS NULL AND $2::timestamptz IS NOT NULL AND $2::timestamptz < now())::text AS overdue,
             AVG(best_score) FILTER (WHERE completed_at IS NOT NULL)::text AS avg
        FROM assignment_progress
       WHERE assignment_id = $1`,
-    [assignmentId, assignment.due_at]
+    [assignmentId]
   );
   const row = counts[0];
   const avgRaw = row?.avg;
@@ -354,7 +352,11 @@ export async function classStats(
     assigned_count: assignedCount,
     started_count: Number(row?.started ?? 0),
     completed_count: Number(row?.completed ?? 0),
-    overdue_count: Number(row?.overdue ?? 0),
+    // Whoever has not started has no progress row, and is overdue all the same.
+    overdue_count:
+      assignment.due_at && new Date(assignment.due_at) < new Date()
+        ? Math.max(0, assignedCount - Number(row?.completed ?? 0))
+        : 0,
     average_score: avgRaw === null || avgRaw === undefined ? null : Number(avgRaw),
   };
 }

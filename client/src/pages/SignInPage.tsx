@@ -10,6 +10,7 @@ import {
   Card,
   Field,
   Input,
+  Segmented,
   Tabs,
 } from '@/components/ui';
 import type { Persona } from '@shared/types';
@@ -35,6 +36,8 @@ export function SignInPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [asTeacher, setAsTeacher] = useState(false);
+  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -71,13 +74,7 @@ export function SignInPage() {
   }, [tab]);
 
   const navigateForRole = (role: 'student' | 'teacher' | 'admin' | null) => {
-    if (role === 'teacher' || role === 'admin') {
-      window.location.hash = '#/teacher/dashboard';
-    } else if (role === 'student') {
-      window.location.hash = '#/practice';
-    } else {
-      window.location.hash = '#/chat';
-    }
+    window.location.hash = role === 'teacher' || role === 'admin' ? '#/teacher/dashboard' : '#/';
   };
 
   const submitLogin = async (e: React.FormEvent) => {
@@ -122,6 +119,7 @@ export function SignInPage() {
         name: name.trim(),
         email: email.trim().toLowerCase(),
         password,
+        ...(asTeacher ? { code: code.trim() } : {}),
       });
       navigateForRole(sess.role);
     } catch (err: any) {
@@ -170,7 +168,7 @@ export function SignInPage() {
             {tab === 'login'
               ? 'Log in to continue.'
               : tab === 'signup'
-              ? 'Create a student account.'
+              ? 'Create your account.'
               : 'Pick a dev persona to continue.'}
           </p>
         </header>
@@ -255,6 +253,15 @@ export function SignInPage() {
             noValidate
             style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 12 }}
           >
+            <Segmented<'student' | 'teacher'>
+              aria-label="I am a"
+              value={asTeacher ? 'teacher' : 'student'}
+              onChange={(v) => setAsTeacher(v === 'teacher')}
+              options={[
+                { value: 'student', label: 'I’m a student' },
+                { value: 'teacher', label: 'I’m a teacher' },
+              ]}
+            />
             <Field label="Name" required>
               <Input
                 type="text"
@@ -293,17 +300,31 @@ export function SignInPage() {
               />
               <PasswordStrengthMeter value={password} />
             </Field>
-            <p className="sign-in-note">
-              Self-signup creates a student account. Teachers and admins are
-              promoted by an existing admin via the Admin console.
-            </p>
+            {asTeacher && (
+              <Field
+                label="Teacher code"
+                required
+                help="From whoever runs TrustCal at your school."
+              >
+                <Input
+                  type="text"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  disabled={busy}
+                  data-testid="signup-code"
+                />
+              </Field>
+            )}
             <Button
               type="submit"
               variant="primary"
               size="lg"
               fullWidth
               loading={busy}
-              disabled={!name || !email || password.length < 8}
+              disabled={!name || !email || password.length < 8 || (asTeacher && !code.trim())}
               data-testid="signup-submit"
               style={{ marginTop: 4 }}
             >

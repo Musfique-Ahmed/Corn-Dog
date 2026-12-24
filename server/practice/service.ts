@@ -5,6 +5,7 @@ import { retrieveRelevantChunksForResources } from '../chat/repository';
 import { getPreferences } from '../users/repository';
 import { trackEvent } from '../analytics/service';
 import { sanitizeMessage } from '../utils/describeForCaller';
+import { HttpError } from '../utils/httpError';
 import {
   computeImportance,
   computeProbability,
@@ -173,6 +174,9 @@ ${optionsInstruction}`;
       );
       return stored;
     } catch (err) {
+      // A missing key or a used-up limit: the message is for the user, and a
+      // second attempt would fail the same way.
+      if (err instanceof HttpError) throw err;
       lastErr = err;
       log.warn('question generation attempt failed', {
         attempt: attempts,
@@ -180,29 +184,54 @@ ${optionsInstruction}`;
       });
     }
   }
-  throw new Error(
-    `Question generation failed: ${lastErr instanceof Error ? lastErr.message : String(lastErr)}`
-  );
+  log.error('question generation failed', {
+    err: lastErr instanceof Error ? lastErr.message : String(lastErr),
+  });
+  throw new HttpError(502, 'The AI did not return a usable question. Try again, or reword the topic.');
 }
 
 function parseAndRepair(raw: string, input: GenerateQuestionInput): GeneratedJson | null {
-  // Try direct JSON.
-  try {
-    const j = JSON.parse(raw);
-    if (validate(j, input)) return j;
-  } catch {
-    // try to extract JSON object
-  }
-  const m = raw.match(/\{[\s\S]*\}/);
-  if (m) {
+  for (const text of [raw, raw.match(/\{[\s\S]*\}/)?.[0]]) {
+    if (!text) continue;
+    let j: unknown;
     try {
-      const j = JSON.parse(m[0]);
-      if (validate(j, input)) return j;
+      j = JSON.parse(text);
     } catch {
-      return null;
+      continue;
     }
+    if (!validate(j, input)) continue;
+    // What was asked for is known; the model does not always repeat it, and a
+    // reworded topic would split the student's results for it.
+    const question: GeneratedJson = {
+      ...j,
+      question_type: input.question_type,
+      difficulty: input.difficulty,
+      topic: input.topic,
+    };
+    if (Array.isArray(question.options) && input.question_type !== 'true_false') {
+      const letter = optionLetter(question.correct_answer, question.options);
+      if (!letter) continue;
+      question.correct_answer = letter;
+    }
+    return question;
   }
   return null;
+}
+
+/**
+ * The letter of the option an answer names.
+ *
+ * Accepts the letter itself, a labelled option ("A. Preload") or the option's
+ * text, because questions reach the database in all three forms.
+ */
+export function optionLetter(answer: unknown, options: unknown): string | null {
+  if (typeof answer !== 'string') return null;
+  const labelled = answer.trim().match(/^([A-H])(?:[.):]|$)/i);
+  if (labelled) return labelled[1].toUpperCase();
+  if (!Array.isArray(options)) return null;
+  const text = (v: unknown) => String(v).replace(/^\s*[A-H][.):]\s*/i, '').trim().toLowerCase();
+  const index = options.findIndex((o) => text(o) === text(answer));
+  return index >= 0 ? String.fromCharCode(65 + index) : null;
 }
 
 function validate(j: unknown, input: GenerateQuestionInput): j is GeneratedJson {
@@ -535,14 +564,46 @@ async function hydrateResourceIds(rows: PracticeQuestion[]): Promise<void> {
 }
 
 /** Fetches a single question with `resource_ids` populated. */
-export async function fetchQuestionDetail(userId: string, id: string): Promise<PracticeQuestion | null> {
+/**
+ * The assignments through which `$2` was given question `q`: the ones for a
+ * class they are in, or addressed to them.
+ */
+const ASSIGNED_TO_STUDENT = `
+  SELECT a.id FROM assignments a
+   WHERE a.practice_question_id = q.id
+     AND a.status IN ('active', 'closed')
+     AND CASE a.target_kind
+           WHEN 'cohort' THEN EXISTS (
+             SELECT 1 FROM cohort_members m
+              WHERE m.cohort_id = a.cohort_id AND m.user_id = $2 AND m.role = 'student')
+           ELSE EXISTS (
+             SELECT 1 FROM assignment_targets t
+              WHERE t.assignment_id = a.id AND t.student_id = $2)
+         END`;
+
+/** A question the user owns, or one their teacher assigned to them. */
+async function findQuestionFor(userId: string, id: string): Promise<PracticeQuestion | null> {
   const rows = await query<PracticeQuestion>(
-    `SELECT * FROM practice_questions WHERE id = $1 AND user_id = $2`,
+    `SELECT q.* FROM practice_questions q
+      WHERE q.id = $1 AND (q.user_id = $2 OR EXISTS (${ASSIGNED_TO_STUDENT}))`,
     [id, userId]
   );
-  if (rows.length === 0) return null;
-  await hydrateResourceIds(rows);
-  return rows[0];
+  return rows[0] ?? null;
+}
+
+export async function fetchQuestionDetail(userId: string, id: string): Promise<PracticeQuestion | null> {
+  const question = await findQuestionFor(userId, id);
+  if (!question) return null;
+  await hydrateResourceIds([question]);
+  if (question.user_id !== userId) {
+    // The teacher's question: its answer comes with the student's own.
+    const tried = await query(
+      `SELECT 1 FROM practice_attempts WHERE user_id = $1 AND question_id = $2 LIMIT 1`,
+      [userId, id]
+    );
+    if (tried.length === 0) return { ...question, correct_answer: null, explanation: null };
+  }
+  return question;
 }
 
 /**
@@ -572,12 +633,8 @@ export async function submitAttempt(input: {
   answer: unknown;
   response_time_ms?: number;
 }): Promise<PracticeAttempt> {
-  const qs = await query<PracticeQuestion & { assignment_id: string | null }>(
-    `SELECT *, assignment_id FROM practice_questions WHERE id = $1 AND user_id = $2`,
-    [input.questionId, input.userId]
-  );
-  if (qs.length === 0) throw new Error('Question not found');
-  const q = qs[0];
+  const q = await findQuestionFor(input.userId, input.questionId);
+  if (!q) throw HttpError.notFound('Question not found');
 
   const { correct, score } = grade(q, input.answer);
 
@@ -602,24 +659,25 @@ export async function submitAttempt(input: {
   );
   const attempt = rows[0];
 
-  // Phase 7 — if this question is bound to an assignment, write a progress
-  // row. The UPSERT is idempotent for started_at / completed_at and bumps
-  // attempt_count + best_score monotonically. Wrapped so a progress failure
-  // never fails the attempt itself.
-  if (q.assignment_id) {
-    try {
+  // Tell the teacher's side. A failure here must not lose the answer.
+  try {
+    const assigned = await query<{ id: string }>(
+      `SELECT x.id FROM practice_questions q, LATERAL (${ASSIGNED_TO_STUDENT}) x WHERE q.id = $1`,
+      [input.questionId, input.userId]
+    );
+    for (const { id } of assigned) {
       await recordAttemptForAssignment({
-        assignmentId: q.assignment_id,
+        assignmentId: id,
         studentId: input.userId,
         attemptId: attempt.id,
         score: correct === null ? null : score,
       });
-    } catch (err) {
-      log.warn('recordAttemptForAssignment failed', {
-        assignment_id: q.assignment_id,
-        err: err instanceof Error ? err.message : String(err),
-      });
     }
+  } catch (err) {
+    log.warn('recordAttemptForAssignment failed', {
+      question_id: input.questionId,
+      err: err instanceof Error ? err.message : String(err),
+    });
   }
 
   return attempt;
@@ -662,6 +720,11 @@ function grade(q: PracticeQuestion, answer: unknown): GradeResult {
 function gradeMultipleChoice(q: PracticeQuestion, answer: unknown): GradeResult {
   const ca = q.correct_answer as unknown;
   if (typeof ca === 'string' && typeof answer === 'string') {
+    const expected = optionLetter(ca, q.options);
+    const given = optionLetter(answer, q.options);
+    if (expected && given) {
+      return { correct: expected === given, score: expected === given ? 1 : 0 };
+    }
     const norm = (s: string) => s.trim().replace(/^[A-Da-d]\.\s*/, '').toLowerCase();
     const matches = norm(ca) === norm(answer);
     return { correct: matches, score: matches ? 1 : 0 };

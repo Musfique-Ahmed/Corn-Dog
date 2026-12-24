@@ -65,6 +65,26 @@ interface ChatCompletion {
   };
 }
 
+/**
+ * What an OpenAI-compatible service needs besides its address and key. The
+ * defaults are the `LMSTUDIO_*` settings.
+ */
+export interface CompatibleOptions {
+  /** The service's name, for error messages. */
+  label: string;
+  chatModel: string;
+  visionModel: string;
+  embedModel: string;
+  embedDimensions: number;
+  reasoningEffort: string;
+  /** Added to every token limit, for a model that thinks before it answers. */
+  extraTokens: number;
+}
+
+function defaultOptions(): CompatibleOptions {
+  return { label: 'LM Studio', extraTokens: 0, ...config.lmstudio };
+}
+
 /** The shape of `/v1/models`. */
 interface ModelsResponse {
   data?: Array<{ id?: string }>;
@@ -90,7 +110,8 @@ export class LMStudioProvider {
   constructor(
     baseUrl = config.lmstudio.baseUrl,
     timeoutMs = config.lmstudio.requestTimeoutMs,
-    apiKey = config.lmstudio.apiKey
+    apiKey = config.lmstudio.apiKey,
+    private options: CompatibleOptions = defaultOptions()
   ) {
     this.baseUrl = baseUrl.replace(/\/+$/, '');
     this.timeoutMs = timeoutMs;
@@ -121,7 +142,7 @@ export class LMStudioProvider {
    * which answers with a 400 that says nothing helpful.
    */
   async resolveChatModel(): Promise<string> {
-    if (config.lmstudio.chatModel) return config.lmstudio.chatModel;
+    if (this.options.chatModel) return this.options.chatModel;
     const models = await this.listModels();
     return models[0] ?? '';
   }
@@ -180,9 +201,12 @@ export class LMStudioProvider {
       stream,
       temperature: opts.temperature ?? 0.4,
       top_p: opts.top_p ?? 0.9,
-      max_tokens: opts.max_tokens ?? 2048,
+      max_tokens: (opts.max_tokens ?? 2048) + this.options.extraTokens,
     };
     if (opts.stop && opts.stop.length > 0) body.stop = opts.stop;
+    if (this.options.reasoningEffort) {
+      body.reasoning_effort = this.options.reasoningEffort;
+    }
     if (opts.format === 'json') {
       body.response_format = { type: 'json_object' };
     }
@@ -223,7 +247,7 @@ export class LMStudioProvider {
       const t = await res.text();
       throw new AiError(
         'http_error',
-        `LM Studio generate failed: ${res.status} ${t}`,
+        `${this.options.label} generate failed: ${res.status} ${t}`,
         { status: res.status, operation: 'generate' }
       );
     }
@@ -268,7 +292,7 @@ export class LMStudioProvider {
         const t = await res.text();
         throw new AiError(
           'http_error',
-          `LM Studio stream failed: ${res.status} ${t}`,
+          `${this.options.label} stream failed: ${res.status} ${t}`,
           { status: res.status, operation: 'generateStream' }
         );
       }
@@ -365,7 +389,7 @@ export class LMStudioProvider {
     opts: { signal?: AbortSignal; mime?: string } = {}
   ): Promise<string> {
     const model =
-      config.lmstudio.visionModel || (await this.resolveChatModel());
+      this.options.visionModel || (await this.resolveChatModel());
     const mime = opts.mime || 'image/png';
     const body = {
       model,
@@ -383,7 +407,7 @@ export class LMStudioProvider {
       ],
       stream: false,
       temperature: 0.2,
-      max_tokens: 1024,
+      max_tokens: 1024 + this.options.extraTokens,
     };
     const started = Date.now();
     const deadline = withDeadline(opts.signal, this.timeoutMs);
@@ -410,7 +434,7 @@ export class LMStudioProvider {
       const t = await res.text();
       throw new AiError(
         'http_error',
-        `LM Studio vision failed: ${res.status} ${t}`,
+        `${this.options.label} vision failed: ${res.status} ${t}`,
         { status: res.status, operation: 'analyzeImage' }
       );
     }
@@ -435,7 +459,8 @@ export class LMStudioEmbeddingProvider {
   constructor(
     baseUrl = config.lmstudio.baseUrl,
     timeoutMs = config.lmstudio.requestTimeoutMs,
-    apiKey = config.lmstudio.apiKey
+    apiKey = config.lmstudio.apiKey,
+    private options: CompatibleOptions = defaultOptions()
   ) {
     this.baseUrl = baseUrl.replace(/\/+$/, '');
     this.timeoutMs = timeoutMs;
@@ -458,8 +483,8 @@ export class LMStudioEmbeddingProvider {
    * with an error, which is a clearer failure than a silent null.
    */
   async resolveModel(): Promise<string | null> {
-    if (config.lmstudio.embedModel) return config.lmstudio.embedModel;
-    if (config.lmstudio.chatModel) return config.lmstudio.chatModel;
+    if (this.options.embedModel) return this.options.embedModel;
+    if (this.options.chatModel) return this.options.chatModel;
     const models = await this.listModels();
     return models[0] ?? null;
   }
@@ -511,7 +536,13 @@ export class LMStudioEmbeddingProvider {
       res = await fetch(`${this.baseUrl}/embeddings`, {
         method: 'POST',
         headers: this.headers(),
-        body: JSON.stringify({ model, input: texts }),
+        body: JSON.stringify({
+          model,
+          input: texts,
+          ...(this.options.embedDimensions > 0 && {
+            dimensions: this.options.embedDimensions,
+          }),
+        }),
         signal: deadline.signal,
       });
     } catch (err) {
@@ -529,7 +560,7 @@ export class LMStudioEmbeddingProvider {
       const t = await res.text();
       throw new AiError(
         'http_error',
-        `LM Studio embeddings failed: ${res.status} ${t}`,
+        `${this.options.label} embeddings failed: ${res.status} ${t}`,
         { status: res.status, operation: 'embedBatch' }
       );
     }
