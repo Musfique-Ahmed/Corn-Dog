@@ -5,6 +5,7 @@ import { retrieveRelevantChunksForResources } from '../chat/repository';
 import { getPreferences } from '../users/repository';
 import { trackEvent } from '../analytics/service';
 import { sanitizeMessage } from '../utils/describeForCaller';
+import { HttpError } from '../utils/httpError';
 import {
   computeImportance,
   computeProbability,
@@ -173,6 +174,9 @@ ${optionsInstruction}`;
       );
       return stored;
     } catch (err) {
+      // A missing key or a used-up limit: the message is for the user, and a
+      // second attempt would fail the same way.
+      if (err instanceof HttpError) throw err;
       lastErr = err;
       log.warn('question generation attempt failed', {
         attempt: attempts,

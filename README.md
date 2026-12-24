@@ -210,6 +210,19 @@ explain why.
 
 ---
 
+## Each user's own AI key
+
+Settings → AI key lets a signed-in user save their own free Gemini key. Their
+chats, practice questions, uploads and images then use it, whatever
+`AI_BACKEND` is set to. Without one, the runtime configured for the server
+answers; a hosted copy with no key of its own asks the user to add theirs.
+
+The key is checked with Google before it is saved, and stored encrypted with
+a key derived from `TRUSTCAL_COOKIE_SECRET`. Changing that secret means users
+have to add their keys again. See `server/ai/userKey.ts`.
+
+---
+
 ## Deploying to Vercel
 
 `vercel.json` runs the whole server as one function (`api/index.js`) and

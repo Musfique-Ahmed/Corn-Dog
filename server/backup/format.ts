@@ -319,6 +319,7 @@ export function quoteIdentifier(name: string): string {
 export const BACKUP_TABLES: readonly string[] = [
   'users',
   'user_preferences',
+  'user_ai_keys',
   'cohorts',
   'cohort_members',
   'chats',

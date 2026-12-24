@@ -2,6 +2,7 @@ import { useEffect, useState, ReactNode } from 'react';
 import type { User, UserPreferences } from '@shared/types';
 import { api } from '../lib/api';
 import { useToast } from '../components/common/Toaster';
+import { AiKeySection } from '../components/settings/AiKeySection';
 import {
   Banner,
   Button,
@@ -19,20 +20,29 @@ interface Props {
   setPrefs: (p: UserPreferences) => void;
   user: User;
   setUser: (u: User) => void;
+  /** The section named in the address, as in `#/settings/ai-key`. */
+  initialSection?: string;
 }
 
-type Section = 'account' | 'appearance' | 'preferences' | 'ai' | 'data';
+type Section = 'account' | 'ai-key' | 'appearance' | 'preferences' | 'ai' | 'data';
 
 const SECTION_ITEMS: { value: Section; label: string }[] = [
   { value: 'account', label: 'Account' },
+  { value: 'ai-key', label: 'AI key' },
   { value: 'appearance', label: 'Appearance' },
   { value: 'preferences', label: 'Preferences' },
   { value: 'ai', label: 'AI Preferences' },
   { value: 'data', label: 'Data & Export' },
 ];
 
-export function SettingsPage({ prefs, setPrefs, user, setUser }: Props) {
-  const [section, setSection] = useState<Section>('account');
+export function SettingsPage({ prefs, setPrefs, user, setUser, initialSection }: Props) {
+  const linked = SECTION_ITEMS.find((s) => s.value === initialSection)?.value;
+  const [section, setSection] = useState<Section>(linked ?? 'account');
+
+  // A link followed while the page is already open.
+  useEffect(() => {
+    if (linked) setSection(linked);
+  }, [linked]);
 
   return (
     <div className="page scrollarea" style={{ height: '100%' }}>
@@ -48,6 +58,7 @@ export function SettingsPage({ prefs, setPrefs, user, setUser }: Props) {
 
         <div role="tabpanel" style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 14 }}>
           {section === 'account' && <AccountSection user={user} setUser={setUser} />}
+          {section === 'ai-key' && <AiKeySection />}
           {section === 'appearance' && <AppearanceSection prefs={prefs} setPrefs={setPrefs} />}
           {section === 'preferences' && <PreferencesSection prefs={prefs} setPrefs={setPrefs} />}
           {section === 'ai' && <AISection prefs={prefs} setPrefs={setPrefs} />}

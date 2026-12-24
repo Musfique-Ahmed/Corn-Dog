@@ -272,7 +272,9 @@ export async function startHarness(opts: HarnessOptions = {}): Promise<Harness> 
   const { port } = server.address() as AddressInfo;
   const base = `http://127.0.0.1:${port}`;
 
-  const stub = installQueryStub(opts.queries ?? [], {
+  // Nobody has saved an AI key unless a test says so.
+  const noAiKey: QueryAnswer = { match: /FROM user_ai_keys/, rows: [] };
+  const stub = installQueryStub([...(opts.queries ?? []), noAiKey], {
     databaseReachable: opts.databaseReachable,
   });
 

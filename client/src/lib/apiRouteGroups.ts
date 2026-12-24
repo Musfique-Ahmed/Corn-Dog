@@ -109,6 +109,16 @@ export const chatsApi = {
   },
 };
 
+/** The user's own AI key, as the server describes it. Never the key itself. */
+export interface AiKeyStatus {
+  configured: boolean;
+  /** The last four characters. */
+  hint: string | null;
+  model: string | null;
+  /** Whether the AI works without a key of one's own. */
+  site_ai: boolean;
+}
+
 /**
  * Resources — the library, ingestion, chunk reading, and file streaming.
  */
@@ -349,6 +359,11 @@ export const analyticsApi = {
  * Data export and deletion — the privacy controls.
  */
 export const dataApi = {
+  aiKeyStatus: () => req<AiKeyStatus>('/ai-key'),
+  saveAiKey: (key: string) =>
+    req<AiKeyStatus>('/ai-key', { method: 'PUT', body: JSON.stringify({ key }) }),
+  deleteAiKey: () => req<AiKeyStatus>('/ai-key', { method: 'DELETE' }),
+
   exportData: () => fetch(BASE + '/export').then((r) => r.blob()),
   deleteAllData: () =>
     req<{ deleted: true }>('/delete-data', {

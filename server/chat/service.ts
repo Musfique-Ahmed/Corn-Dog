@@ -1,4 +1,5 @@
 import { ai } from '../ai/ollama';
+import { describeRuntime } from '../ai/userKey';
 import { config } from '../config';
 import { log } from '../logger';
 import {
@@ -97,7 +98,8 @@ export async function* runChatTurn(args: {
     { role: 'user' as const, content: request.message },
   ];
 
-  yield { type: 'answer_start', data: { model: config.chatModel } };
+  const { chatModel } = await describeRuntime();
+  yield { type: 'answer_start', data: { model: chatModel } };
 
   let full = '';
   let ttft = 0;
@@ -205,7 +207,7 @@ export async function* runChatTurn(args: {
       retrieval_time_ms: retrievalTime,
     },
     generation: {
-      model: config.chatModel,
+      model: chatModel,
       tokens_streamed: tokenCount,
       time_to_first_token_ms: ttft,
       total_time_ms: generationTime,

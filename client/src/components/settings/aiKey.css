@@ -1,0 +1,114 @@
+/* Settings → AI key */
+.ai-key { display: flex; flex-direction: column; gap: var(--sp-4); }
+/* The page's own h2 style is a small label in capitals. */
+.ai-key h2.ai-key__title {
+  margin: 0; padding: 0; border: 0; color: var(--text-primary); font-size: var(--font-lg);
+  font-weight: var(--fw-semibold); letter-spacing: var(--tracking-normal); text-transform: none;
+}
+.ai-key__lead { margin: 0; max-width: 62ch; color: var(--text-secondary); line-height: var(--lh-normal); }
+.ai-key__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--sp-3); }
+.ai-key__head .ai-key__lead { margin-top: var(--sp-1); }
+.ai-key__head a { text-decoration: none; }
+.ai-key__saved, .ai-key__form { display: flex; flex-direction: column; gap: var(--sp-3); }
+.ai-key__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.ai-key__facts { margin: 0; display: grid; gap: var(--sp-4) var(--sp-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.ai-key__facts dt { font-weight: var(--fw-semibold); margin-bottom: var(--sp-1); }
+.ai-key__facts dd { margin: 0; color: var(--text-secondary); line-height: var(--lh-normal); }
+
+/* The practice run */
+.demo { display: grid; gap: var(--sp-5); grid-template-columns: minmax(0, 220px) minmax(0, 1fr); }
+.demo__steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.demo__step {
+  display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 40px;
+  padding: 6px 10px 6px 6px; border: 0; border-radius: var(--radius-md); background: none;
+  color: var(--text-secondary); font: inherit; font-size: var(--font-sm); text-align: left; cursor: pointer;
+}
+.demo__step:hover { background: var(--surface-secondary); }
+.demo__step[aria-current] { background: var(--accent-subtle); color: var(--text-primary); font-weight: var(--fw-semibold); }
+.demo__num {
+  flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  border: 1px solid var(--border-strong); font-size: var(--font-xs);
+}
+.demo__step[data-done] .demo__num { background: var(--accent-subtle); border-color: transparent; }
+.demo__step[aria-current] .demo__num { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+
+.demo__stage { min-width: 0; display: flex; flex-direction: column; gap: var(--sp-4); }
+
+/* Where the key is now: three stops on a line, and a key that moves along it. */
+.demo__track { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding-top: 42px; }
+.demo__track::before {
+  content: ''; position: absolute; top: 17px; left: 16.66%; right: 16.66%;
+  border-top: 2px dashed var(--border-strong);
+}
+.demo__stop { text-align: center; font-size: var(--font-xs); color: var(--text-secondary); }
+.demo__key {
+  position: absolute; top: 0; left: 16.66%; display: grid; place-items: center; width: 36px; height: 36px;
+  margin-left: -18px; border-radius: 50%; background: var(--accent); color: var(--bg);
+  transition: left 600ms var(--ease-standard);
+}
+.demo__track[data-stop='1'] .demo__key { left: 50%; }
+.demo__track[data-stop='2'] .demo__key { left: 83.33%; }
+
+.demo__window { border: 1px solid var(--border-strong); border-radius: var(--radius-lg); overflow: hidden; background: var(--surface); }
+.demo__bar {
+  display: flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 32px;
+  background: var(--surface-secondary); border-bottom: 1px solid var(--border);
+  font-size: var(--font-xs); color: var(--text-secondary);
+}
+.demo__logo { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; background: var(--accent); color: var(--bg); }
+.demo__scene { min-height: 190px; padding: var(--sp-5); display: flex; flex-direction: column; justify-content: center; gap: var(--sp-4); font-size: var(--font-md); }
+
+.demo-center { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); }
+.demo-muted { color: var(--text-secondary); font-size: var(--font-sm); }
+.demo-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.demo-empty { padding: var(--sp-5); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); text-align: center; color: var(--text-secondary); font-size: var(--font-sm); }
+.demo-dialog {
+  align-self: center; width: min(100%, 300px); display: flex; flex-direction: column; gap: var(--sp-3);
+  padding: var(--sp-4); border-radius: var(--radius-lg); background: var(--surface-elevated);
+  border: 1px solid var(--border); box-shadow: var(--shadow-md);
+}
+.demo-select { padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: var(--font-sm); }
+.demo-keyrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+.demo-keyrow code { overflow-wrap: anywhere; font-size: var(--font-sm); }
+.demo-form { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
+.demo-label { font-weight: var(--fw-semibold); font-size: var(--font-sm); }
+
+.demo-btn {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 0;
+  border-radius: var(--radius-md); background: var(--accent); color: var(--bg); font: inherit; font-size: var(--font-sm); font-weight: var(--fw-semibold);
+}
+.demo-btn--off { background: var(--surface-secondary); color: var(--text-secondary); }
+.demo-input {
+  width: 100%; min-height: 40px; padding: 0 12px; display: flex; align-items: center; margin-bottom: var(--sp-2);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--input-bg);
+  color: var(--text-secondary); font: inherit; font-size: var(--font-sm);
+}
+.demo-input--full { color: var(--text-primary); overflow: hidden; }
+
+/* The one thing to press. */
+.demo-hot { cursor: pointer; animation: demo-pulse 1.8s ease-out infinite; }
+.demo-hot:focus-visible, .demo__step:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@keyframes demo-pulse {
+  0% { box-shadow: 0 0 0 0 var(--demo-glow); }
+  70%, 100% { box-shadow: 0 0 0 12px transparent; }
+}
+.demo { --demo-glow: rgba(61, 78, 107, 0.5); }
+[data-theme='dark'] .demo { --demo-glow: rgba(140, 163, 198, 0.55); }
+
+.demo-chat { display: flex; flex-direction: column; gap: var(--sp-3); }
+.demo-chat__you { align-self: flex-end; max-width: 80%; padding: 8px 14px; border-radius: var(--radius-lg); background: var(--accent); color: var(--bg); }
+.demo-chat__ai { max-width: 90%; padding: 10px 14px; border-radius: var(--radius-lg); background: var(--surface-secondary); line-height: var(--lh-normal); }
+
+.demo__caption p { margin: var(--sp-1) 0 0; max-width: 62ch; color: var(--text-secondary); line-height: var(--lh-normal); }
+.demo__nav { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.demo__note { margin: 0; font-size: var(--font-xs); color: var(--text-secondary); }
+
+@media (max-width: 899px) {
+  .demo { grid-template-columns: minmax(0, 1fr); }
+  /* The caption names the step, so the list would only repeat it. */
+  .demo__steps { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Still marked as the thing to press, without the movement. */
+  .demo-hot { animation: none; box-shadow: 0 0 0 4px var(--demo-glow); }
+}

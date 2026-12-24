@@ -195,7 +195,9 @@ export function parseHash(): Route {
   }
   if (h.startsWith('/resources')) return { name: 'resources' };
   if (h.startsWith('/profile')) return { name: 'profile' };
-  if (h.startsWith('/settings')) return { name: 'settings' };
+  if (h.startsWith('/settings')) {
+    return { name: 'settings', section: h.split(/[/?#]/)[2] || undefined };
+  }
   return { name: 'student-home' };
 }
 
@@ -226,8 +228,9 @@ export function AppInner() {
     vision_model: string;
     embed_model: string;
     available_models: string[];
-    ai_backend?: 'ollama' | 'lmstudio' | 'puku';
+    ai_backend?: 'ollama' | 'lmstudio' | 'puku' | 'gemini';
     ai_runtime?: string;
+    own_key?: boolean;
   } | null>(null);
   const [resources, setResources] = useState<Resource[]>([]);
   /**
@@ -433,12 +436,17 @@ export function AppInner() {
      * indicator it feeds is decorative: the shell renders perfectly well
      * without it, and the prop is nullable for exactly that reason.
      */
-    api
-      .systemStatus()
-      .then((s) => {
-        if (!cancelled) setSystemStatus(s);
-      })
-      .catch(() => undefined);
+    const loadStatus = () => {
+      api
+        .systemStatus()
+        .then((s) => {
+          if (!cancelled) setSystemStatus(s);
+        })
+        .catch(() => undefined);
+    };
+    loadStatus();
+    // Saving or removing an AI key changes the answer.
+    window.addEventListener('trustcal:ai-key-changed', loadStatus);
 
     api
       .listResources()
@@ -455,6 +463,7 @@ export function AppInner() {
       });
     return () => {
       cancelled = true;
+      window.removeEventListener('trustcal:ai-key-changed', loadStatus);
     };
   }, [sessionUserId, sessionUser, sessionPrefs]);
 
@@ -583,7 +592,7 @@ export function AppInner() {
       case 'profile':
         return <ProfilePage user={user!} setUser={setUser} />;
       case 'settings':
-        return <SettingsPage prefs={prefs!} setPrefs={setPrefs} user={user!} setUser={setUser} />;
+        return <SettingsPage prefs={prefs!} setPrefs={setPrefs} user={user!} setUser={setUser} initialSection={route.section} />;
       case 'student-home':
         return <StudentHomePage />;
       case 'teacher-dashboard':

@@ -20,8 +20,9 @@ interface Props {
     vision_model: string;
     embed_model: string;
     available_models: string[];
-    ai_backend?: 'ollama' | 'lmstudio' | 'puku';
+    ai_backend?: 'ollama' | 'lmstudio' | 'puku' | 'gemini';
     ai_runtime?: string;
+    own_key?: boolean;
   } | null;
   /**
    * F4-T18 — the chat on screen, as the chat page resolved it.
@@ -134,8 +135,11 @@ export function AppShell({ route, prefs, systemStatus, activeChatId, activeChatR
   // desktop the sidebar already provides nav. Swapped polarity in V.C —
   // previously this hid the nav on mobile and showed it on desktop where
   // it competed with the sidebar.
-  const showStudentBottomNav = !isTeacher && isMobile;
-  const showTeacherBottomNav = isTeacher && isMobile;
+  // Not on sign-in: the menu leads nowhere without a session, and on a phone
+  // it sat on top of the "Create account" button.
+  const showBottomNav = isMobile && route.name !== 'sign-in';
+  const showStudentBottomNav = !isTeacher && showBottomNav;
+  const showTeacherBottomNav = isTeacher && showBottomNav;
 
   // Sign-in is the only route without navigation: there is nowhere to go
   // until the reader has an account.

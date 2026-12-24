@@ -207,16 +207,8 @@ export async function retrieveRelevantChunks(
 
   if (candidates.length === 0) return [];
 
-  const scored = candidates
-    // A chunk embedded in a different space is not evidence — it is a
-    // vector whose coordinates mean something else. It is dropped
-    // rather than scored, because scoring it against a partial
-    // overlap of its dimensions produces a number that looks like a
-    // relevance score and is not one.
-    .filter((c) =>
-      chunkComparableTo(c.embedding, c.embedding_model, c.embedding_dim, q)
-    )
-    .map((c) => ({
+  const score = scorerFor(queryText, q, candidates);
+  const scored = candidates.map((c) => ({
       chunk_id: c.id,
       resource_id: c.resource_id,
       content: c.content,
@@ -227,7 +219,7 @@ export async function retrieveRelevantChunks(
       source_end: c.source_end,
       seek_seconds: c.seek_seconds,
       duration_seconds: c.duration_seconds,
-      score: cosineSimilarity(q.vector, c.embedding ?? []),
+      score: score(c),
       guideline_region: c.guideline_region ?? null,
     }));
 
@@ -278,11 +270,8 @@ export async function retrieveRelevantChunksForResources(
 
   if (candidates.length === 0) return [];
 
-  const scored = candidates
-    .filter((c) =>
-      chunkComparableTo(c.embedding, c.embedding_model, c.embedding_dim, q)
-    )
-    .map((c) => ({
+  const score = scorerFor(queryText, q, candidates);
+  const scored = candidates.map((c) => ({
       chunk_id: c.id,
       resource_id: c.resource_id,
       content: c.content,
@@ -293,7 +282,7 @@ export async function retrieveRelevantChunksForResources(
       source_end: c.source_end,
       seek_seconds: c.seek_seconds,
       duration_seconds: c.duration_seconds,
-      score: cosineSimilarity(q.vector, c.embedding ?? []),
+      score: score(c),
       guideline_region: c.guideline_region ?? null,
     }));
   return reorderByRegion(scored, region, k);
@@ -352,6 +341,38 @@ async function embedQuery(text: string): Promise<{
     const vector = lexicalHashVector(text);
     return { vector, model: LEXICAL_SPACE, dim: vector.length };
   }
+}
+
+/**
+ * How to score these chunks against the query.
+ *
+ * Vectors from different models cannot be compared, and a chunk's vector may
+ * come from another model than the query's: it was processed before its owner
+ * added an AI key, or after they removed it. Such chunks used to be dropped,
+ * so the document silently stopped being found.
+ *
+ * When every chunk shares the query's space, the vectors are compared. When
+ * any does not, all of them are scored on their words instead, so that the
+ * scores being ranked are always of one kind.
+ */
+function scorerFor<
+  C extends {
+    content: string;
+    embedding: number[] | null;
+    embedding_model: string | null;
+    embedding_dim: number | null;
+  },
+>(
+  queryText: string,
+  q: { vector: number[]; model: string; dim: number },
+  candidates: C[]
+): (chunk: C) => number {
+  const sameSpace = candidates.every((c) =>
+    chunkComparableTo(c.embedding, c.embedding_model, c.embedding_dim, q)
+  );
+  if (sameSpace) return (c) => cosineSimilarity(q.vector, c.embedding ?? []);
+  const words = lexicalHashVector(queryText);
+  return (c) => cosineSimilarity(words, lexicalHashVector(c.content));
 }
 
 /**

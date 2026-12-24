@@ -3,7 +3,7 @@ import { asyncRouter, ok, fail, wrap } from '../utils/asyncHandler';
 import { requireUser, requireUserId } from '../middleware/currentUser';
 import { getPreferences, updatePreferences, updateProfile } from '../users/repository';
 import { ai } from '../ai/ollama';
-import { config } from '../config';
+import { deleteKey, describeRuntime } from '../ai/userKey';
 import { removeResourceFile } from '../storage';
 import { removeDurableFiles } from '../durableStorage';
 
@@ -61,7 +61,7 @@ router.get(
     // has. It is operational information, so it takes a session like every
     // other route in this router.
     requireUser(req);
-    const ping = await ai.ping();
+    const [ping, runtime] = await Promise.all([ai.ping(), describeRuntime()]);
     let models: string[] = [];
     if (ping) models = await ai.listModels();
     return ok(res, {
@@ -70,12 +70,13 @@ router.get(
       // from. A deployment on LM Studio would otherwise report the Ollama
       // model names and the Ollama reachability.
       ollama_reachable: ping,
-      chat_model: config.chatModel,
-      vision_model: config.visionModel,
-      embed_model: config.embedModel || '(auto)',
+      chat_model: runtime.chatModel,
+      vision_model: runtime.visionModel,
+      embed_model: runtime.embedModel || '(auto)',
       available_models: models,
-      ai_backend: config.ai.backend,
-      ai_runtime: config.runtimeLabel,
+      ai_backend: runtime.backend,
+      ai_runtime: runtime.label,
+      own_key: runtime.ownKey,
     });
   })
 );
@@ -146,6 +147,8 @@ router.post(
       removeResourceFile(row.file_path);
     }
     await removeDurableFiles(fileRows.map((row) => row.file_path));
+
+    await deleteKey(userId);
 
     return ok(res, { deleted: true, files_removed: fileRows.length });
   })

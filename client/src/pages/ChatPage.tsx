@@ -29,8 +29,9 @@ interface Props {
     vision_model: string;
     embed_model: string;
     available_models: string[];
-    ai_backend?: 'ollama' | 'lmstudio' | 'puku';
+    ai_backend?: 'ollama' | 'lmstudio' | 'puku' | 'gemini';
     ai_runtime?: string;
+    own_key?: boolean;
   } | null;
   /**
    * F4-T18 — the chat this page actually ended up with.
@@ -688,6 +689,7 @@ export function ChatPage({
           runtime={{
             backend: systemStatus?.ai_backend,
             label: systemStatus?.ai_runtime,
+            ownKey: systemStatus?.own_key,
           }}
           onOpenSource={(s) => setPreviewSource(s)}
           onSuggestedAction={onSuggested}

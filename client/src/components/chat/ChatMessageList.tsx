@@ -45,7 +45,12 @@ interface ListProps {
    * LM Studio configured to run `ollama serve` sends them to fix a
    * service that was never the one answering.
    */
-  runtime?: { backend?: 'ollama' | 'lmstudio' | 'puku'; label?: string };
+  runtime?: {
+    backend?: 'ollama' | 'lmstudio' | 'puku' | 'gemini';
+    label?: string;
+    /** The user's own key is answering. */
+    ownKey?: boolean;
+  };
   onOpenSource: (s: SourceAttribution) => void;
   onSuggestedAction: (action: string) => void;
   onPickDraft: (text: string) => void;
@@ -75,16 +80,24 @@ export function ChatMessageList({
   const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
   return (
     <>
-      {!ollamaOk && !isLocal && (
+      {!ollamaOk && (!isLocal || runtime?.ownKey) && (
         <div className="card" style={{ padding: 14, marginBottom: 14 }}>
-          <strong>The AI isn't available right now.</strong>
-          <p className="subtle" style={{ marginTop: 6 }}>
-            Questions can't be answered at the moment. You can still add and read
-            your resources.
+          <strong>
+            {runtime?.ownKey
+              ? 'Google isn’t answering with your AI key right now.'
+              : 'Add your AI key to get answers.'}
+          </strong>
+          <p className="subtle" style={{ margin: '6px 0 12px' }}>
+            {runtime?.ownKey
+              ? 'Try again in a moment. If it keeps happening, check the key or add a new one.'
+              : 'TrustCal answers with Google’s Gemini, using your own free key. Settings shows you how to get one.'}
           </p>
+          <a className="btn btn--primary btn--sm" href="#/settings/ai-key" style={{ textDecoration: 'none' }}>
+            {runtime?.ownKey ? 'Check my key' : 'Add my AI key'}
+          </a>
         </div>
       )}
-      {!ollamaOk && isLocal && (
+      {!ollamaOk && isLocal && !runtime?.ownKey && (
         <div className="card" style={{ padding: 14, marginBottom: 14 }}>
           <strong>
             {isPuku
@@ -110,6 +123,9 @@ export function ChatMessageList({
                 <code>ollama serve</code> in another terminal.
               </>
             )}
+          </p>
+          <p className="subtle" style={{ marginTop: 6 }}>
+            Or <a href="#/settings/ai-key">use your own free Gemini key</a> instead.
           </p>
         </div>
       )}

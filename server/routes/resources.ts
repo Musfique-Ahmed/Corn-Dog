@@ -15,6 +15,7 @@ import {
   persistFile,
   removeDurableFiles,
 } from '../durableStorage';
+import { userAiScope } from '../ai/userKey';
 import { runInBackground } from '../utils/background';
 import {
   createResource,
@@ -128,6 +129,7 @@ router.post(
 router.post(
   '/upload',
   upload.single('file'),
+  userAiScope,
   wrap(async (req, res) => {
     const userId = requireUserId(req);
     if (!req.file) return fail(res, 'No file uploaded');
