@@ -24,6 +24,8 @@
     "db:restore": "tsc -p tsconfig.server.json && node dist/server/scripts/restore.js"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.1",
+    "@vercel/functions": "^4.0.8",
     "compression": "^1.8.2",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",

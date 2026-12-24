@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { asyncRouter, wrap } from '../utils/asyncHandler';
 import { requireUser } from '../middleware/currentUser';
 import { notificationBus } from '../notifications/bus';
+import { isServerless } from '../utils/background';
 
 const router = asyncRouter();
 
@@ -20,6 +21,14 @@ router.get(
   '/stream',
   wrap(async (req, res) => {
     const user = requireUser(req);
+    // The bus lives in one process, so on a serverless host an announcement
+    // would usually be published where nobody is listening, while every open
+    // tab kept an instance running. A 204 tells the browser not to
+    // reconnect, and the client polls instead.
+    if (isServerless()) {
+      res.status(204).end();
+      return;
+    }
     // Set SSE headers BEFORE writing anything.
     res.statusCode = 200;
     res.setHeader('Content-Type', 'text/event-stream');

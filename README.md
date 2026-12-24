@@ -210,6 +210,31 @@ explain why.
 
 ---
 
+## Deploying to Vercel
+
+`vercel.json` runs the whole server as one function (`api/index.js`) and
+serves the client's files from Vercel's CDN. `scripts/vercel-build.js`
+applies the database migrations on each production deployment.
+
+The project needs, in its **production** environment:
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | A Postgres connection string (Neon's pooled one works) |
+| `TRUSTCAL_COOKIE_SECRET` | A long random string |
+| `BLOB_READ_WRITE_TOKEN` | Set by connecting a **private** Vercel Blob store |
+| `NODEJS_HELPERS` | `0` — Express parses the requests itself |
+
+Do not set `NODE_ENV`: Vercel sets it at run time, and setting it for the
+build would leave out the build tools.
+
+What differs from a normal server: uploads go from the browser straight to
+the Blob store, processing one resource must finish within 5 minutes, new
+announcements appear within about 30 seconds rather than instantly, and the
+rate limits are counted per running instance.
+
+---
+
 ## Command reference
 
 | Goal                          | Command                                        |

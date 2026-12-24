@@ -10,6 +10,7 @@ import { lexicalHashVector } from '../utils/embeddingFallback';
 import { LEXICAL_SPACE } from '../utils/embeddingSpace';
 import { sanitizeMessage } from '../utils/describeForCaller';
 import { removeResourceFile } from '../storage';
+import { ensureLocalFile, removeDurableFiles } from '../durableStorage';
 import type { Resource, ResourceChunk, ResourceType, GuidelineRegion } from '../../shared/types';
 import { isGuidelineRegion } from '../../shared/types';
 
@@ -118,7 +119,10 @@ export async function deleteResource(id: string, userId: string): Promise<void> 
   );
   const filePath = rows[0]?.file_path ?? null;
   await query(`DELETE FROM resources WHERE id = $1 AND user_id = $2`, [id, userId]);
-  if (filePath) removeResourceFile(filePath);
+  if (filePath) {
+    removeResourceFile(filePath);
+    await removeDurableFiles([filePath]);
+  }
 }
 
 export async function clearChunks(resourceId: string): Promise<void> {
@@ -212,12 +216,9 @@ export async function processResource(resourceId: string, userId: string): Promi
   try {
     await setResourceStatus(resourceId, userId, 'processing');
 
-    const absPath = path.isAbsolute(res.file_path)
-      ? res.file_path
-      : path.join(config.storage.root, res.file_path);
-
-    if (!fs.existsSync(absPath)) {
-      throw new Error(`File not found on disk: ${absPath}`);
+    const absPath = await ensureLocalFile(res.file_path);
+    if (!absPath) {
+      throw new Error(`File not found on disk: ${res.file_path}`);
     }
 
     let pages: Array<{

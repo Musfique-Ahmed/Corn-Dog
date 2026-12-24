@@ -5,6 +5,7 @@ import { getPreferences, updatePreferences, updateProfile } from '../users/repos
 import { ai } from '../ai/ollama';
 import { config } from '../config';
 import { removeResourceFile } from '../storage';
+import { removeDurableFiles } from '../durableStorage';
 
 const router = asyncRouter();
 
@@ -144,6 +145,7 @@ router.post(
     for (const row of fileRows) {
       removeResourceFile(row.file_path);
     }
+    await removeDurableFiles(fileRows.map((row) => row.file_path));
 
     return ok(res, { deleted: true, files_removed: fileRows.length });
   })

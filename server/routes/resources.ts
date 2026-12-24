@@ -1,12 +1,21 @@
 import fs from 'fs';
 import multer from 'multer';
 import path from 'path';
-import { Router } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { asyncRouter, ok, fail, wrap } from '../utils/asyncHandler';
 import { requireUserId } from '../middleware/currentUser';
 import { config } from '../config';
 import { relativeUploadPath, safeUploadPath, ensureStorageDirs } from '../storage';
 import { query } from '../db/pool';
+import {
+  createDirectUpload,
+  durableStorageEnabled,
+  ensureLocalFile,
+  isDirectUploadOf,
+  persistFile,
+  removeDurableFiles,
+} from '../durableStorage';
+import { runInBackground } from '../utils/background';
 import {
   createResource,
   deleteResource,
@@ -106,9 +115,11 @@ router.post(
     const userId = requireUserId(req);
     const r = await getResource(requireUuidParam(req.params.id, 'resource'), userId);
     if (!r) return fail(res, 'Resource not found', 404);
-    processResource(r.id, userId).catch(() => {
-      /* errors already recorded in resource.status */
-    });
+    runInBackground(
+      processResource(r.id, userId).catch(() => {
+        /* errors already recorded in resource.status */
+      })
+    );
     return ok(res, { reprocessing: true });
   })
 );
@@ -120,98 +131,161 @@ router.post(
   wrap(async (req, res) => {
     const userId = requireUserId(req);
     if (!req.file) return fail(res, 'No file uploaded');
-    const file = req.file;
-
-    // F2-T7 — the kind comes from the file, not from the declaration.
-    //
-    // `file.mimetype` is whatever the client put in the multipart
-    // part's headers. It is a claim by the party the server is
-    // defending against, so it does not decide what the file is. The
-    // sniff reads the file's own bytes and its extension; a file
-    // outside the permitted kinds is refused, and a file whose content
-    // contradicts its name is refused too.
-    let sniffed: SniffedFile;
-    try {
-      sniffed = await sniffFileType(file.path, file.originalname);
-    } catch (err) {
-      if (err instanceof UnsupportedFileTypeError) {
-        // The uploaded file stays on disk — multer has already written
-        // it — so it is removed rather than left behind.
-        try {
-          fs.unlinkSync(file.path);
-        } catch {
-          /* the file may already be gone */
-        }
-        log.warn('upload refused', {
-          name: file.originalname,
-          extension: err.extension,
-          reason: err.reason,
-        });
-        return fail(res, 'That file type is not supported', 415);
-      }
-      throw err;
-    }
-    const kind = sniffed.kind;
-
-    const subject = (req.body?.subject as string) || undefined;
-    const regionParsed = parseRegion(req.body);
-    if (regionParsed.err) return fail(res, regionParsed.err, 400);
-
-    const r = await createResource({
-      userId,
-      name: file.originalname,
-      type: kind,
-      subject,
-      file_path: relativeUploadPath(file.path),
-      // The **sniffed** type is stored, not the declared one. The
-      // declared type is recorded in the metadata so the operator can
-      // see that a file was mislabelled.
-      mime_type: sniffed.mimeType,
-      size: file.size,
-      status: 'uploading',
-      guideline_region: regionParsed.region,
-      metadata: {
-        declared_mime_type: file.mimetype,
-        sniffed_mime_type: sniffed.mimeType,
-        extension: sniffed.extension,
-      },
-    });
-
-    await trackEvent(userId, 'resource_uploaded', { resource_id: r.id, type: kind });
-
-    // Kick off processing asynchronously.
-    (async () => {
-      if (kind === 'image') {
-        try {
-          const text = await visionDescribe(file.path, sniffed.mimeType);
-          await processImageContent(r.id, userId, text);
-        } catch (err) {
-          // F3-T4 — the recorded reason names the failure but not the
-          // model's error body. The detail goes to the log.
-          log.error('resource ingestion failed', {
-            resource_id: r.id,
-            err: err instanceof Error ? err.message : String(err),
-          });
-          const msg = sanitizeMessage(err instanceof Error ? err.message : String(err));
-          await import('../db/pool').then(({ query }) =>
-            query(
-              `UPDATE resources SET status='failed', error=$1 WHERE id=$2`,
-              [msg, r.id]
-            )
-          );
-        }
-      } else {
-        try {
-          await processResource(r.id, userId);
-        } catch {
-          /* error captured in resource.status */
-        }
-      }
-    })();
-
-    return ok(res, r);
+    return registerUpload(req, res, userId, req.file);
   })
 );
+
+// POST /api/resources/upload-token   { name }
+//
+// Asks how to upload a file. With permanent storage configured the answer
+// is a token for sending it there directly; otherwise `direct` is false and
+// the client posts the file to `/upload`.
+router.post(
+  '/upload-token',
+  wrap(async (req, res) => {
+    const userId = requireUserId(req);
+    if (!durableStorageEnabled()) return ok(res, { direct: false });
+    const name = req.body?.name;
+    if (!name || typeof name !== 'string') return fail(res, 'name is required');
+    return ok(res, { direct: true, ...(await createDirectUpload(userId, name)) });
+  })
+);
+
+// POST /api/resources/upload-complete   { pathname, name, type?, subject?, guideline_region? }
+//
+// Registers a file the browser sent directly. It goes through the same
+// checks as one that came through `/upload`.
+router.post(
+  '/upload-complete',
+  wrap(async (req, res) => {
+    const userId = requireUserId(req);
+    const { pathname, name, type } = req.body ?? {};
+    // The path is the caller's claim, so it has to be in their own folder.
+    if (!durableStorageEnabled() || !isDirectUploadOf(userId, pathname)) {
+      return fail(res, 'Unknown upload', 400);
+    }
+    const existing = await query(`SELECT 1 FROM resources WHERE file_path = $1`, [pathname]);
+    if (existing.length > 0) return fail(res, 'Upload already registered', 409);
+    const local = await ensureLocalFile(pathname);
+    if (!local) return fail(res, 'Unknown upload', 400);
+    return registerUpload(req, res, userId, {
+      path: local,
+      originalname: typeof name === 'string' && name ? name.slice(0, 255) : path.basename(pathname),
+      mimetype: typeof type === 'string' ? type.slice(0, 255) : '',
+      size: fs.statSync(local).size,
+      alreadyStored: true,
+    });
+  })
+);
+
+/**
+ * Checks an uploaded file, creates its resource, and starts processing it.
+ */
+async function registerUpload(
+  req: Request,
+  res: Response,
+  userId: string,
+  file: {
+    path: string;
+    originalname: string;
+    mimetype: string;
+    size: number;
+    /** The file is already in permanent storage. */
+    alreadyStored?: boolean;
+  }
+) {
+  // F2-T7 — the kind comes from the file, not from the declaration.
+  //
+  // `file.mimetype` is whatever the client put in the multipart
+  // part's headers. It is a claim by the party the server is
+  // defending against, so it does not decide what the file is. The
+  // sniff reads the file's own bytes and its extension; a file
+  // outside the permitted kinds is refused, and a file whose content
+  // contradicts its name is refused too.
+  let sniffed: SniffedFile;
+  try {
+    sniffed = await sniffFileType(file.path, file.originalname);
+  } catch (err) {
+    if (err instanceof UnsupportedFileTypeError) {
+      // The uploaded file stays on disk — multer has already written
+      // it — so it is removed rather than left behind.
+      try {
+        fs.unlinkSync(file.path);
+      } catch {
+        /* the file may already be gone */
+      }
+      await removeDurableFiles([relativeUploadPath(file.path)]);
+      log.warn('upload refused', {
+        name: file.originalname,
+        extension: err.extension,
+        reason: err.reason,
+      });
+      return fail(res, 'That file type is not supported', 415);
+    }
+    throw err;
+  }
+  const kind = sniffed.kind;
+
+  const subject = (req.body?.subject as string) || undefined;
+  const regionParsed = parseRegion(req.body);
+  if (regionParsed.err) return fail(res, regionParsed.err, 400);
+
+  if (!file.alreadyStored) await persistFile(relativeUploadPath(file.path));
+
+  const r = await createResource({
+    userId,
+    name: file.originalname,
+    type: kind,
+    subject,
+    file_path: relativeUploadPath(file.path),
+    // The **sniffed** type is stored, not the declared one. The
+    // declared type is recorded in the metadata so the operator can
+    // see that a file was mislabelled.
+    mime_type: sniffed.mimeType,
+    size: file.size,
+    status: 'uploading',
+    guideline_region: regionParsed.region,
+    metadata: {
+      declared_mime_type: file.mimetype,
+      sniffed_mime_type: sniffed.mimeType,
+      extension: sniffed.extension,
+    },
+  });
+
+  await trackEvent(userId, 'resource_uploaded', { resource_id: r.id, type: kind });
+
+  // Kick off processing asynchronously.
+  runInBackground((async () => {
+    if (kind === 'image') {
+      try {
+        const text = await visionDescribe(file.path, sniffed.mimeType);
+        await processImageContent(r.id, userId, text);
+      } catch (err) {
+        // F3-T4 — the recorded reason names the failure but not the
+        // model's error body. The detail goes to the log.
+        log.error('resource ingestion failed', {
+          resource_id: r.id,
+          err: err instanceof Error ? err.message : String(err),
+        });
+        const msg = sanitizeMessage(err instanceof Error ? err.message : String(err));
+        await import('../db/pool').then(({ query }) =>
+          query(
+            `UPDATE resources SET status='failed', error=$1 WHERE id=$2`,
+            [msg, r.id]
+          )
+        );
+      }
+    } else {
+      try {
+        await processResource(r.id, userId);
+      } catch {
+        /* error captured in resource.status */
+      }
+    }
+  })());
+
+  return ok(res, r);
+}
 
 // POST /api/resources/url   { url, subject?, guideline_region? }
 router.post(
@@ -265,7 +339,7 @@ router.post(
       guideline_region: regionParsed.region,
     });
 
-    (async () => {
+    runInBackground((async () => {
       try {
         const out = await ingestUrl(safeUrl.toString());
         if (!out) {
@@ -273,6 +347,7 @@ router.post(
           return;
         }
         const relPath = saveExtractedText(`url_${r.id}`, out.text);
+        await persistFile(relPath);
         await query(
           `UPDATE resources SET file_path = $1, name = $2 WHERE id = $3`,
           [relPath, out.title, r.id]
@@ -288,7 +363,7 @@ router.post(
         const msg = sanitizeMessage(err instanceof Error ? err.message : String(err));
         await query(`UPDATE resources SET status='failed', error=$1 WHERE id=$2`, [msg, r.id]);
       }
-    })();
+    })());
 
     return ok(res, r);
   })
@@ -331,7 +406,7 @@ router.post(
       guideline_region: regionParsed.region,
     });
 
-    (async () => {
+    runInBackground((async () => {
       try {
         const out = await ingestYouTube(canonicalUrl);
         if (!out) {
@@ -346,6 +421,7 @@ router.post(
           `yt_${r.id}`,
           joinedText || '(no transcript available)'
         );
+        await persistFile(relPath);
         // Persist per-chunk timing in resources.metadata so processResource can
         // attribute seek_seconds/duration_seconds to each persisted chunk.
         await query(
@@ -382,7 +458,7 @@ router.post(
         const msg = sanitizeMessage(err instanceof Error ? err.message : String(err));
         await query(`UPDATE resources SET status='failed', error=$1 WHERE id=$2`, [msg, r.id]);
       }
-    })();
+    })());
 
     return ok(res, r);
   })
@@ -413,6 +489,7 @@ router.post(
     const regionParsed = parseRegion(req.body);
     if (regionParsed.err) return fail(res, regionParsed.err, 400);
     const relPath = saveExtractedText(`text_${Date.now()}`, content);
+    await persistFile(relPath);
     const r = await createResource({
       userId,
       name: String(name).slice(0, 200),
@@ -424,7 +501,11 @@ router.post(
       status: 'uploading',
       guideline_region: regionParsed.region,
     });
-    processResource(r.id, userId).catch(() => {});
+    runInBackground(
+      processResource(r.id, userId).catch(() => {
+        /* errors already recorded in resource.status */
+      })
+    );
     return ok(res, r);
   })
 );
@@ -437,10 +518,8 @@ router.get(
     const r = await getResource(requireUuidParam(req.params.id, 'resource'), userId);
     if (!r) return fail(res, 'Resource not found', 404);
     if (!r.file_path) return fail(res, 'Resource has no file_path', 400);
-    const abs = path.isAbsolute(r.file_path)
-      ? r.file_path
-      : path.join(config.storage.root, r.file_path);
-    if (!fs.existsSync(abs)) return fail(res, 'File missing on disk', 404);
+    const abs = await ensureLocalFile(r.file_path);
+    if (!abs) return fail(res, 'File missing on disk', 404);
     const text = fs.readFileSync(abs, 'utf-8');
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.send(text);
@@ -493,10 +572,8 @@ router.get(
     if (r.type === 'youtube') {
       return fail(res, 'YouTube resources do not have a local file', 400);
     }
-    const abs = path.isAbsolute(r.file_path)
-      ? r.file_path
-      : path.join(config.storage.root, r.file_path);
-    if (!fs.existsSync(abs)) return fail(res, 'File missing on disk', 404);
+    const abs = await ensureLocalFile(r.file_path);
+    if (!abs) return fail(res, 'File missing on disk', 404);
 
     const stat = fs.statSync(abs);
     const total = stat.size;

@@ -2,6 +2,7 @@ import helmet from 'helmet';
 import crypto from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
 import type { Request, RequestHandler, Response } from 'express';
+import { BLOB_UPLOAD_ORIGIN, durableStorageEnabled } from '../durableStorage';
 
 /**
  * F2-T4 — the protective response headers and the origin allowlist.
@@ -53,6 +54,14 @@ export const FONT_FILE_HOST = 'https://fonts.gstatic.com';
 export const VIDEO_FRAME_HOST = 'https://www.youtube.com';
 
 /**
+ * What the client may connect to: the API, and the upload host when files
+ * go straight to permanent storage.
+ */
+function connectSources(): string[] {
+  return durableStorageEnabled() ? ["'self'", BLOB_UPLOAD_ORIGIN] : ["'self'"];
+}
+
+/**
  * The name of the request property that carries the per-response nonce.
  *
  * The build writes two small inline scripts into `index.html`: one that
@@ -102,7 +111,7 @@ export function buildContentSecurityPolicy(nonce?: string): string {
     // The embedded video frame.
     `frame-src 'self' ${VIDEO_FRAME_HOST}`,
     // The API, including the notification event stream.
-    "connect-src 'self'",
+    `connect-src ${connectSources().join(' ')}`,
     // Images may be data URIs — the client renders generated
     // illustrations and inline icons.
     "img-src 'self' data: blob:",
@@ -161,7 +170,7 @@ export function securityHeaders(): RequestHandler {
         styleSrc: ["'self'", "'unsafe-inline'", FONT_STYLE_HOST],
         fontSrc: ["'self'", FONT_FILE_HOST, 'data:'],
         frameSrc: ["'self'", VIDEO_FRAME_HOST],
-        connectSrc: ["'self'"],
+        connectSrc: connectSources(),
         imgSrc: ["'self'", 'data:', 'blob:'],
         mediaSrc: ["'self'", 'blob:'],
         objectSrc: ["'none'"],

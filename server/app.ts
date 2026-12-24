@@ -249,7 +249,12 @@ export function createApp(opts: AppOptions = {}): Express {
   // embedding work.
   app.use(
     exactPaths(
-      ['/api/resources/upload', '/api/resources/url', '/api/resources/youtube'],
+      [
+        '/api/resources/upload',
+        '/api/resources/upload-complete',
+        '/api/resources/url',
+        '/api/resources/youtube',
+      ],
       limiterFor('ingestion')
     )
   );
