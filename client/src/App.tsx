@@ -3,6 +3,7 @@ import { api } from './lib/api';
 import type { User, UserPreferences, Resource } from '@shared/types';
 import { AppShell } from './components/layout/AppShell';
 import { LoadingGate } from './components/layout/LoadingGate';
+import { PageBoundary } from './components/layout/PageBoundary';
 import { ChatHero } from './components/chat/ChatHero';
 
 import { Toaster, ToastProvider } from './components/common/Toaster';
@@ -531,13 +532,15 @@ export function AppInner() {
   // was being looked up.
   if (!sessionUser) {
     return (
-      <Suspense
-        fallback={
-          <LoadingGate loading user={null} prefs={null} error={null} routeName={route.name} />
-        }
-      >
-        <SignInPage />
-      </Suspense>
+      <PageBoundary>
+        <Suspense
+          fallback={
+            <LoadingGate loading user={null} prefs={null} error={null} routeName={route.name} />
+          }
+        >
+          <SignInPage />
+        </Suspense>
+      </PageBoundary>
     );
   }
 
@@ -652,6 +655,7 @@ export function AppInner() {
         </div>
       )}
       <AppShell route={route} prefs={prefs} systemStatus={systemStatus} activeChatId={activeChatId} activeChatResourceIds={activeChatResourceIds}>
+        <PageBoundary page={window.location.hash}>
         <Suspense
           fallback={
             route.name === 'chat' ? (
@@ -710,6 +714,7 @@ export function AppInner() {
         >
           {renderRoute()}
         </Suspense>
+        </PageBoundary>
       </AppShell>
       {/*
         Audiobook player lives OUTSIDE AppShell so the fixed bottom bar
@@ -737,7 +742,9 @@ export function AppInner() {
         before rendering it, so the request happens after the page has
         painted. The reader sees the chat first.
       */}
-      <DeferredAudiobookPlayer enabled={Boolean(prefs.audiobook_enabled)} />
+      <PageBoundary fallback={null}>
+        <DeferredAudiobookPlayer enabled={Boolean(prefs.audiobook_enabled)} />
+      </PageBoundary>
     </>
   );
 }
