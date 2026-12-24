@@ -70,9 +70,21 @@ export function ChatMessageList({
   const isLmStudio = runtime?.backend === 'lmstudio';
   const isPuku = runtime?.backend === 'puku';
   const runtimeLabel = runtime?.label || (isPuku ? 'Puku AI' : isLmStudio ? 'LM Studio' : 'Ollama');
+  // The set-up steps below are for someone running TrustCal on their own
+  // computer. A visitor to a hosted copy cannot act on them.
+  const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
   return (
     <>
-      {!ollamaOk && (
+      {!ollamaOk && !isLocal && (
+        <div className="card" style={{ padding: 14, marginBottom: 14 }}>
+          <strong>The AI isn't available right now.</strong>
+          <p className="subtle" style={{ marginTop: 6 }}>
+            Questions can't be answered at the moment. You can still add and read
+            your resources.
+          </p>
+        </div>
+      )}
+      {!ollamaOk && isLocal && (
         <div className="card" style={{ padding: 14, marginBottom: 14 }}>
           <strong>
             {isPuku

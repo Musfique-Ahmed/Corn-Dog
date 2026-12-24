@@ -183,6 +183,9 @@ export class LMStudioProvider {
       max_tokens: opts.max_tokens ?? 2048,
     };
     if (opts.stop && opts.stop.length > 0) body.stop = opts.stop;
+    if (config.lmstudio.reasoningEffort) {
+      body.reasoning_effort = config.lmstudio.reasoningEffort;
+    }
     if (opts.format === 'json') {
       body.response_format = { type: 'json_object' };
     }
@@ -511,7 +514,13 @@ export class LMStudioEmbeddingProvider {
       res = await fetch(`${this.baseUrl}/embeddings`, {
         method: 'POST',
         headers: this.headers(),
-        body: JSON.stringify({ model, input: texts }),
+        body: JSON.stringify({
+          model,
+          input: texts,
+          ...(config.lmstudio.embedDimensions > 0 && {
+            dimensions: config.lmstudio.embedDimensions,
+          }),
+        }),
         signal: deadline.signal,
       });
     } catch (err) {
