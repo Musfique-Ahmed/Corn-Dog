@@ -1,7 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'url';
-import { pdf } from 'pdf-parse';
+import pdf from 'pdf-parse';
+import { log } from '../logger';
 
 /**
  * Build the canonical page label for a PDF page. Phase 3 keeps the rule
@@ -185,6 +186,9 @@ export async function extractPdfText(filePath: string): Promise<ExtractedPdf> {
     // pdf.js could not read the document. Fall back to pdf-parse, which
     // is more forgiving. The text is there; only the page boundaries
     // are lost, and they are reported as such rather than invented.
+    log.warn('pdf.js could not read a document; trying pdf-parse', {
+      err: err instanceof Error ? err.message : String(err),
+    });
     const data = await pdf(buf);
     const text = data.text ?? '';
     const { fullText, pages } = assemblePages([text]);

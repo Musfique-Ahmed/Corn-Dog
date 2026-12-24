@@ -7,7 +7,6 @@ declare module 'pdf-parse' {
     version?: string;
   }
   export interface PdfOptions {}
-  export function pdf(buffer: Buffer, options?: PdfOptions): Promise<PdfResult>;
   const _default: (buffer: Buffer, options?: PdfOptions) => Promise<PdfResult>;
   export default _default;
 }
