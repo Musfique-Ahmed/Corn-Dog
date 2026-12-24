@@ -43,6 +43,20 @@ it('holds back only a repeat of the same failure, for a minute', async () => {
   expect(reload).toHaveBeenCalledTimes(3);
 });
 
+it('says offline when the browser thinks it is online but the server is out of reach', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  server.mockRejectedValue(new TypeError('Failed to fetch'));
+  const Broken = () => {
+    throw missing('/a.js');
+  };
+  render(
+    <PageBoundary>
+      <Broken />
+    </PageBoundary>
+  );
+  expect(await screen.findByText(/You seem to be offline/)).toBeTruthy();
+});
+
 it('keeps the app on screen when a page fails, and clears on another page', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   online(false);

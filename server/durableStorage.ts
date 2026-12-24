@@ -22,8 +22,8 @@ export function durableStorageEnabled(): boolean {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 }
 
-/** The host the browser sends direct uploads to. */
-export const BLOB_UPLOAD_ORIGIN = 'https://vercel.com';
+/** The address `@vercel/blob` sends the browser's direct uploads to, and nothing else on that host. */
+export const BLOB_UPLOAD_URL = 'https://vercel.com/api/blob/';
 
 // Loaded on first use: a server without a store never needs the package.
 const blob = () => import('@vercel/blob');

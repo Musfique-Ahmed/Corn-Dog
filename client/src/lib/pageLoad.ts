@@ -1,5 +1,5 @@
 /** Is the server reachable? `navigator.onLine` alone is true on a dead Wi-Fi. */
-async function serverAnswers(): Promise<boolean> {
+export async function serverAnswers(): Promise<boolean> {
   if (!navigator.onLine) return false;
   try {
     await fetch('/api/health/live', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
