@@ -92,9 +92,9 @@ test('the browser may connect to the upload host only when there is a store', as
       await h.close();
     }
   };
-  assertStrict.ok(!(await policy()).includes(storage.BLOB_UPLOAD_ORIGIN));
+  assertStrict.ok(!(await policy()).includes(storage.BLOB_UPLOAD_URL));
   process.env.BLOB_READ_WRITE_TOKEN = TOKEN;
-  assertStrict.match(await policy(), /connect-src 'self' https:\/\/vercel\.com/);
+  assertStrict.match(await policy(), /connect-src 'self' https:\/\/vercel\.com\/api\/blob\/;/);
 });
 
 test('a serverless host refuses the notification stream so the client polls', async () => {

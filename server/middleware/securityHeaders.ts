@@ -2,7 +2,7 @@ import helmet from 'helmet';
 import crypto from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
 import type { Request, RequestHandler, Response } from 'express';
-import { BLOB_UPLOAD_ORIGIN, durableStorageEnabled } from '../durableStorage';
+import { BLOB_UPLOAD_URL, durableStorageEnabled } from '../durableStorage';
 
 /**
  * F2-T4 — the protective response headers and the origin allowlist.
@@ -58,7 +58,7 @@ export const VIDEO_FRAME_HOST = 'https://www.youtube.com';
  * go straight to permanent storage.
  */
 function connectSources(): string[] {
-  return durableStorageEnabled() ? ["'self'", BLOB_UPLOAD_ORIGIN] : ["'self'"];
+  return durableStorageEnabled() ? ["'self'", BLOB_UPLOAD_URL] : ["'self'"];
 }
 
 /**

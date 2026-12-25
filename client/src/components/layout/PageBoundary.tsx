@@ -1,7 +1,7 @@
 import { Component, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { reloadIfOnline } from '@/lib/pageLoad';
+import { reloadIfOnline, serverAnswers } from '@/lib/pageLoad';
 
 interface Props {
   children: ReactNode;
@@ -26,6 +26,11 @@ export class PageBoundary extends Component<Props, State> {
 
   static getDerivedStateFromError(): Partial<State> {
     return { failed: true, checking: false, offline: !navigator.onLine };
+  }
+
+  // The browser can say "online" on a connection that leads nowhere.
+  async componentDidCatch() {
+    if (!(await serverAnswers())) this.setState({ offline: true });
   }
 
   componentDidUpdate(prev: Props) {
