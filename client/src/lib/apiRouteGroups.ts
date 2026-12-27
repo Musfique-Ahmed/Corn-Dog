@@ -270,6 +270,7 @@ export const practiceApi = {
   practiceStats: (opts: { pool?: 'exam' | 'ai' } = {}) => {
     const q = opts.pool ? `?pool=${encodeURIComponent(opts.pool)}` : '';
     return req<{
+      answered: number;
       total_attempts: number;
       total_questions: number;
       accuracy: number;

@@ -42,6 +42,7 @@ const STUDY_LEVEL_OPTIONS: Array<{ value: string; label: string }> = [
 export function ProfilePage({ user, setUser }: Props) {
   const [draft, setDraft] = useState<User>(user);
   const [stats, setStats] = useState<{
+    answered: number;
     total_attempts: number;
     accuracy: number;
     practice_streak: number;
@@ -245,7 +246,7 @@ export function ProfilePage({ user, setUser }: Props) {
                   : '—'
               }
             />
-            <StatTile label="Questions answered" value={String(stats?.total_attempts ?? 0)} />
+            <StatTile label="Questions answered" value={String(stats?.answered ?? 0)} />
             <StatTile
               label="Accuracy"
               value={`${Math.round((stats?.accuracy ?? 0) * 100)}%`}
@@ -368,7 +369,8 @@ function MasteryRow({
   attempts: number;
   accuracy: number;
 }) {
-  const pct = Math.round(mastery * 100);
+  // Written answers are never graded, so a topic can have no graded attempts.
+  const pct = attempts === 0 ? 0 : Math.round(mastery * 100);
   const isWeak = attempts >= WEAK_MIN_ATTEMPTS && accuracy < WEAK_ACCURACY_THRESHOLD;
   return (
     <div style={{ marginBottom: 12 }}>
@@ -384,7 +386,9 @@ function MasteryRow({
       >
         <strong style={{ wordBreak: 'break-word' }}>{topic}</strong>
         <span className="subtle" style={{ whiteSpace: 'nowrap' }}>
-          {pct}% mastery · {attempts} attempts · {Math.round(accuracy * 100)}% accuracy
+          {attempts === 0
+            ? 'Not graded yet'
+            : `${pct}% mastery · ${attempts} ${attempts === 1 ? 'attempt' : 'attempts'} · ${Math.round(accuracy * 100)}% accuracy`}
         </span>
       </div>
       <div

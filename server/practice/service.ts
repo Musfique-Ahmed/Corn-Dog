@@ -792,8 +792,11 @@ export async function getStats(
   // questions and getting ten auto-graded questions right was shown as
   // 50% accurate. The `low_accuracy` at-risk predicate reads this
   // number, so the defect could flag a student who was doing well.
-  const counts = await query<{ total_attempts: string; total_questions: string; correct: string }>(
+  const counts = await query<{ answered: string; total_attempts: string; total_questions: string; correct: string }>(
     `SELECT
+      (SELECT COUNT(*) FROM practice_attempts a
+        JOIN practice_questions q ON q.id = a.question_id
+        WHERE a.user_id = $1${poolClause}) AS answered,
       (SELECT COUNT(*) FROM practice_attempts a
         JOIN practice_questions q ON q.id = a.question_id
         WHERE a.user_id = $1 AND a.correct IS NOT NULL${poolClause}) AS total_attempts,
@@ -856,6 +859,7 @@ export async function getStats(
   const practice_streak = computeStreak(streakDays.map((r) => r.day));
 
   const result: PoolStats = {
+    answered: Number(counts[0]?.answered ?? 0),
     total_attempts: totalAttempts,
     total_questions: totalQuestions,
     accuracy,

@@ -145,4 +145,55 @@ test('a class from its code to a graded assignment', { skip }, async () => {
     [cohort.id]
   );
   assert.deepEqual(rows, [{ done: true, best_score: 1 }]);
+
+  // Every page counts the same answer once, and a written one has no score.
+  const written = (
+    await pool.query(
+      `INSERT INTO practice_questions
+         (user_id, topic, difficulty, question_type, question, correct_answer)
+       VALUES ($1, 'Afterload', 'easy', 'short_answer', 'Why?', '"Because."') RETURNING id`,
+      [teacher.id]
+    )
+  ).rows[0].id as string;
+  await pool.query(
+    `INSERT INTO assignments
+       (cohort_id, teacher_id, title, topic, difficulty, question_type, target_kind, practice_question_id, status)
+     VALUES ($1, $2, 'Written', 'Afterload', 'easy', 'short_answer', 'cohort', $3, 'active')`,
+    [cohort.id, teacher.id, written]
+  );
+  await student.api('POST', '/api/practice/submit', { question_id: written, answer: 'Resistance' });
+
+  const feed = (await student.api('GET', '/api/assignments/feed')).data;
+  assert.deepEqual(
+    feed.map((f: any) => [f.assignment.title, f.badge, f.progress.best_score ?? f.progress.score]).sort(),
+    [['Check', 'completed', 1], ['Written', 'completed', null]]
+  );
+  const own2 = (await student.api('GET', '/api/practice/stats')).data;
+  assert.equal(own2.answered, 2);
+  assert.equal(own2.total_attempts, 1, 'accuracy still divides by graded answers only');
+  assert.equal((await teacher.api('GET', `/api/cohorts/${cohort.id}/overview`)).data.total_attempts, 2);
+  const balance = (await student.api('GET', '/api/analytics/learning-balance')).data;
+  assert.equal(balance.practice_attempts, 2);
+});
+
+test('an announcement is unread until the student reads it', { skip }, async () => {
+  const teacher = await signUp('news-teacher', 'TEST-TEACHER');
+  const student = await signUp('news-student');
+  const cohort = (await teacher.api('POST', '/api/cohorts', { name: 'News class' })).data;
+  const { code } = (await teacher.api('GET', `/api/cohorts/${cohort.id}/join-code`)).data;
+  await student.api('POST', '/api/cohorts/join', { code });
+  const post = await teacher.api('POST', '/api/announcements', {
+    cohort_id: cohort.id,
+    title: 'Quiz',
+    body: 'Read chapter 4.',
+  });
+  assert.ok(post.status < 300);
+
+  const inbox = async () => (await student.api('GET', '/api/announcements/inbox')).data;
+  const unread = async () => (await student.api('GET', '/api/announcements/unread-count')).data.count;
+  assert.equal((await inbox())[0].read, false);
+  assert.equal(await unread(), 1);
+  await student.api('POST', `/api/announcements/${post.data.id}/read`);
+  assert.equal((await inbox())[0].read, true);
+  assert.equal(await unread(), 0);
 });

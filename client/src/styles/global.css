@@ -3290,6 +3290,17 @@ summary:focus-visible,
   margin: 22px 0 10px;
 }
 
+/* A question to answer, not a section label. */
+.page h2.question-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-primary);
+}
+
 .toolbar {
   display: flex;
   gap: 8px;

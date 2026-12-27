@@ -45,12 +45,8 @@ export function UsagePerformance({ usage }: Props) {
         const cur = map.get(row.day);
         if (!cur) continue;
         if (row.event_type === 'ai_response_generated') cur.ai += row.count;
-        else if (
-          row.event_type === 'practice_question_submitted' ||
-          row.event_type === 'answer_correct' ||
-          row.event_type === 'answer_incorrect'
-        )
-          cur.practice += row.count;
+        // A graded answer also logs answer_correct or answer_incorrect: count it once.
+        else if (row.event_type === 'practice_question_submitted') cur.practice += row.count;
         else if (
           row.event_type === 'source_opened' ||
           row.event_type === 'source_previewed'

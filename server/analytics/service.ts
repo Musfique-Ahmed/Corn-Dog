@@ -130,10 +130,8 @@ export async function getLearningBalance(
 }> {
   const summary = await getUsageSummary(userId, range);
   const ai = summary.totals['ai_response_generated'] ?? 0;
-  const practice =
-    (summary.totals['practice_question_submitted'] ?? 0) +
-    (summary.totals['answer_correct'] ?? 0) +
-    (summary.totals['answer_incorrect'] ?? 0);
+  // A graded answer also logs answer_correct or answer_incorrect: count it once.
+  const practice = summary.totals['practice_question_submitted'] ?? 0;
   const sources =
     (summary.totals['source_opened'] ?? 0) +
     (summary.totals['source_previewed'] ?? 0);

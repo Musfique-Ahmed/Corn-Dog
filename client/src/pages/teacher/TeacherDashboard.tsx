@@ -232,7 +232,9 @@ export function TeacherDashboard() {
                         </div>
                         <small>
                           {[
-                            s.average_score !== null && `Average score ${percent(s.average_score)}`,
+                            s.average_score !== null
+                              ? `Average score ${percent(s.average_score)}`
+                              : s.completed_count > 0 && 'Written answers are not graded',
                             s.started_count > s.completed_count &&
                               `${s.started_count - s.completed_count} started`,
                             s.overdue_count > 0 && `${s.overdue_count} overdue`,

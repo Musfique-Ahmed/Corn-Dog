@@ -10,7 +10,7 @@ import { WeekTrace, type TraceDay } from '@/components/home/WeekTrace';
 import { Button, Card, PageBody, Skeleton } from '@/components/ui';
 import type {
   AnnouncementInboxItem,
-  Assignment,
+  AssignedFeedItem,
   AssignmentBadgeKey,
   Chat,
   PracticeAttempt,
@@ -58,7 +58,7 @@ function lastSevenDays(daily: Array<{ day: string; event_type: string; count: nu
 export function StudentHomePage() {
   const { user, cohorts } = useSession();
   const [question, setQuestion] = useState('');
-  const [assignments, setAssignments] = useState<Assignment[] | null>(null);
+  const [assignments, setAssignments] = useState<AssignedFeedItem[] | null>(null);
   const [inbox, setInbox] = useState<AnnouncementInboxItem[] | null>(null);
   const [chats, setChats] = useState<Chat[] | null>(null);
   const [resources, setResources] = useState<Resource[] | null>(null);
@@ -74,7 +74,7 @@ export function StudentHomePage() {
     const load = <T,>(request: Promise<T>, set: (value: T) => void, fallback: T) => {
       request.then((v) => live && set(v)).catch(() => live && set(fallback));
     };
-    load(assignmentsApi.list(), setAssignments, []);
+    load(assignmentsApi.feed(true), setAssignments, []);
     load(api.announcements.inbox(3), setInbox, []);
     load(api.listChats(), setChats, []);
     load(api.listResources(), setResources, []);
@@ -97,7 +97,7 @@ export function StudentHomePage() {
   );
   const lastAttempt = practice?.recent_attempts?.[0] ?? null;
   const ready = resources?.filter((r) => r.status === 'ready').length ?? 0;
-  const open = assignments?.filter((a) => !['completed', 'closed'].includes(computeBadge(a))) ?? [];
+  const open = assignments?.filter((a) => !['completed', 'closed'].includes(a.badge)) ?? [];
   const activity = daily.reduce((sum, d) => sum + d.count, 0);
   const streak = practice?.practice_streak ?? 0;
 
@@ -232,7 +232,7 @@ export function StudentHomePage() {
             ) : (
               <ul className="home-list">
                 {assignments.map((a) => (
-                  <AssignmentRow key={a.id} assignment={a} />
+                  <AssignmentRow key={a.assignment.id} item={a} />
                 ))}
               </ul>
             )}
@@ -321,8 +321,7 @@ const BADGE_LABEL: Record<AssignmentBadgeKey, string> = {
   closed: 'Closed',
 };
 
-function AssignmentRow({ assignment: a }: { assignment: Assignment }) {
-  const badge = computeBadge(a);
+function AssignmentRow({ item: { assignment: a, badge } }: { item: AssignedFeedItem }) {
   return (
     <li>
       <a
@@ -353,15 +352,4 @@ function Rows() {
       <Skeleton radius="md" style={{ height: 52 }} />
     </div>
   );
-}
-
-/** The badge, from the assignment's status and its due date. */
-function computeBadge(a: Assignment): AssignmentBadgeKey {
-  if (a.status === 'closed') return 'closed';
-  if (!a.due_at) return 'assigned';
-  const days = (new Date(a.due_at).getTime() - Date.now()) / 86_400_000;
-  if (days < 0) return 'overdue';
-  if (days <= 1) return 'due-today';
-  if (days <= 3) return 'due-soon';
-  return 'assigned';
 }

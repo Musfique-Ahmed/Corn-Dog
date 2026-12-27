@@ -167,7 +167,7 @@ function FocusedQuestion({ question: asked, startedAt, onDone, onError }: QProps
           </Button>
         </div>
 
-        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, lineHeight: 1.4 }}>
+        <h2 className="question-title">
           {question.question}
         </h2>
 

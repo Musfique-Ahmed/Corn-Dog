@@ -22,7 +22,7 @@ interface Props {
 const METRICS: Array<{ key: LeaderboardMetric; label: string }> = [
   { key: 'weighted_score', label: 'Overall' },
   { key: 'accuracy', label: 'Accuracy' },
-  { key: 'attempts', label: 'Answers' },
+  { key: 'attempts', label: 'Graded' },
   { key: 'streak_days', label: 'Streak' },
 ];
 
@@ -104,7 +104,7 @@ export function LeaderboardTile({ cohortId, days }: Props) {
               <th style={{ width: 48 }}>#</th>
               <th>Name</th>
               <th style={{ width: 100 }}>Accuracy</th>
-              <th style={{ width: 100 }}>Answers</th>
+              <th style={{ width: 100 }}>Graded</th>
               <th style={{ width: 100 }}>Streak</th>
               {metric === 'weighted_score' && (
                 <th style={{ width: 100 }}>Score</th>

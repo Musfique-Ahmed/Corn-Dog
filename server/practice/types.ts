@@ -90,6 +90,9 @@ export type PoolListItem = PracticeQuestion & {
 
 /** Stats payload with optional pool filter and per-type breakdown. */
 export interface PoolStats {
+  /** Every answer, including written ones that are never graded. */
+  answered: number;
+  /** Graded answers only: the denominator of `accuracy`. */
   total_attempts: number;
   total_questions: number;
   accuracy: number;

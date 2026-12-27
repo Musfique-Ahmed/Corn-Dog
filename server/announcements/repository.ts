@@ -47,7 +47,7 @@ export async function listInbox(userId: string, limit = 20): Promise<Announcemen
   return query<AnnouncementInboxItem>(
     `SELECT a.id, a.cohort_id, a.teacher_id, a.title, a.body, a.created_at,
             c.name AS cohort_name,
-            (r.read_at IS NULL) AS read
+            (r.read_at IS NOT NULL) AS read
        FROM announcements a
        JOIN cohort_members m ON m.cohort_id = a.cohort_id AND m.user_id = $1
        JOIN cohorts c ON c.id = a.cohort_id

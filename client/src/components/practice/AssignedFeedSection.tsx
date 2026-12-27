@@ -86,10 +86,15 @@ function AssignedFeedCard({
   const pqId = assignment.practice_question_id;
   const canOpen = Boolean(pqId);
 
+  // Written answers are never graded, so they have no score. That is not 0%.
+  const score = progress?.best_score ?? progress?.score ?? null;
+
   const progressText = !progress
     ? 'Not started'
     : progress.attempt_count === 0
       ? 'Not started'
+      : score === null
+        ? `Answered, not graded · ${progress.attempt_count} attempt${progress.attempt_count === 1 ? '' : 's'}`
       : progress.completed_at
         ? `Score ${Math.round((progress.score ?? 0) * 100)}% · ${progress.attempt_count} attempt${progress.attempt_count === 1 ? '' : 's'}`
         : `Best ${Math.round((progress.best_score ?? 0) * 100)}% · ${progress.attempt_count} attempt${progress.attempt_count === 1 ? '' : 's'}`;
@@ -124,11 +129,11 @@ function AssignedFeedCard({
       {assignment.description && <p>{assignment.description}</p>}
       <div className="assignment-progress" aria-label={progressText}>
         <div className="assignment-progress-text">{progressText}</div>
-        {progress && progress.attempt_count > 0 && (
+        {progress && progress.attempt_count > 0 && score !== null && (
           <div
             className="assignment-progress-bar"
             style={{
-              width: `${Math.round((progress.best_score ?? progress.score ?? 0) * 100)}%`,
+              width: `${Math.round(score * 100)}%`,
             }}
           />
         )}

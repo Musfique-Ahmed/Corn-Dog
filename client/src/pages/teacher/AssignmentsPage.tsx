@@ -255,18 +255,31 @@ function AssignmentFormModal({
   const [resources, setResources] = useState<Resource[]>([]);
   const [examQuestions, setExamQuestions] = useState<PracticeQuestion[]>([]);
   const [saving, setSaving] = useState(false);
-  const [students, setStudents] = useState<StudentCard[]>([]);
+  const [students, setStudents] = useState<StudentCard[] | null>(null);
+  const [studentsFailed, setStudentsFailed] = useState(false);
+  const [studentsTry, setStudentsTry] = useState(0);
   const [studentIds, setStudentIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (!open) return;
     setStudentIds([]);
     setSaving(false);
+  }, [open, cohortId]);
+
+  // An empty list means nobody joined. Loading and failing are kept apart from it.
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    setStudents(null);
+    setStudentsFailed(false);
     studentsApi
       .cards()
-      .then((all) => setStudents(all.filter((s) => s.cohort_id === cohortId)))
-      .catch(() => undefined);
-  }, [open, cohortId]);
+      .then((all) => live && setStudents(all.filter((s) => s.cohort_id === cohortId)))
+      .catch(() => live && setStudentsFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [open, cohortId, studentsTry]);
 
   // Phase 7 — load resources + exam pool once on mount.
   useEffect(() => {
@@ -422,8 +435,19 @@ function AssignmentFormModal({
         {targetKind === 'individual' && (
           <fieldset className="pick-list">
             <legend>Students</legend>
-            {students.length === 0 && <p className="muted">Nobody has joined this class yet.</p>}
-            {students.map((s) => (
+            {studentsFailed ? (
+              <p className="muted" role="alert">
+                Could not load your students.{' '}
+                <Button type="button" size="sm" variant="ghost" onClick={() => setStudentsTry((n) => n + 1)}>
+                  Try again
+                </Button>
+              </p>
+            ) : students === null ? (
+              <p className="muted" role="status">Loading your students…</p>
+            ) : (
+              students.length === 0 && <p className="muted">Nobody has joined this class yet.</p>
+            )}
+            {students?.map((s) => (
               <label key={s.id}>
                 <input
                   type="checkbox"
